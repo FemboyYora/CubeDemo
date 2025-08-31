@@ -14,7 +14,7 @@ class Loaders::Material {
 public:
 
     string Directory;
-    void ProcMaterial(aiMesh* &mesh, const aiScene* &scene, TexPtrArray& textures, bool is_aync);
+    void ProcMaterial(aiMesh** mesh, const aiScene** scene, TexPtrArray& textures, bool is_aync);
     MaterialPtr CreateMaterial(aiMaterial* aiMat);
 
 private:

@@ -181,7 +181,7 @@ Mesh ML::ProcMesh(aiMesh* mesh, const aiScene* scene) {
     // 处理材质
      if (mesh->mMaterialIndex >= 0) {
 
-        MaL::ProcMaterial(mesh, scene, textures, DEBUG_ASYNC_MODE);
+        MaL::ProcMaterial(&mesh, &scene, textures, DEBUG_ASYNC_MODE);
 
         // 去重处理
         std::unordered_map<string, TexturePtr> unique_tex;

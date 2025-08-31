@@ -22,15 +22,15 @@ void MaL::WaitForCompletion(const std::shared_ptr<ATL::Context>& ctx) {
         std::this_thread::sleep_for(millisec(1));
     }
 }
-void MaL::ProcMaterial(aiMesh*& mesh, const aiScene*& scene, TexPtrArray& textures, bool is_aync) {
+void MaL::ProcMaterial(aiMesh** mesh, const aiScene** scene, TexPtrArray& textures, bool is_aync) {
 
     // 同步加载模式的材质索引检查
-    if (is_aync && mesh->mMaterialIndex < 0 || mesh->mMaterialIndex >= scene->mNumMaterials) {
-        std::cerr << "无效的材质索引: " << mesh->mMaterialIndex << std::endl;
+    if (is_aync && (*mesh)->mMaterialIndex < 0 || (*mesh)->mMaterialIndex >= (*scene)->mNumMaterials) {
+        std::cerr << "无效的材质索引: " << (*mesh)->mMaterialIndex << std::endl;
         return;
     }
 
-    aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
+    aiMaterial* material = (*scene)->mMaterials[(*mesh)->mMaterialIndex];
     
     // 加载策略：类型 + 后备类型
     const std::vector<std::tuple<aiTextureType, aiTextureType, string>> strategies = {
