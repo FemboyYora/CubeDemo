@@ -30,7 +30,7 @@
 * [**C**] - Open/Close the Preset library panel
 
 ## Changelog
-* [**1.1.0 (2026.12.)**]
+* [**1.1.0 (2026.12.16)**]
      - Added language switching (Chinese and English only), key rebinding, and HUD size/resolution adjustment.
      - Added a preset library, edit mode, and main menu panel with some functionality implemented, and applied responsive design to all these UIs.
      - Added asynchronous, multithreaded parallel resource loading.
