@@ -56,14 +56,15 @@ void DynamicScene::Render(GLFWwindow* window, Camera* camera) {
     // 渲染所有模型
     if (!MODEL_POINTERS.empty()) {
         for (auto* model : MODEL_POINTERS) {
-            // 绘制
-            model->DrawCall(camera);
-            // 更新所有模型的着色器uniform
+            // 先激活着色器并设置uniform，再绘制网格。
+            // Mesh::Draw中的glUniform1i只作用于当前激活的program，
+            // 先绘制后设置会让纹理单元绑定到错误的着色器上。
             model->UseShaders(
                 camera,
                 dirLight, spotLight,
                 pointLight, skyLight
             );
+            model->DrawCall(camera);
         }
     }
 
@@ -76,6 +77,9 @@ void DynamicScene::Render(GLFWwindow* window, Camera* camera) {
 }
 
 void DynamicScene::Cleanup() {
+    // 光追静态快照独立于GL资源，先释放；旧场景对象会继续驻留在SceneMng中
+    m_rtScene.Clear();
+
     // 清理模型 - 确保正确释放模型资源
     MODEL_MNG->RmvAllModels();
 
@@ -119,6 +123,11 @@ void DynamicScene::Cleanup() {
     m_LightCount = 0; 
     // 额外清理：确保纹理缓存也被清理
     TL::ClearCache();
+}
+
+// 模型全部收集完成后，烘焙静态场景的世界空间三角形与材质索引
+void DynamicScene::BuildRayTracingGeometry() {
+    m_rtScene.Build(MODEL_POINTERS);
 }
 
 // 添加模型

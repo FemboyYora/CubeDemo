@@ -1,10 +1,10 @@
-// include/ui/settings/game.h
+// include/ui/settings/generic.h
 #pragma once
 
 namespace CubeDemo::UI {
 class SettingPanel;
 
-class GameSettings {
+class GenericSettings {
     friend class SettingPanel;
     static void Render();
 };

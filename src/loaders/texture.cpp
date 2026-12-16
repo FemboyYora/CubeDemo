@@ -3,6 +3,7 @@
 #include "resources/place_holder.h"
 #include "resources/texture.h"
 #include "loaders/texture.h"
+#include "loaders/resource.h"
 #include "loaders/progress_tracker.h"
 
 // 别名
@@ -37,9 +38,10 @@ void TL::LoadAsync(const string& path, const string& type, TexLoadCallback cb) {
         path
     );
 
-    // 优先返回缓存
+    // 优先返回缓存：缓存纹理已是Ready，直接同步回调即可。
+    // 若投递到主线程队列，562网格重复纹理时会产生海量任务并使WaitForCompletion空等队列排空（forest场景9秒瓶颈）。
     if (auto cached = TryGetCached(path)) {
-        TaskQueue::AddTasks([cached, cb] { cb(cached); }, true);
+        cb(cached);
         return;
     }
 
@@ -51,8 +53,7 @@ void TL::LoadAsync(const string& path, const string& type, TexLoadCallback cb) {
     // 记录加载状态, 标记为进行中
     diag.stats.texturesLoaded--;
 
-    RL::EnqueueIOJob([=]() mutable {
-
+    auto decode = [=]() mutable {
         try {
             CreateTexAsync(path, type, cb);
 
@@ -64,7 +65,11 @@ void TL::LoadAsync(const string& path, const string& type, TexLoadCallback cb) {
 
             if(DEBUG_INFO_LV > 0) std::cerr << "[TEXTURE] IO加载失败 路径:" << path << std::endl;
         }
-    });
+    };
+
+    // 单线程安全模式(-sync)下，模型解析线程若再投递纹理IO任务会“等自己完成任务”而死锁，因此就地解码。多线程模式保持投递，以利用并行解码。GL创建始终由CreateTexAsync投递主线程队列，线程边界不变。
+    if (RL::IsIOThread() && RL::IOThreadCount() <= 1) decode();
+    else RL::EnqueueIOJob([decode]() mutable { decode(); });
 }
 
 // 异步创建纹理
@@ -115,21 +120,35 @@ void TL::CreateTexAsync(const string& path, const string& type, TexLoadCallback 
             path, 0.5f
         );
 
-        // 创建纹理
-        auto tex = CreateFromData(image_data, path, type);
-        
+        // 创建纹理。任何失败都必须仍然回调cb，否则OnTexLoaded的
+        // pendingCount不会归零，等待方会卡满20秒超时（森林夜晚卡死根因）。
+        TexturePtr tex;
+        try {
+            tex = CreateFromData(image_data, path, type);
+        } catch (const std::exception& e) {
+            if (DEBUG_INFO_LV > 0) std::cerr << "[TEXTURE] GL 创建失败，使用失败态纹理: " << path
+                << " - " << e.what() << std::endl;
+
+            // 直接创建失败态纹理并回调，保证pendingCount归零不卡死。
+            auto failedTex = TexturePtr(new Texture());
+            failedTex->Path = path;
+            failedTex->Type = type;
+            failedTex->State.store(TLS::Failed);
+            cb(failedTex);
+            return;
+        }
+
+        if(DEBUG_INFO_LV > 0) std::cout << "[TEXTURE] 完成加载回调 路径:" << path << " 状态:" << static_cast<int>(tex->State.load()) << std::endl;
+
         if (existing) {
             // 转移OpenGL资源到占位符
             existing->ID.store(tex->ID.load());
             existing->State.store(TLS::Ready);
             cb(existing);
         } else {
-            s_TexturePool[path] = tex; cb(tex);
+            s_TexturePool[path] = tex;
+            cb(tex);
         }
-
-        if(DEBUG_INFO_LV > 0) std::cout << "[TEXTURE] 完成加载回调 路径:" << path << " 状态:" << static_cast<int>(tex->State.load()) << std::endl;
-        
-        cb(tex);
 
         // 完成GPU进度
         ProgressTracker::Get().FinishResource(
@@ -246,6 +265,7 @@ try {
     GLenum format = GL_RGBA;
     switch(data->channels) {
         case 1: format = GL_RED;  break;
+        case 2: format = GL_RG;   break;
         case 3: format = GL_RGB;  break;
         case 4: format = GL_RGBA; break;
         default: throw std::runtime_error("[TEXTURE] 不支持的通道数: " + std::to_string(data->channels));
@@ -273,8 +293,10 @@ try {
         path
     );
 
-    std::lock_guard lock(s_TextureMutex);
-    s_TexturePool[path] = tex;
+    // 注意：不要在此处锁s_TextureMutex或写s_TexturePool。
+    // 所有调用方（异步GL任务、LoadSync）调用本函数时可能已持有该锁，
+    // 再次加锁会对同一非递归mutex自锁造成死锁。
+    // 缓存池的写入由各调用方负责。
     tex->State.store(TLS::Ready);
 
     return tex;

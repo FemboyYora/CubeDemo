@@ -20,8 +20,13 @@ const void ModelGetter::InitModelAttri(const Utils::ModelConfig& config) {
     m_owner->m_Type = config.type;
     m_owner->m_vshPath = VSH_PATH + config.vsh_path;
     m_owner->m_fshPath = FSH_PATH + config.fsh_path;
-    m_owner->m_IconPath = MODEL_PATH + config.icon_path;
+    m_owner->m_IconPath = config.baseDir + config.icon_path;
     m_owner->m_Description = config.description;
+
+    // LOD配置
+    m_owner->m_LODConfig.enabled = config.lod_enabled;
+    m_owner->m_LODConfig.ratios = config.lod_ratios;
+    m_owner->m_LODConfig.thresholds = config.lod_thresholds;
 
     // transform三要素(位置, 旋转, 缩放)
     m_owner->m_PosCopy = m_owner->m_Position = config.position;

@@ -29,7 +29,7 @@ CPUInfo MONITOR::GetCPUInfo() {
     CPUInfo info;
 
 #if defined(_WIN32)
-    // Windows 实现
+    // Windows实现
     char cpuVendor[13] = {0};
     int cpuInfo[4] = {-1};
     
@@ -81,7 +81,7 @@ CPUInfo MONITOR::GetCPUInfo() {
     DWORD speedMHz = 0;
     DWORD size = sizeof(speedMHz);
     
-    // 使用 ANSI 字符串版本
+    // 使用ANSI字符串版本
     const char* subKey = "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0";
     const char* valueName = "~MHz";
     
@@ -99,7 +99,7 @@ CPUInfo MONITOR::GetCPUInfo() {
     }
     
 #elif defined(__linux__)
-    // Linux 实现
+    // Linux实现
     std::ifstream cpuinfo("/proc/cpuinfo");
     string line;
     std::set<string> physicalIds;
@@ -130,7 +130,7 @@ CPUInfo MONITOR::GetCPUInfo() {
     }
     
 #elif defined(__APPLE__)
-    // macOS 实现
+    // macOS实现
     char buffer[128];
     size_t size = sizeof(buffer);
     

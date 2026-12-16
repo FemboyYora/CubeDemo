@@ -1,0 +1,111 @@
+[
+    {
+        "id": "kokomi",
+        "type": "model.character",
+        "name": "心海",
+        "path": "kokomi/kokomi.obj",
+        "icon_path": "kokomi/icon.png",
+        "description": "《原神》游戏中的角色.",
+        "shaders": {
+            "vertex": "model/generic.glsl",
+            "fragment": "model/generic.glsl"
+        },
+        "attributes": {
+            "position": [
+                0,
+                0,
+                6
+            ],
+            "rotation": [
+                0.0,
+                90.0,
+                0
+            ],
+            "scale": [
+                0.4,
+                0.4,
+                0.4
+            ]
+        },
+        "lod": {
+            "enabled": true,
+            "ratios": [
+                0.4,
+                0.15
+            ],
+            "thresholds": [
+                0.22,
+                0.07
+            ]
+        }
+    },
+    {
+        "id": "mia_vacuum",
+        "type": "model.character",
+        "name": "米娅(vacuum)",
+        "path": "mia/Mia_vacuum.gltf",
+        "icon_path": "mia_vacuum/icon.png",
+        "description": "二次元风格的小女孩. 只是着装有点不太一样...",
+        "shaders": {
+            "vertex": "model/generic.glsl",
+            "fragment": "model/generic.glsl"
+        },
+        "attributes": {
+            "position": [
+                6,
+                0,
+                0
+            ],
+            "rotation": [
+                0,
+                4.07,
+                0
+            ],
+            "scale": [
+                0.7,
+                0.7,
+                0.7
+            ]
+        },
+        "lod": {
+            "enabled": true,
+            "ratios": [
+                0.35,
+                0.12
+            ],
+            "thresholds": [
+                0.25,
+                0.08
+            ]
+        }
+    },
+    {
+        "id": "lawn",
+        "type": "model.scene",
+        "name": "草坪",
+        "path": "lawn/lawn.obj",
+        "icon_path": "lawn/icon.png",
+        "description": "简易的草坪场景.",
+        "shaders": {
+            "vertex": "model/generic.glsl",
+            "fragment": "model/generic.glsl"
+        },
+        "attributes": {
+            "position": [
+                0,
+                0,
+                0
+            ],
+            "rotation": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "scale": [
+                1,
+                1,
+                1
+            ]
+        }
+    }
+]

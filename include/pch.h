@@ -38,12 +38,16 @@
 
 /* ---------项目头文件--------- */
     // 核心模块
+    #include "core/settings.h"
+    #include "resources/lang.h"
     #include "core/camera.h"
     #include "core/window.h"
     #include "core/inputs.h"
     #include "core/time.h"
     // 线程模块
     #include "threads/diagnostic.h"
+    // UI响应式缩放
+    #include "ui/uiscale.h"
     // 图形模块
     #include "graphics/renderer.h"
     #include "resources/mesh.h"

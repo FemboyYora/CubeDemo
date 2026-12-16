@@ -5,23 +5,40 @@
 #include "managers/ui.h"
 #include "ui/screens/loading.h"
 #include "ui/main_menu/panel.h"
+#include "graphics/lod.h"
 
 namespace CubeDemo {
 
 // 外部变量声明
 extern SceneMng* SCENE_MNG;
-extern bool DEBUG_ASYNC_MODE, RAY_TRACING_ENABLED, RT_DEBUG;
+extern bool RAY_TRACING_ENABLED, RT_DEBUG;
 
 /* ---------------- 程序主循环 -------------- */
 
 void MainLoop(GLFWwindow* window, Camera* camera) {
 
+    // 调试用：命令行 -testload时自动加载测试场景，绕过GUI交互
+    extern bool DEBUG_TEST_LOAD;
+    extern string DEBUG_TEST_SCENE;
+    if (DEBUG_TEST_LOAD && SCENE_MNG) {
+        SCENE_MNG->SwitchTo(DEBUG_TEST_SCENE);
+        UI::MainMenuPanel::s_isMainMenuPhase = false;
+        std::cout << "[TEST] 自动加载测试场景完成: " << DEBUG_TEST_SCENE << std::endl;
+    }
+
     // 开始主循环
+    extern unsigned int DEBUG_INFO_LV;
+    unsigned int lodReportFrame = 0;
     while (!WINDOW::ShouldClose()) {
         int processed = 0;
 
         /* 任务处理 */
         TaskQueue::ProcTasks(processed);
+
+        /* 场景加载：逐帧推进状态机（主线程执行GL操作，UI保持响应） */
+        UI::LoadingScreen::Tick();
+
+        LODStats::Reset();
 
         /* 开始帧 */
         begin_frame(camera);
@@ -40,6 +57,10 @@ void MainLoop(GLFWwindow* window, Camera* camera) {
 
         /* 结束帧 */
         end_frame_handling(window);
+
+        // 每120帧输出一次LOD分层统计（仅在 -debug2下）
+        if (DEBUG_INFO_LV > 1 && ++lodReportFrame % 120 == 0)
+            LODStats::Report(DEBUG_INFO_LV);
     }
 }
 
@@ -52,16 +73,16 @@ void rendering_judgment(GLFWwindow* window, Camera* camera) {
         UIMng::RenderResolutionError();
         return;
     }
-    // 是否处于加载状态
-    if(UI::LoadingScreen::s_isLoading) {
-        // 渲染加载画面
-        UI::LoadingScreen::Render(DEBUG_ASYNC_MODE);
+    // 场景内切换场景：全屏纯色加载画面（主菜单发起时保留菜单交互，只叠加底部进度条）
+    if (UI::LoadingScreen::s_isLoading && !UI::LoadingScreen::s_fromMainMenu) {
+        UI::LoadingScreen::RenderFullscreen();
         return;
     }
 
     // 是否处于主菜单阶段
     if (UI::MainMenuPanel::s_isMainMenuPhase) {
         UI::MainMenuPanel::Render();
+        UI::LoadingScreen::RenderMainMenuBar();
         return;
     }
 

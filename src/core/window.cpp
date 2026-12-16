@@ -1,6 +1,7 @@
 // src/core/window.cpp
 #include "pch.h"
 #include "threads/task_queue.h"
+#include "core/settings.h"
 
 namespace CubeDemo {
 
@@ -15,6 +16,18 @@ void WINDOW::Init(int width, int height, const char* title) {
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     m_Window = glfwCreateWindow(width, height, "Cube Demo", NULL, NULL);
     if (!m_Window) { glfwTerminate(); throw std::runtime_error("[Error] 窗口创建失败"); }
+
+    // 启动时在主显示器工作区居中，避免贴到左上角看不到标题栏
+    {
+        GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+        int workX, workY, workW, workH;
+        glfwGetMonitorWorkarea(monitor, &workX, &workY, &workW, &workH);
+        m_WinPosX = workX + (workW - width) / 2;
+        m_WinPosY = workY + (workH - height) / 2;
+        if (m_WinPosX < workX) m_WinPosX = workX;
+        if (m_WinPosY < workY) m_WinPosY = workY;
+        glfwSetWindowPos(m_Window, m_WinPosX, m_WinPosY);
+    }
 
     // 设置OpenGL上下文
     glfwMakeContextCurrent(m_Window);
@@ -31,6 +44,17 @@ void WINDOW::Init(int width, int height, const char* title) {
     // 设置GLFW回调
     glfwSetCursorPosCallback(m_Window, [](GLFWwindow* w, double x, double y) { INPUTS::MouseCallback(x, y); });
     glfwSetScrollCallback(m_Window, [](GLFWwindow* w, double x, double y) { INPUTS::ScrollCallback(y); });
+    // 按键回调：用于设置界面的按键换绑捕获
+    glfwSetKeyCallback(m_Window, [](GLFWwindow* w, int key, int scancode, int action, int mods) {
+        if (INPUTS::s_IsListeningBind && action == GLFW_PRESS) {
+            // Esc作为取消，不写入绑定
+            if (key != GLFW_KEY_ESCAPE) {
+                Settings::Data().keys[static_cast<int>(INPUTS::s_ListenTarget)] = key;
+                INPUTS::RebuildKeyMappings();
+            }
+            INPUTS::s_IsListeningBind = false;
+        }
+    });
     glfwSetInputMode(m_Window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     // 添加窗口大小回调来更新窗口
@@ -49,13 +73,13 @@ void WINDOW::Init(int width, int height, const char* title) {
     问题根源：深度缓冲精度限制
     1. 非线性深度分布
 
-    透视投影中，深度值（Z值）在投影矩阵变换后是非线性分布的（通常使用倒数关系 1/z 存储）。
+    透视投影中，深度值（Z值）在投影矩阵变换后是非线性分布的（通常使用倒数关系1/z存储）。
     精度分布不均：近处物体的深度值精度高，远处物体的深度值精度极低（深度值集中在近平面附近）。
 
     2. 深度值量化误差
 
-    深度缓冲通常使用 24位浮点数（范围 [0, 1]）。
-    当摄像机远离物体时，物体在深度缓冲中的深度值差异极小（例如 0.999999 vs 0.999998），超出浮点数精度范围，导致深度比较失败。
+    深度缓冲通常使用24位浮点数（范围 [0, 1]）。
+    当摄像机远离物体时，物体在深度缓冲中的深度值差异极小（例如0.999999 vs 0.999998），超出浮点数精度范围，导致深度比较失败。
 
     结果：
     相邻像素的深度值因精度不足被判定为“相等”，OpenGL无法确定渲染顺序。
@@ -66,12 +90,12 @@ void WINDOW::Init(int width, int height, const char* title) {
     为了实现对数深度分布，通常我们会在深度值通过投影矩阵转换之后，对其进行修改。具体的做法是对深度值应用对数变换。这里有一个常见的实现步骤：
 
     计算投影矩阵中的深度值：在标准的深度测试中，深度值在 [0, 1] 范围内，经过投影矩阵转换后的深度值也在这个范围内。
-    应用对数变换：对投影矩阵转换后的深度值应用对数变换。假设 z 是经过投影矩阵转换后的深度值，我们可以通过以下公式进行对数变换.
+    应用对数变换：对投影矩阵转换后的深度值应用对数变换。假设z是经过投影矩阵转换后的深度值，我们可以通过以下公式进行对数变换.
 
     在opengl中，深度范围[-1,1]，转换公式为:
     z_log = [ 2*log(C*w + 1) / log(C*Far + 1) ] * W
 
-    其中，C 是一个常数，用来确定相机附近的分辨率，一般取1就可以，而乘以 W 是为了提前取消后续管线中的隐式除法。
+    其中，C是一个常数，用来确定相机附近的分辨率，一般取1就可以，而乘以W是为了提前取消后续管线中的隐式除法。
 
 */
 
@@ -89,8 +113,47 @@ void WINDOW::Init(int width, int height, const char* title) {
 
 bool WINDOW::ShouldClose() { return glfwWindowShouldClose(m_Window); }
 
+void WINDOW::ApplyVideoSettings(int width, int height, bool fullscreen, bool vsync, int hudScale) {
+    if (!m_Window) return;
+
+    // 垂直同步
+    glfwSwapInterval(vsync ? 1 : 0);
+
+    // 字体缩放统一由UIScale::BeginFrame管理（响应式 × HUD档位），此处不再直接设置
+    (void)hudScale;
+
+    if (fullscreen) {
+        GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+        const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+        glfwSetWindowMonitor(m_Window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+        m_Width = mode->width;
+        m_Height = mode->height;
+        m_IsFullscreen = true;
+    } else {
+        // 让窗口在主显示器工作区居中，避免贴到屏幕左上角导致标题栏不可见
+        GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+        int workX, workY, workW, workH;
+        glfwGetMonitorWorkarea(monitor, &workX, &workY, &workW, &workH);
+        m_WinPosX = workX + (workW - width) / 2;
+        m_WinPosY = workY + (workH - height) / 2;
+        if (m_WinPosX < workX) m_WinPosX = workX;
+        if (m_WinPosY < workY) m_WinPosY = workY;
+
+        glfwSetWindowMonitor(m_Window, nullptr, m_WinPosX, m_WinPosY, width, height, GLFW_DONT_CARE);
+        glfwSetWindowSize(m_Window, width, height);
+        m_Width = width;
+        m_Height = height;
+        m_IsFullscreen = false;
+    }
+
+    // 更新分辨率支持状态
+    int fb_width, fb_height;
+    glfwGetFramebufferSize(m_Window, &fb_width, &fb_height);
+    m_ResolutionError = !(fb_width >= 1280 && fb_height >= 720);
+}
+
 void WINDOW::ToggleFullscreen(GLFWwindow* window) {
-    if(!window) return; // 防止空指针
+    if(!window) return;
     if (!m_IsFullscreen) {
         // 保存窗口位置和尺寸
         UpdateWinSize(window); UpdateWindowPos(window);

@@ -12,15 +12,15 @@ void PresetlibPanel::Init() {
 // 预设库主渲染函数（核心UI逻辑）
 void PresetlibPanel::Render(Camera* camera) {
     // 窗口初始化设置（仅首次显示时生效）
-    ImGui::SetNextWindowSize(ImVec2(1580, 1020), ImGuiCond_FirstUseEver);
-    
-    // 样式预设：窗口内边距15px，控件间距15x12，输入框内边距12x8
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(15, 15));
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(15, 12));
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12, 8));
+    ImGui::SetNextWindowSize(US::S(1580.0f, 1020.0f), ImGuiCond_FirstUseEver);
+
+    // 样式预设（响应式缩放）
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, US::S(15.0f, 15.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, US::S(15.0f, 12.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, US::S(12.0f, 8.0f));
     
     // 开始窗口（带菜单栏和固定大小）
-    if (!ImGui::Begin("预设库", nullptr, 
+    if (!ImGui::Begin(L("preset.title").c_str(), nullptr, 
         ImGuiWindowFlags_MenuBar |
         ImGuiWindowFlags_NoResize |
         ImGuiWindowFlags_NoSavedSettings
@@ -66,24 +66,24 @@ void PresetlibPanel::DrawMenuBar() {
     if (!ImGui::BeginMenuBar()) return;
     
     // 文件菜单（带快捷键提示）
-    if (ImGui::BeginMenu("文件")) {
-        if (ImGui::MenuItem("保存预设", "Ctrl+S")) {}      // 保存功能占位
-        if (ImGui::MenuItem("加载预设", "Ctrl+O")) {}      // 加载功能占位
+    if (ImGui::BeginMenu(L("preset.menu.file").c_str())) {
+        if (ImGui::MenuItem(L("preset.menu.save").c_str(), "Ctrl+S")) {}      // 保存功能占位
+        if (ImGui::MenuItem(L("preset.menu.load").c_str(), "Ctrl+O")) {}      // 加载功能占位
         ImGui::EndMenu();
     }
     
     // 编辑菜单
-    if (ImGui::BeginMenu("编辑")) {
-        if (ImGui::MenuItem("新建预设", "Ctrl+N")) {}      // 新建功能占位
-        if (ImGui::MenuItem("复制预设", "Ctrl+C")) {}      // 复制功能占位
-        if (ImGui::MenuItem("删除预设", "Del")) {}         // 删除功能占位
+    if (ImGui::BeginMenu(L("preset.menu.edit").c_str())) {
+        if (ImGui::MenuItem(L("preset.menu.new").c_str(), "Ctrl+N")) {}      // 新建功能占位
+        if (ImGui::MenuItem(L("preset.menu.duplicate").c_str(), "Ctrl+C")) {}      // 复制功能占位
+        if (ImGui::MenuItem(L("preset.menu.delete").c_str(), "Del")) {}         // 删除功能占位
         ImGui::EndMenu();
     }
     
     // 视图菜单（切换显示模式）
-    if (ImGui::BeginMenu("视图")) {
-        ImGui::MenuItem("大图标", nullptr, "预览大图标");   // 视图模式切换占位
-        ImGui::MenuItem("显示描述", nullptr, "预览描述");   // 描述显示切换占位
+    if (ImGui::BeginMenu(L("preset.menu.view").c_str())) {
+        ImGui::MenuItem(L("preset.menu.big_icon").c_str(), nullptr, L("preset.menu.big_icon").c_str());   // 视图模式切换占位
+        ImGui::MenuItem(L("preset.menu.show_desc").c_str(), nullptr, L("preset.menu.show_desc").c_str());   // 描述显示切换占位
         ImGui::EndMenu();
     }
     ImGui::EndMenuBar();

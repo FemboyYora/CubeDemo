@@ -21,8 +21,9 @@ extern ModelMng* MODEL_MNG;
 void Cleanup(GLFWwindow* window, Camera* camera) {
     
     SCENE_MNG->Cleanup();                 // 场景资源
-    RL::Shutdown();                       // 源加载器
-    TaskQueue::PushTaskSync([]{ glFinish(); }); // 等待3秒确保资源释放
+    MIL::CancelAll();                     // 置取消标志：在途IO任务尽快收尾
+    RL::Shutdown();                       // 源加载器（唤醒并回收所有IO线程）
+    glFinish();                           // 确保所有GL资源释放完成（清理在主线程）
     Renderer::Cleanup();                  // 渲染器
     Camera::Delete(camera);               // 摄像机
     MODEL_MNG->RmvAllModels();            // 所有模型

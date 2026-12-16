@@ -1,0 +1,226 @@
+# CubeDemo 语言文件 - 简体中文 (zh_cn)
+# 格式: key=value   注释以 # 开头
+
+# ===== 主菜单 =====
+menu.file=文件
+menu.new_scene=新建场景...
+menu.open_scene=打开场景...
+menu.new_save=新建存档...
+menu.open_save=打开存档...
+menu.exit=退出
+menu.help=帮助
+menu.about=关于CubeDemo
+menu.select_scene=选择场景
+menu.search_scene=搜索场景...
+menu.scene_preview=场景预览
+menu.load_scene=加载场景
+menu.load_scene_tip=加载场景：%s
+menu.loading=加载中
+menu.loading_tip=场景加载中，请稍候...
+menu.scene_name=场景名称:
+menu.author=作者:
+menu.description=描述:
+menu.file_path=文件路径:
+menu.select_scene_hint=请从左侧选择一个场景
+menu.greeting_welcome=欢迎使用CubeDemo
+menu.settings=设置
+menu.version=Cube Demo v{0} | OpenGL {1}
+
+# ===== 暂停菜单 =====
+pause.title=游戏已暂停
+pause.exit_desktop=退出到桌面
+pause.back_to_menu=返回到主菜单
+pause.apply=应用设置
+pause.reset=恢复默认
+pause.back_to_game=回到游戏
+pause.copyright=CubeDemo Engine By 男娘沫兮花落喵(Kawaii Yora)
+
+# ===== 设置 - 左侧选项卡 =====
+settings.tab.audio=音频
+settings.tab.video=图像
+settings.tab.control=控制
+settings.tab.generic=通用
+settings.tab.about=关于
+
+# ===== 设置 - 音频 =====
+settings.audio.title=音量设置
+settings.audio.master=主音量
+settings.audio.music=音乐音量
+settings.audio.sfx=音效音量
+settings.audio.ambient=环境音量
+settings.audio.advanced=高级设置
+settings.audio.device=音频设备
+settings.audio.device_default=默认设备
+settings.audio.device_speaker=扬声器 (Realtek)
+settings.audio.device_headphone=耳机
+settings.audio.spatial=空间音频
+settings.audio.placeholder=很显然这只是个摆设喵~QwQ
+
+# ===== 设置 - 图像 =====
+settings.video.title=显示设置
+settings.video.resolution=分辨率
+settings.video.fullscreen=全屏模式
+settings.video.vsync=垂直同步
+settings.video.hud_size=HUD大小
+settings.video.advanced=高级设置
+settings.video.async_load=异步加载资源
+settings.video.next_launch=下次加载场景生效
+settings.video.quality=画质预设
+settings.video.quality_0=极低
+settings.video.quality_1=低
+settings.video.quality_2=中
+settings.video.quality_3=高
+settings.video.quality_4=超高
+
+# ===== 设置 - 控制 =====
+settings.control.bindings=按键绑定
+settings.control.col_action=操作
+settings.control.col_key=按键
+settings.control.col_change=修改
+settings.control.listening=... 请按键
+settings.control.mouse=鼠标设置
+settings.control.sensitivity=鼠标灵敏度
+settings.control.invert_y=反转鼠标Y轴
+settings.control.smoothing=鼠标平滑
+settings.control.action_0=向前移动
+settings.control.action_1=向后移动
+settings.control.action_2=向左移动
+settings.control.action_3=向右移动
+settings.control.action_4=跳跃
+settings.control.action_5=下降
+settings.control.action_6=编辑模式面板
+settings.control.action_7=预设库面板
+settings.control.action_8=调试面板
+settings.control.unknown=未知
+
+# ===== 设置 - 游戏 =====
+settings.generic.title=通用设置
+settings.generic.language=语言
+settings.generic.lang_zh=简体中文
+settings.generic.lang_en=English
+settings.generic.theme=主题界面
+settings.generic.theme_0=深色(默认)
+settings.generic.theme_1=浅色
+settings.generic.theme_2=浅色(Skyhelp风格)
+
+# ===== 设置 - 关于 =====
+settings.about.version=CubeDemo Engine v{0}
+settings.about.subtitle=3D游戏引擎
+settings.about.team=关于开发团队
+settings.about.no_team=↓  很显然并没有团队...全由他一个人完成!  ↓
+settings.about.author=作者: 男娘沫兮花落喵
+settings.about.features=技术特性
+settings.about.f1=风格化、小清新治愈风格
+settings.about.f2=多线程资源加载
+settings.about.f3=跨平台支持(Windows, Linux, macOS)
+settings.about.about_author=关于作者
+settings.about.desc=CubeDemo Engine及其所有相关内容全部由作者 男娘沫兮花落喵(FemboyYora) 一人独立开发，本软件遵循着MIT协议。
+settings.about.bilibili=B站频道:
+settings.about.github=GitHub:
+settings.about.qq=QQ:
+
+# ===== 编辑面板 =====
+edit.tab.scene=场景管理
+edit.tab.model=模型列表
+edit.tab.preset=预制体列表
+edit.save_scene=保存场景
+edit.clear_scene=清除场景
+edit.switch_scene=切换场景:
+edit.scene_preview=场景预览:
+edit.no_models=没有可用模型
+edit.available_models=可用模型:
+edit.search_model=搜索模型...
+edit.back_to_list=返回列表
+edit.model_not_loaded=模型未加载: %s
+edit.model_preview_area=模型预览区域
+edit.model_type=类型: %s
+edit.position=位置
+edit.rotation=旋转
+edit.scale=缩放
+edit.teleport_model=传送模型此
+edit.teleport_camera=传送相机至模型
+edit.delete_model=删除模型
+edit.clone_model=克隆模型
+
+# ===== 预设库 =====
+preset.title=预设库
+preset.menu.file=文件
+preset.menu.save=保存预设
+preset.menu.load=加载预设
+preset.menu.edit=编辑
+preset.menu.new=新建预设
+preset.menu.duplicate=复制预设
+preset.menu.delete=删除预设
+preset.menu.view=视图
+preset.menu.big_icon=大图标
+preset.menu.show_desc=显示描述
+preset.search=搜索预设...
+preset.category=分类:
+preset.cat_0=全部
+preset.cat_1=几何体
+preset.cat_2=光源
+preset.cat_3=功能实体
+preset.current=当前选择:
+preset.none=无
+preset.select_hint=请从左侧选择一个预设
+preset.transform=模型变换
+preset.color=颜色与材质
+preset.shader=着色器设置
+preset.material=物理材质
+preset.advanced=高级设置
+preset.base_color=基础颜色
+preset.emission=自发光
+preset.strength=强度: %.1f
+preset.render_preset=渲染预设
+preset.vertex_shader=顶点着色器
+preset.fragment_shader=片段着色器
+preset.metallic=金属度
+preset.roughness=粗糙度
+preset.normal_strength=法线强度
+preset.collision=碰撞体
+preset.physics=物理属性
+preset.mass=质量
+preset.friction=摩擦
+preset.bounciness=弹性
+preset.render_layer=渲染层
+preset.edit_params=编辑参数
+preset.place=放置
+preset.apply=应用设置
+preset.preset_0=立方体
+preset.preset_1=球体
+preset.preset_2=三棱锥
+preset.preset_3=方向光
+preset.preset_4=聚光
+preset.preset_5=点光
+preset.preset_6=面光
+preset.preset_7=标记实体
+preset.cam_follow=根据摄像机朝向变换
+preset.rot_locked=旋转已锁定 - 对象将自动面向摄像机
+preset.shader_0=标准PBR
+preset.shader_1=无光照
+preset.shader_2=卡通着色
+preset.shader_3=线框渲染
+preset.shader_4=自定义
+preset.vs_0=默认顶点着色器
+preset.vs_1=骨骼动画顶点着色器
+preset.vs_2=顶点位移着色器
+preset.vs_3=自定义顶点着色器
+preset.fs_0=标准PBR片段着色器
+preset.fs_1=无光照片段着色器
+preset.fs_2=卡通渲染片段着色器
+preset.fs_3=水效果片段着色器
+preset.col_0=无碰撞
+preset.col_1=立方体碰撞
+preset.col_2=球体碰撞
+preset.col_3=网格碰撞
+preset.layer_0=默认
+preset.layer_1=透明
+preset.layer_2=UI
+preset.layer_3=特效
+
+# ===== 控制面板 / 调试面板 =====
+panel.control=控制面板
+panel.move_speed=移动速度
+panel.debug=调试面板
+panel.position=位置 X: %.1f, Y: %.1f, Z: %.1f
+panel.memory=内存用量: %.1f MB

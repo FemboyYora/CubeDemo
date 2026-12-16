@@ -1,6 +1,7 @@
 // include/scenes/dynamic_scene.h
 #pragma once
 #include "scenes/base.h"
+#include "graphics/rt_scene.h"
 
 namespace CubeDemo::Scenes {
 
@@ -19,6 +20,9 @@ public:
     
     // 获取场景信息
     const SceneInfo& GetSceneInfo() const { return m_info; }
+    // 静态场景世界空间光追几何与材质索引快照
+    void BuildRayTracingGeometry();
+    const RT::StaticScene& GetRayTracingScene() const { return m_rtScene; }
     const unsigned int GetLightCount() const { return m_LightCount; }
     // 获取方向光
     const std::vector<Prefabs::DirLight*>& GetDirLights() const { return m_dirLights; }
@@ -52,6 +56,7 @@ private:
     std::vector<Prefabs::SkyLight*> m_skyLights;
     std::vector<Prefabs::VolumBeam*> m_volumBeams;
     unsigned int m_LightCount;
+    RT::StaticScene m_rtScene;
 };
 
 } // namespace CubeDemo::Scenes

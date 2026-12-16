@@ -7,13 +7,13 @@ namespace CubeDemo {
 
 class StringConvertor {
 public:
-    // UTF-8 转宽字符串 (wstring)
+    // UTF-8转宽字符串 (wstring)
     static wstring U8_to_Wstring(const string& str);
-    // 宽字符串 (wstring) 转 UTF-8
+    // 宽字符串 (wstring) 转UTF-8
     static string Wstring_to_U8(const wstring& wstr);
-    // UTF-8 转平台本地编码 (ANSI on Windows, UTF-8 elsewhere)
+    // UTF-8转平台本地编码 (ANSI on Windows, UTF-8 elsewhere)
     static string U8_to_Native(const string& str);
-    // 平台本地编码转 UTF-8
+    // 平台本地编码转UTF-8
     static string Native_to_U8(const string& str);
 };
 }

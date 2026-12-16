@@ -13,6 +13,9 @@ public:
     static void FullscreenTrigger(GLFWwindow* window);
     static bool ShouldClose();
 
+    // 应用显示设置（分辨率/全屏/垂直同步/HUD缩放）
+    static void ApplyVideoSettings(int width, int height, bool fullscreen, bool vsync, int hudScale);
+
     static void UpdateWinSize(GLFWwindow* window);
     static void UpdateWindowPos(GLFWwindow* window);
 

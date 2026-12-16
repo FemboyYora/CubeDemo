@@ -11,8 +11,7 @@ namespace LightMapper = CubeDemo::Prefabs::Lights::Mapper;
 
 namespace CubeDemo {
     namespace Managers {
-        LightMng::LightMng() {
-        }
+        LightMng::LightMng() {}
 
         // 创建场景管理器
         LightMng *LightMng::CreateInst() {

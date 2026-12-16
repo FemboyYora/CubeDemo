@@ -5,7 +5,7 @@ int utf8_conv_unicode(unsigned int* out_char, const char* in_text, const char* i
     const unsigned char* p = reinterpret_cast<const unsigned char*>(in_text);
     if (in_text_end && p >= reinterpret_cast<const unsigned char*>(in_text_end)) return 0;
 
-    // ASCII 快速路径
+    // ASCII快速路径
     if (*p < 0x80) {
         *out_char = *p;
         return 1;
@@ -30,7 +30,7 @@ int utf8_conv_unicode(unsigned int* out_char, const char* in_text, const char* i
         codepoint = (codepoint << 6) | (p[i] & 0x3F);
     }
 
-    // 验证码点范围（Unicode 规范）
+    // 验证码点范围（Unicode规范）
     if (codepoint > 0x10FFFF || 
         (bytes == 2 && codepoint < 0x80) ||
         (bytes == 3 && codepoint < 0x800) ||

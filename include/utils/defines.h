@@ -1,8 +1,8 @@
 // include/utils/defines.h
 #pragma once
 
-// 模型路径
-#define MODEL_PATH "../resources/models/"
+// 预设库路径（预留，当前仅存放原始模型资源，暂未实装预设库功能）
+#define PREFAB_PATH "../resources/prefabs/"
 
 // 纹理路径
 #define TEX_PATH "../resources/textures/"

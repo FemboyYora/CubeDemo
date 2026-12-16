@@ -78,6 +78,20 @@ void JsonConfig::AnalyzeModelAttri(const auto& model, std::vector<ModelConfig>& 
         model_config.fsh_path = shaders.value("fragment", "");
     }
 
+    // 解析LOD配置（可选）
+    if (model.find("lod") != model.end()) {
+        const auto& lod = model["lod"];
+        model_config.lod_enabled = lod.value("enabled", true);
+        if (lod.find("ratios") != lod.end() && lod["ratios"].is_array()) {
+            model_config.lod_ratios.clear();
+            for (const auto& r : lod["ratios"]) model_config.lod_ratios.push_back(r.template get<float>());
+        }
+        if (lod.find("thresholds") != lod.end() && lod["thresholds"].is_array()) {
+            model_config.lod_thresholds.clear();
+            for (const auto& t : lod["thresholds"]) model_config.lod_thresholds.push_back(t.template get<float>());
+        }
+    }
+
     // 解析属性
     if (model.find("attributes") != model.end()) {
 
@@ -113,11 +127,16 @@ void JsonConfig::AnalyzeModelAttri(const auto& model, std::vector<ModelConfig>& 
 std::vector<ModelConfig> JsonConfig::LoadModelConfig(const string& config_path) {
     json config = GetFileData(config_path);
     std::vector<ModelConfig> model_configs;
-    
+
+    // 模型资源根目录 = 本配置文件所在目录（如 <场景>/models/），
+    // 这样模型文件与纹理都从场景自带的models目录加载。
+    const string baseDir = fs::path(config_path).parent_path().generic_string() + "/";
+
     // 情况1：根节点是数组（新格式）
     if (config.is_array()) {
         for (const auto& model : config) {
             AnalyzeModelAttri(model, model_configs);
+            model_configs.back().baseDir = baseDir;
         }
     }
     // 无效格式处理

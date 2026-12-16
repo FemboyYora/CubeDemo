@@ -18,6 +18,14 @@ struct Vertex {
 using TexPtrArray = std::vector<TexturePtr>;
 using VertexArray = std::vector<Vertex>;
 
+// 一个额外的LOD层级几何（LOD0直接复用Mesh本身的Vertices/m_Indices/m_VAO）
+struct LODGeometry {
+    VertexArray Vertices;
+    UnsignedArray Indices;
+    unsigned VAO = 0, VBO = 0, EBO = 0;
+    size_t indexCount = 0;
+};
+
 class Mesh {
 public:
     VertexArray Vertices;
@@ -29,7 +37,7 @@ public:
     Mesh(const VertexArray& vertices, const UnsignedArray& indices, const TexPtrArray& textures, MaterialPtr material);
         
     // 声明移动构造函数.
-    // 注意：noexcept声明该函数​​不抛出异常​​，这是关键设计！若未标记 noexcept，标准库（如std::vector扩容）可能回退到低效的拷贝操作.
+    // 注意：noexcept声明该函数​​不抛出异常​​，这是关键设计！若未标记noexcept，标准库（如std::vector扩容）可能回退到低效的拷贝操作.
     Mesh(Mesh&& other) noexcept;
 
     // 赋值运算符重载为移动操作
@@ -45,7 +53,17 @@ public:
     Mesh& operator<<(const Mesh& other);
 
     void Draw(Shader* shader) const;
+    // 绘制指定LOD层级（0=原始，>0为简化级）。纹理/材质在所有层级间共享。
+    void Draw(Shader* shader, int lodLevel) const;
     void UpdateTextures(const TexPtrArray& newTextures);
+    // 在主线程创建VAO/VBO/EBO并上传顶点数据（异步加载时由主线程回调调用）
+    void UploadGL();
+
+    // LOD：CPU阶段（IO线程）按ratios生成简化几何，不触碰GL
+    void BuildLODs(const std::vector<float>& ratios);
+    bool HasLODs() const { return !m_LODs.empty(); }
+    size_t LODCount() const { return m_LODs.size(); } // 不含LOD0
+    size_t LODIndexCount(int level) const;            // 0=原始
 
     ~Mesh();
 
@@ -65,5 +83,6 @@ private:
     mutable std::mutex m_TextureMutex;
     MaterialPtr m_Material; // 网格材质
     UnsignedArray m_Indices;
+    std::vector<LODGeometry> m_LODs; // 简化层级：m_LODs[0] 对应LOD1
 };
 }   // namespace CubeDemo

@@ -12,17 +12,17 @@ Texture::Texture()
       m_RetryCount(0) {}
 
 Texture::~Texture() {
-    // 确保在主线程释放OpenGL资源
-    if (ID == 0) return;
-    
-    // 使用任务队列确保在主线程执行
-    TaskQueue::PushTaskSync([this] {
-        GLuint id = ID.load();
-        if (id != 0) {
-            glDeleteTextures(1, &id);
-        }
-    });
-    ID = 0;
+    // 在主线程释放OpenGL资源；工作线程析构时改为投递（非阻塞，避免死锁）
+    GLuint id = ID.exchange(0);
+    if (id == 0) return;
+
+    auto deleteGL = [id]() { glDeleteTextures(1, &id); };
+    if (TaskQueue::IsMainThread()) {
+        deleteGL();
+    } else {
+        // 捕获id值而非this，避免悬空指针；删除延后到主线程帧执行
+        TaskQueue::AddTasks(deleteGL, false);
+    }
 }
 
 void Texture::Bind(unsigned int slot = 0) const {

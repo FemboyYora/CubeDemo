@@ -6,7 +6,7 @@ namespace CubeDemo::UI {
 // 左侧面板区域——预设列表区域（含搜索/分类/卡片网格）
 void PresetlistArea::Render() {
     // 标题区域（浅灰色文字）
-    ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), "预设库");
+    ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), L("preset.title").c_str());
     ImGui::Separator();
     ImGui::Spacing();
     
@@ -14,30 +14,30 @@ void PresetlistArea::Render() {
     static char search[32] = "";
     ImGui::SetNextItemWidth(-1); // 宽度自适应
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.15f, 0.15f, 0.15f, 1.0f));
-    ImGui::InputTextWithHint("##Search", "搜索预设...", search, IM_ARRAYSIZE(search));
+    ImGui::InputTextWithHint("##Search", L("preset.search").c_str(), search, IM_ARRAYSIZE(search));
     ImGui::PopStyleColor();
     ImGui::Spacing();
     
     // 分类过滤器（下拉选择框）
-    const char* categories[] = {"全部", "几何体", "光源", "功能实体"};
+    const char* categories[] = {L("preset.cat_0").c_str(), L("preset.cat_1").c_str(), L("preset.cat_2").c_str(), L("preset.cat_3").c_str()};
     static int current_cat = 0;
-    ImGui::Text("分类:");
+    ImGui::Text(L("preset.category").c_str());
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - 100); // 留出右侧空间
+    ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - US::S(100.0f)); // 留出右侧空间
     ImGui::Combo("##Category", &current_cat, categories, IM_ARRAYSIZE(categories));
     ImGui::Spacing();
     
     // 预设卡片网格（核心展示区域）添加容器以确保正确布局
-    ImGui::BeginChild("PresetContainer", ImVec2(0, ImGui::GetContentRegionAvail().y - 50), true);
+    ImGui::BeginChild("PresetContainer", ImVec2(0, ImGui::GetContentRegionAvail().y - US::S(50.0f)), true);
     DrawPresetGrid();
     ImGui::EndChild();
 
     // 当前选择状态显示
     ImGui::Spacing();
-    ImGui::Text("当前选择: ");
+    ImGui::Text(L("preset.current").c_str());
     ImGui::SameLine();
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.9f, 0.7f, 0.3f, 1.0f)); // 金色文字
-    ImGui::Text("%s", m_CurrSelector.empty() ? "无" : m_CurrSelector.c_str());
+    ImGui::Text("%s", m_CurrSelector.empty() ? L("preset.none").c_str() : m_CurrSelector.c_str());
     ImGui::PopStyleColor();
 }
 
@@ -48,9 +48,9 @@ void PresetlistArea::DrawPresetGrid() {
     const int columns = 4;
     
     // 根据可用宽度计算每列的宽度（考虑间距）
-    const float padding = 10.0f;
+    const float padding = US::S(10.0f);
     float column_width = (available_width - padding * (columns - 1)) / columns;
-    column_width = std::max(column_width, 100.0f); // 确保最小宽度
+    column_width = std::max(column_width, US::S(100.0f)); // 确保最小宽度
     
     // 设置卡片尺寸（根据列宽）
     const float card_width = column_width;
@@ -60,7 +60,7 @@ void PresetlistArea::DrawPresetGrid() {
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(padding, padding));
     
     // 示例预设数据
-    const char* preset_names[] = {"立方体", "球体", "三棱锥", "方向光", "聚光", "点光", "面光", "标记实体"};
+    const char* preset_names[] = {L("preset.preset_0").c_str(), L("preset.preset_1").c_str(), L("preset.preset_2").c_str(), L("preset.preset_3").c_str(), L("preset.preset_4").c_str(), L("preset.preset_5").c_str(), L("preset.preset_6").c_str(), L("preset.preset_7").c_str()};
     const int preset_count = IM_ARRAYSIZE(preset_names);
 
     // 使用列API实现真正的四列布局
@@ -110,17 +110,17 @@ void PresetlistArea::DrawPresetCard(const char* name, int id, float width, float
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
     if (isSelected) {
         // 选中状态
-        draw_list->AddRectFilled(p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 0.3f), 8.0f);
-        draw_list->AddRect(p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 1.0f), 8.0f, 0, 2.0f);
+        draw_list->AddRectFilled(p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 0.3f), US::S(8.0f));
+        draw_list->AddRect(p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 1.0f), US::S(8.0f), 0, US::S(2.0f));
     } else {
         // 默认状态
-        draw_list->AddRectFilled(p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.176f, 0.176f, 0.176f, 1.0f), 8.0f);
+        draw_list->AddRectFilled(p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.176f, 0.176f, 0.176f, 1.0f), US::S(8.0f));
     }
     
     // 文本区域（动态计算位置）
     ImVec2 text_size = ImGui::CalcTextSize(name);
     float text_pos_x = p.x + (width - text_size.x) * 0.5f;
-    float text_pos_y = p.y + height - text_size.y - 10.0f; // 底部留出10px空间
+    float text_pos_y = p.y + height - text_size.y - US::S(10.0f); // 底部留白（响应式）
     
     // 绘制卡片名称
     draw_list->AddText(ImVec2(text_pos_x, text_pos_y), ImColor(1.0f, 1.0f, 1.0f, 1.0f), name);

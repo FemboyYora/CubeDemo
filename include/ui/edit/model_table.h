@@ -1,5 +1,6 @@
-// src/ui/edit/model_table.h
+// include/ui/edit/model_table.h
 #pragma once
+#include "resources/fwd.h"
 
 namespace CubeDemo::UI {
 
@@ -9,6 +10,8 @@ public:
     // 核心渲染函数 - 面板入口点
     static void Render(Camera* camera);
     static void Cleanup();
+    // 重新加载当前场景中模型的预览图（模型目录下的preview.png）
+    static void LoadPreviews();
 
     // 标记FBO是否已初始化
     static bool s_FBO_Inited;
@@ -27,6 +30,9 @@ private:
     static void RenderModelPreview();
     static void TransformCtrls(Model* model);
     static void ModelActions(Model* model, Camera* camera);
+
+    // 模型预览图：按模型名称索引，纹理随场景切换而更新
+    inline static std::unordered_map<string, TexturePtr> s_PreviewTextures = {};
 
     // 帧缓冲相关
     static unsigned int m_Framebuffer; // 帧缓冲对象

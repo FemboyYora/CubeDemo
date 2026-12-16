@@ -117,8 +117,8 @@ void MainMenuPanel::Render() {
     ImGui::SetNextWindowPos(viewport->Pos);
     ImGui::SetNextWindowSize(viewport->Size);
     
-    // 增加窗口内边距
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(40, 40));
+    // 增加窗口内边距（响应式）
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, US::S(40.0f, 40.0f));
     
     if (ImGui::Begin("MainMenu", &s_isMainMenuPhase, 
         ImGuiWindowFlags_NoTitleBar | 

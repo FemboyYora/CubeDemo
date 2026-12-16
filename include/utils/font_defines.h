@@ -4,7 +4,7 @@
 #define ICON_MIN_FA 0xe005
 #define ICON_MAX_FA 0xf8ff
 
-// Font Awesome 6 Free-Solid-900 图标宏定义
+// Font Awesome 6 Free-Solid-900图标宏定义
 #define ICON_FA_EYE          "\uf06e"   // 眼睛图标 (查看/预览)
 #define ICON_FA_EDIT         "\uf044"   // 编辑图标 (修改内容)
 #define ICON_FA_SEARCH       "\uf002"   // 搜索图标 (查找功能)
@@ -55,7 +55,7 @@
 #define ICON_FA_BELL_RINGING_O "\uf1f7" // 响铃闪烁铃铛图标 (警告)
 #define ICON_FA_FILE              "\uf15b"   // 文件图标 (文档/文件)
 #define ICON_FA_FILE_CIRCLE_PLUS  "\ue494"   // 带加号的文件图标 (添加文件/新建文档)
-#define ICON_FA_FLOPPY_DISK       "\uf0c7"   // 软盘图标 (保存/存储设备) 与 ICON_FA_SAVE 相同
+#define ICON_FA_FLOPPY_DISK       "\uf0c7"   // 软盘图标 (保存/存储设备) 与ICON_FA_SAVE相同
 #define ICON_FA_POWER_OFF         "\uf011"   // 电源关闭图标 (关机/退出)
 #define ICON_FA_CIRCLE_QUESTION   "\uf059"   // 问号圆圈图标 (帮助/疑问)
 #define ICON_FA_BOOK              "\uf02d"   // 书籍图标 (文档/手册)

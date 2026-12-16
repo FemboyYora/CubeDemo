@@ -71,22 +71,24 @@ void SceneMng::Cleanup() {
     m_currentScene = nullptr;
 }
 
-// 切换场景
-void SceneMng::SwitchTo(const string& sceneID) {
+// 卸载旧场景并选中目标场景（分步加载的第1步，不触发资源初始化）
+bool SceneMng::PrepareScene(const string& sceneID) {
     auto it = m_scenes.find(sceneID);
     if (it == m_scenes.end()) {
         std::cerr << "场景不存在: " << sceneID << std::endl;
-        return;
+        return false;
     }
-    // 先卸载当前场景, 再加载新场景
-    Cleanup(); m_currentScene = it->second;
-    // 初始化场景资源
+    Cleanup();
+    m_currentScene = it->second;
+    return true;
+}
+
+// 切换场景（阻塞版，供 -testload等无UI阶段使用）
+void SceneMng::SwitchTo(const string& sceneID) {
+    if (!PrepareScene(sceneID)) return;
     try {
-        // 初始化模型资源
         MIL::InitModels();
-    }
-    // 失败处理
-    catch (const std::exception& e) {
+    } catch (const std::exception& e) {
         std::cerr << "场景初始化失败: " << sceneID << " - " << e.what() << std::endl;
         m_currentScene = nullptr;
     }

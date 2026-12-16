@@ -18,7 +18,10 @@ ImagePtr IL::Load(const string& path) {
 
     auto data = std::make_shared<IL>();
 
-    stbi_set_flip_vertically_on_load(false);
+    // stbi_set_flip_vertically_on_load修改的是stb_image全局静态状态，
+    // 并行解码时多线程同时写会造成数据竞争。用call_once只在首次设置一次。
+    static std::once_flag flipFlag;
+    std::call_once(flipFlag, []{ stbi_set_flip_vertically_on_load(false); });
 
     // 分阶段更新进度
     ProgressTracker::Get().UpdateProgress(
@@ -27,16 +30,41 @@ ImagePtr IL::Load(const string& path) {
         0.5f
     );
 
-    data->data.reset(
-        stbi_load(
-            path.c_str(),
-            &data->width,
-            &data->height,
-            &data->channels,
-            0
-        )
+    // 保留源文件通道数解码：强制req_comp=4会让部分RGB纹理颜色异常发白。
+    // stb_image返回的内存需用stbi_image_free释放，不能交给unique_ptr<unsigned char[]>。
+    // 这里统一复制到new[] 缓冲区；1/2通道灰度图再展开为RGBA，
+    // 避免部分驱动上GL_RG + mipmap崩溃，同时不影响RGB/RGBA纹理的显示。
+    unsigned char* raw = stbi_load(
+        path.c_str(),
+        &data->width,
+        &data->height,
+        &data->channels,
+        0
     );
-    if(!data->data) throw std::runtime_error(stbi_failure_reason());
+    if(!raw) throw std::runtime_error(stbi_failure_reason());
+
+    const size_t pixelCount = static_cast<size_t>(data->width) * data->height;
+    const int srcChannels = data->channels;
+    const int dstChannels = (srcChannels == 1 || srcChannels == 2) ? 4 : srcChannels;
+    auto owned = std::make_unique<unsigned char[]>(pixelCount * dstChannels);
+
+    for (size_t i = 0; i < pixelCount; ++i) {
+        const unsigned char* src = raw + i * srcChannels;
+        unsigned char* dst = owned.get() + i * dstChannels;
+        if (srcChannels == 1) {
+            dst[0] = dst[1] = dst[2] = src[0];
+            dst[3] = 255;
+        } else if (srcChannels == 2) {
+            dst[0] = dst[1] = dst[2] = src[0];
+            dst[3] = src[1];
+        } else {
+            std::memcpy(dst, src, srcChannels);
+        }
+    }
+
+    stbi_image_free(raw);
+    data->data = std::move(owned);
+    data->channels = dstChannels;
     
     // 更新IO进度完成
     ProgressTracker::Get().UpdateProgress(

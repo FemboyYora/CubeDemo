@@ -6,26 +6,26 @@
 namespace CubeDemo::UI {
 void SettingPanel::Render(PausePanelBridge& bridge) {
     ImGui::BeginChild("ContentArea", ImVec2(
-        bridge.MenuSize.x - 80, 
-        bridge.MenuSize.y - 340
+        bridge.MenuSize.x - US::S(80.0f),
+        bridge.MenuSize.y - US::S(340.0f)
     ), true);
     
     // 左侧选项卡区域 (25%宽度)
     ImGui::BeginChild("TabBar", ImVec2(ImGui::GetWindowWidth() * 0.25f, 0), true);
     {
-        const char* tabNames[] = {"音频", "图像", "控制", "游戏", "关于"};
+        const char* tabNames[] = {L("settings.tab.audio").c_str(), L("settings.tab.video").c_str(), L("settings.tab.control").c_str(), L("settings.tab.generic").c_str(), L("settings.tab.about").c_str()};
         const char* tabIcons[] = {ICON_FA_VOLUME_UP, ICON_FA_IMAGE, ICON_FA_KEYBOARD, ICON_FA_GAMEPAD, ICON_FA_INFO_CIRCLE};
         
         // 记录已压栈的样式变量数量
         int pushedStyleVars = 0;
         
         // 增加选项卡间距（1个样式变量）
-        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0, 15));
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, US::S(0.0f, 15.0f));
         pushedStyleVars++;
         
         // 设置圆角按钮样式（2个样式变量）
-        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(15.0f, 10.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, US::S(8.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, US::S(15.0f, 10.0f));
         pushedStyleVars += 2;
         
         for (int i = 0; i < IM_ARRAYSIZE(tabNames); i++) {
@@ -62,7 +62,7 @@ void SettingPanel::Render(PausePanelBridge& bridge) {
                 ImVec2 min = ImGui::GetItemRectMin();
                 ImVec2 max = ImGui::GetItemRectMax();
                 bridge.draw_list->AddRectFilled(
-                    ImVec2(min.x, max.y - 3), 
+                    ImVec2(min.x, max.y - US::S(3.0f)),
                     ImVec2(max.x, max.y), 
                     ImColor(0.85f, 0.95f, 1.0f, 1.0f), 
                     0, ImDrawFlags_RoundCornersBottom
@@ -89,7 +89,7 @@ void SettingPanel::Render(PausePanelBridge& bridge) {
             case 0: AudioSettings::Render(); break;
             case 1: VideoSettings::Render(); break;
             case 2: CtrlSettings::Render(); break;
-            case 3: GameSettings::Render(); break;
+            case 3: GenericSettings::Render(); break;
             case 4: AboutSection::Render(); break;
         }
         

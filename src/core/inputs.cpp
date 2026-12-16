@@ -1,27 +1,36 @@
 // src/core/inputs.cpp
 #include "pch.h"
+#include "core/settings.h"
 
 namespace CubeDemo {
 
-// 面板切换按键映射表初始化
-std::unordered_map<int, std::function<void()>> INPUTS::s_PanelkeyMap = {
-    {GLFW_KEY_E, []() { s_isEditMode = !s_isEditMode; }},
-    {GLFW_KEY_C, []() { s_isPresetVsble = !s_isPresetVsble; }},
-    {GLFW_KEY_F3, []() { s_isDebugVsble = !s_isDebugVsble; }}
-};
+// 面板切换按键映射表（初始占位，启动时由RebuildKeyMappings按绑定填充）
+std::unordered_map<int, std::function<void()>> INPUTS::s_PanelkeyMap;
 
-// 相机操控按键映射表初始化
-std::unordered_map<int, std::function<void(Camera* camera, float velocity)>> INPUTS::s_CamerakeyMap = {
-    {GLFW_KEY_W, [](Camera* camera, float velocity) { camera->Position += camera->direction.front * velocity; }},
-    {GLFW_KEY_A, [](Camera* camera, float velocity) { camera->Position -= camera->direction.right * velocity; }},
-    {GLFW_KEY_S, [](Camera* camera, float velocity) { camera->Position -= camera->direction.front * velocity; }},
-    {GLFW_KEY_D, [](Camera* camera, float velocity) { camera->Position += camera->direction.right * velocity; }},
-    {GLFW_KEY_SPACE, [](Camera* camera, float velocity) { camera->Position.y += velocity; }},
-    {GLFW_KEY_LEFT_SHIFT, [](Camera* camera, float velocity) { camera->Position.y -= velocity; }}
-};
+// 相机操控按键映射表（初始占位，启动时由RebuildKeyMappings按绑定填充）
+std::unordered_map<int, std::function<void(Camera* camera, float velocity)>> INPUTS::s_CamerakeyMap;
 
 // 按键状态跟踪
 std::unordered_map<int, bool> INPUTS::s_KeyState;
+
+// 根据当前Settings中的按键绑定重建映射表
+void INPUTS::RebuildKeyMappings() {
+    auto& keys = Settings::Data().keys;
+
+    s_CamerakeyMap.clear();
+    s_CamerakeyMap[keys[static_cast<int>(BindAction::MoveForward)]]  = [](Camera* c, float v) { c->Position += c->direction.front  * v; };
+    s_CamerakeyMap[keys[static_cast<int>(BindAction::MoveBackward)]] = [](Camera* c, float v) { c->Position -= c->direction.front  * v; };
+    s_CamerakeyMap[keys[static_cast<int>(BindAction::MoveLeft)]]     = [](Camera* c, float v) { c->Position -= c->direction.right  * v; };
+    s_CamerakeyMap[keys[static_cast<int>(BindAction::MoveRight)]]    = [](Camera* c, float v) { c->Position += c->direction.right  * v; };
+    s_CamerakeyMap[keys[static_cast<int>(BindAction::Jump)]]         = [](Camera* c, float v) { c->Position.y += v; };
+    s_CamerakeyMap[keys[static_cast<int>(BindAction::Descend)]]      = [](Camera* c, float v) { c->Position.y -= v; };
+
+    s_PanelkeyMap.clear();
+    s_PanelkeyMap[keys[static_cast<int>(BindAction::EditPanel)]]   = []() { s_isEditMode = !s_isEditMode; };
+    s_PanelkeyMap[keys[static_cast<int>(BindAction::PresetPanel)]] = []() { s_isPresetVsble = !s_isPresetVsble; };
+    s_PanelkeyMap[keys[static_cast<int>(BindAction::DebugPanel)]]  = []() { s_isDebugVsble = !s_isDebugVsble; };
+    s_KeyState.clear();
+}
 
 bool INPUTS::isOpeningPanel() {
     return s_isEditMode || s_isGamePaused || s_isPresetVsble;
@@ -111,7 +120,9 @@ void INPUTS::MouseCallback(double xpos, double ypos) {
 
     // 计算鼠标移动的偏移量
     float xoffset = static_cast<float>(xpos - m_Mouse.lastX);
-    float yoffset = static_cast<float>(m_Mouse.lastY - ypos); // Y轴反向
+    float yoffset = static_cast<float>(m_Mouse.lastY - ypos); // 默认Y轴反向
+    // 反转鼠标Y轴（设置项）
+    if (Settings::Data().invertMouseY) yoffset = -yoffset;
     // 更新鼠标当前位置
     m_Mouse.lastX = xpos;
     m_Mouse.lastY = ypos;

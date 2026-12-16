@@ -15,11 +15,13 @@ string MaL::BuildTexPath(const char* aiPath) const {
 }
 
 void MaL::WaitForCompletion(const std::shared_ptr<ATL::Context>& ctx) {
+
     auto future = ctx->completionPromise.get_future();
-    while (future.wait_for(millisec(1)) != std::future_status::ready) {
-        int processed = 0;
-        TaskQueue::ProcTasks(processed);
-        std::this_thread::sleep_for(millisec(1));
+    // 带超时等待：若某纹理回调缺失导致计数不归零，避免永久卡死工作线程
+    auto status = future.wait_for(seconds(20));
+    if (status != std::future_status::ready) {
+        std::cerr << "[TEXTURE] WaitForCompletion 超时，剩余待加载="
+            << ctx->pendingCount.load() << std::endl;
     }
 }
 void MaL::ProcMaterial(aiMesh** mesh, const aiScene** scene, TexPtrArray& textures, bool is_aync) {

@@ -2,12 +2,12 @@
     "id": "flat_grassland",
     "name": "草坪地",
     "description": "一片草地, 一棵树, 加上两只小女孩.",
-    "author": "沫兮花落_忧婼子",
+    "author": "男娘沫兮花落喵",
     "icon": "icon.png",
     "preview_image": "preview.png",
     "scene_config": {
-        "model": "prefabs/model.json",
-        "light": "prefabs/light.json",
-        "camera": "prefabs/camera.json"
+        "model": "models/models.json",
+        "light": "lights/lights.json",
+        "camera": "data/camera.json"
     }
 }

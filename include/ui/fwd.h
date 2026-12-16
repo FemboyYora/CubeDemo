@@ -15,7 +15,7 @@ namespace CubeDemo::UI {
     // 暂停面板
     class PausePanel;
     // 设置面板及其子功能类
-    class AboutSection; class AudioSettings; class VideoSettings; class CtrlSettings; class GameSettings; class SettingPanel;
+    class AboutSection; class AudioSettings; class VideoSettings; class CtrlSettings; class GenericSettings; class SettingPanel;
 
     // 编辑模式面板及子功能类
     class EditPanel; class ScenePanel; class PresetTable; class ModelTablePanel;

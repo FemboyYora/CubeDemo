@@ -15,10 +15,10 @@ namespace CubeDemo::UI {
     
 // 渲染控制面板
 void ControlPanel::Render(Camera* camera) {
-    ImGui::Begin("控制面板");
+    ImGui::Begin(L("panel.control").c_str());
 
     // 添加一个滑动条，用于调整相机移动速度
-    ImGui::SliderFloat("移动速度", &camera->attribute.movementSpeed, 1.0f, 30.0f);
+    ImGui::SliderFloat(L("panel.move_speed").c_str(), &camera->attribute.movementSpeed, 1.0f, 30.0f);
 
     ImGui::End();
 }

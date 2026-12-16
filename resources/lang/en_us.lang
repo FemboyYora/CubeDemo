@@ -1,0 +1,226 @@
+# CubeDemo Language File - English (en_us)
+# Format: key=value   Comments start with #
+
+# ===== Main Menu =====
+menu.file=File
+menu.new_scene=New Scene...
+menu.open_scene=Open Scene...
+menu.new_save=New Save...
+menu.open_save=Open Save...
+menu.exit=Exit
+menu.help=Help
+menu.about=About CubeDemo
+menu.select_scene=Select Scene
+menu.search_scene=Search scenes...
+menu.scene_preview=Scene Preview
+menu.load_scene=Load Scene
+menu.load_scene_tip=Load Scene: %s
+menu.loading=Loading...
+menu.loading_tip=Scene is loading, please wait...
+menu.scene_name=Scene Name:
+menu.author=Author:
+menu.description=Description:
+menu.file_path=File Path:
+menu.select_scene_hint=Please select a scene on the left
+menu.greeting_welcome=Welcome to CubeDemo
+menu.settings=Settings
+menu.version=Cube Demo v{0} | OpenGL {1}
+
+# ===== Pause Menu =====
+pause.title=Game Paused
+pause.exit_desktop=Exit to Desktop
+pause.back_to_menu=Back to Main Menu
+pause.apply=Apply Settings
+pause.reset=Restore Defaults
+pause.back_to_game=Back to Game
+pause.copyright=CubeDemo Engine By FemboyYora (Kawaii Yora)
+
+# ===== Settings - Tabs =====
+settings.tab.audio=Audio
+settings.tab.video=Video
+settings.tab.control=Control
+settings.tab.generic=Generic
+settings.tab.about=About
+
+# ===== Settings - Audio =====
+settings.audio.title=Volume Settings
+settings.audio.master=Master Volume
+settings.audio.music=Music Volume
+settings.audio.sfx=SFX Volume
+settings.audio.ambient=Ambient Volume
+settings.audio.advanced=Advanced Settings
+settings.audio.device=Audio Device
+settings.audio.device_default=Default Device
+settings.audio.device_speaker=Speakers (Realtek)
+settings.audio.device_headphone=Headphones
+settings.audio.spatial=Spatial Audio
+settings.audio.placeholder=This is just for show meow~ QwQ
+
+# ===== Settings - Video =====
+settings.video.title=Display Settings
+settings.video.resolution=Resolution
+settings.video.fullscreen=Fullscreen
+settings.video.vsync=VSync
+settings.video.hud_size=HUD Size
+settings.video.advanced=Advanced Settings
+settings.video.async_load=Async Resource Loading
+settings.video.next_launch=Applies on next scene load
+settings.video.quality=Quality Preset
+settings.video.quality_0=Very Low
+settings.video.quality_1=Low
+settings.video.quality_2=Medium
+settings.video.quality_3=High
+settings.video.quality_4=Ultra
+
+# ===== Settings - Control =====
+settings.control.bindings=Key Bindings
+settings.control.col_action=Action
+settings.control.col_key=Key
+settings.control.col_change=Change
+settings.control.listening=... Press a key
+settings.control.mouse=Mouse Settings
+settings.control.sensitivity=Mouse Sensitivity
+settings.control.invert_y=Invert Mouse Y
+settings.control.smoothing=Mouse Smoothing
+settings.control.action_0=Move Forward
+settings.control.action_1=Move Backward
+settings.control.action_2=Move Left
+settings.control.action_3=Move Right
+settings.control.action_4=Jump
+settings.control.action_5=Descend
+settings.control.action_6=Edit Mode Panel
+settings.control.action_7=Preset Library Panel
+settings.control.action_8=Debug Panel
+settings.control.unknown=Unknown
+
+# ===== Settings - Game =====
+settings.generic.title=General Settings
+settings.generic.language=Language
+settings.generic.lang_zh=简体中文
+settings.generic.lang_en=English
+settings.generic.theme=Theme
+settings.generic.theme_0=Dark (Default)
+settings.generic.theme_1=Light
+settings.generic.theme_2=Light (Skyhelp Style)
+
+# ===== Settings - About =====
+settings.about.version=CubeDemo Engine v{0}
+settings.about.subtitle=3D Game Engine
+settings.about.team=About the Team
+settings.about.no_team=↓  There is no team... one person did it all!  ↓
+settings.about.author=Author: FemboyYora
+settings.about.features=Features
+settings.about.f1=Stylized, fresh healing art style
+settings.about.f2=Multithreaded resource loading
+settings.about.f3=Cross-platform (Windows, Linux, macOS)
+settings.about.about_author=About the Author
+settings.about.desc=CubeDemo Engine and all related content were independently developed by FemboyYora. This software follows the MIT license.
+settings.about.bilibili=Bilibili:
+settings.about.github=GitHub:
+settings.about.qq=QQ:
+
+# ===== Edit Panel =====
+edit.tab.scene=Scene Management
+edit.tab.model=Model List
+edit.tab.preset=Prefab List
+edit.save_scene=Save Scene
+edit.clear_scene=Clear Scene
+edit.switch_scene=Switch Scene:
+edit.scene_preview=Scene Preview:
+edit.no_models=No models available
+edit.available_models=Available Models:
+edit.search_model=Search models...
+edit.back_to_list=Back to List
+edit.model_not_loaded=Model not loaded: %s
+edit.model_preview_area=Model Preview
+edit.model_type=Type: %s
+edit.position=Position
+edit.rotation=Rotation
+edit.scale=Scale
+edit.teleport_model=Teleport Model Here
+edit.teleport_camera=Teleport Camera to Model
+edit.delete_model=Delete Model
+edit.clone_model=Clone Model
+
+# ===== Preset Library =====
+preset.title=Preset Library
+preset.menu.file=File
+preset.menu.save=Save Preset
+preset.menu.load=Load Preset
+preset.menu.edit=Edit
+preset.menu.new=New Preset
+preset.menu.duplicate=Duplicate Preset
+preset.menu.delete=Delete Preset
+preset.menu.view=View
+preset.menu.big_icon=Large Icons
+preset.menu.show_desc=Show Description
+preset.search=Search presets...
+preset.category=Category:
+preset.cat_0=All
+preset.cat_1=Geometry
+preset.cat_2=Lights
+preset.cat_3=Functional Entities
+preset.current=Current Selection:
+preset.none=None
+preset.select_hint=Please select a preset on the left
+preset.transform=Transform
+preset.color=Color & Material
+preset.shader=Shader Settings
+preset.material=Physical Material
+preset.advanced=Advanced Settings
+preset.base_color=Base Color
+preset.emission=Emission
+preset.strength=Strength: %.1f
+preset.render_preset=Render Preset
+preset.vertex_shader=Vertex Shader
+preset.fragment_shader=Fragment Shader
+preset.metallic=Metallic
+preset.roughness=Roughness
+preset.normal_strength=Normal Strength
+preset.collision=Collider
+preset.physics=Physics Properties
+preset.mass=Mass
+preset.friction=Friction
+preset.bounciness=Bounciness
+preset.render_layer=Render Layer
+preset.edit_params=Edit Parameters
+preset.place=Place
+preset.apply=Apply Settings
+preset.preset_0=Cube
+preset.preset_1=Sphere
+preset.preset_2=Triangular Pyramid
+preset.preset_3=Directional Light
+preset.preset_4=Spot Light
+preset.preset_5=Point Light
+preset.preset_6=Area Light
+preset.preset_7=Marker Entity
+preset.cam_follow=Follow camera orientation
+preset.rot_locked=Rotation locked - object will face the camera
+preset.shader_0=Standard PBR
+preset.shader_1=Unlit
+preset.shader_2=Toon Shading
+preset.shader_3=Wireframe
+preset.shader_4=Custom
+preset.vs_0=Default Vertex Shader
+preset.vs_1=Skinned Animation Vertex Shader
+preset.vs_2=Vertex Displacement Shader
+preset.vs_3=Custom Vertex Shader
+preset.fs_0=Standard PBR Fragment Shader
+preset.fs_1=Unlit Fragment Shader
+preset.fs_2=Toon Fragment Shader
+preset.fs_3=Water Effect Fragment Shader
+preset.col_0=None
+preset.col_1=Box Collider
+preset.col_2=Sphere Collider
+preset.col_3=Mesh Collider
+preset.layer_0=Default
+preset.layer_1=Transparent
+preset.layer_2=UI
+preset.layer_3=Effect
+
+# ===== Control / Debug Panel =====
+panel.control=Control Panel
+panel.move_speed=Movement Speed
+panel.debug=Debug Panel
+panel.position=Position X: %.1f, Y: %.1f, Z: %.1f
+panel.memory=Memory Usage: %.1f MB

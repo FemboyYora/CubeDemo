@@ -1,73 +1,72 @@
 // src/ui/settings/video.cpp
 #include "pch.h"
 #include "ui/settings/video.h"
-
+#include "core/settings.h"
 
 namespace CubeDemo::UI {
 
-// 分辨率选项
-static const char* s_ResolutionOptions[] = {
-    "1280x720", "1920x1080", "2560x1440", "3840x2160"
-};
-static int s_SelectedResolution = 1; // 默认1920x1080
-
-// 刷新率选项
-static const char* s_RefreshRateOptions[] = {
-    "30 Hz", "60 Hz", "120 Hz", "144 Hz", "240 Hz", "垂直同步"
-};
-static int s_SelectedRefreshRate = 5; // 默认垂直同步
-
 void VideoSettings::Render() {
-    ImGui::TextColored(ImVec4(0.26f, 0.59f, 0.98f, 1.0f), "显示设置");
+    auto& cfg = Settings::Data();
+    bool changed = false;
+
+    ImGui::TextColored(ImVec4(0.26f, 0.59f, 0.98f, 1.0f), L("settings.video.title").c_str());
     ImGui::Separator();
-    
-    // 分辨率
-    ImGui::Text("分辨率");
-    ImGui::SetNextItemWidth(200);
-    ImGui::Combo("##Resolution", &s_SelectedResolution, s_ResolutionOptions, IM_ARRAYSIZE(s_ResolutionOptions));
-    
+
+    // 分辨率（选项文本与索引由Settings统一管理）
+    ImGui::Text(L("settings.video.resolution").c_str());
+    ImGui::SetNextItemWidth(US::S(200.0f));
+    static const char* resolutionLabels[] = {
+        Settings::ResolutionLabel(0), Settings::ResolutionLabel(1),
+        Settings::ResolutionLabel(2), Settings::ResolutionLabel(3)
+    };
+    if (ImGui::Combo("##Resolution", &cfg.resolution, resolutionLabels, IM_ARRAYSIZE(resolutionLabels))) {
+        changed = true;
+    }
+
     // 全屏模式
-    static bool fullscreen = true;
-    ImGui::Text("全屏模式");
+    ImGui::Text(L("settings.video.fullscreen").c_str());
     ImGui::SameLine();
-    ImGui::Checkbox("##Fullscreen", &fullscreen);
-    
-    // 刷新率
-    ImGui::Text("刷新率");
-    ImGui::SetNextItemWidth(200);
-    ImGui::Combo("##RefreshRate", &s_SelectedRefreshRate, s_RefreshRateOptions, IM_ARRAYSIZE(s_RefreshRateOptions));
-    
+    if (ImGui::Checkbox("##Fullscreen", &cfg.fullscreen)) changed = true;
+
     // 垂直同步
-    static bool vsync = true;
-    ImGui::Text("垂直同步");
+    ImGui::Text(L("settings.video.vsync").c_str());
     ImGui::SameLine();
-    ImGui::Checkbox("##VSync", &vsync);
-    
-    // HUD大小
-    static int hudSize = 2;
-    ImGui::Text("HUD大小");
-    ImGui::RadioButton("x1", &hudSize, 1); ImGui::SameLine();
-    ImGui::RadioButton("x2", &hudSize, 2); ImGui::SameLine();
-    ImGui::RadioButton("x3", &hudSize, 3); ImGui::SameLine();
-    ImGui::RadioButton("x4", &hudSize, 4);
-    
-    ImGui::Dummy(ImVec2(0, 20));
-    ImGui::TextColored(ImVec4(0.26f, 0.59f, 0.98f, 1.0f), "高级设置");
+    if (ImGui::Checkbox("##VSync", &cfg.vsync)) changed = true;
+
+    // HUD大小：任一档位被点击都立即应用
+    int hudBefore = cfg.hudSize;
+    ImGui::Text(L("settings.video.hud_size").c_str());
+    ImGui::RadioButton("x1", &cfg.hudSize, 1); ImGui::SameLine();
+    ImGui::RadioButton("x2", &cfg.hudSize, 2); ImGui::SameLine();
+    ImGui::RadioButton("x3", &cfg.hudSize, 3); ImGui::SameLine();
+    ImGui::RadioButton("x4", &cfg.hudSize, 4);
+    if (cfg.hudSize != hudBefore) changed = true;
+
+    // 有任何改动立即应用
+    if (changed) Settings::ApplyVideo();
+
+    ImGui::Dummy(US::S(0.0f, 20.0f));
+    ImGui::TextColored(ImVec4(0.26f, 0.59f, 0.98f, 1.0f), L("settings.video.advanced").c_str());
     ImGui::Separator();
-    
-    // 异步加载资源
-    static bool asyncLoading = true;
-    ImGui::Text("异步加载资源");
+
+    // 异步加载资源：直接写入设置数据源，切换后下次加载场景即时生效
+    ImGui::Text(L("settings.video.async_load").c_str());
     ImGui::SameLine();
-    ImGui::Checkbox("##AsyncLoading", &asyncLoading);
+    if (ImGui::Checkbox("##AsyncLoading", &cfg.asyncLoading)) {
+        Settings::ApplyLoading();
+    }
     ImGui::SameLine();
-    ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.0f, 1.0f), "下次启动生效");
-    
-    // 画质预设
+    ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.0f, 1.0f), L("settings.video.next_launch").c_str());
+
+    // 画质预设（占位）
     static int qualityPreset = 2;
-    ImGui::Text("画质预设");
-    ImGui::SetNextItemWidth(200);
-    const char* qualityOptions[] = {"极低", "低", "中", "高", "超高"};
+    ImGui::Text(L("settings.video.quality").c_str());
+    ImGui::SetNextItemWidth(US::S(200.0f));
+    const char* qualityOptions[] = {
+        L("settings.video.quality_0").c_str(), L("settings.video.quality_1").c_str(),
+        L("settings.video.quality_2").c_str(), L("settings.video.quality_3").c_str(),
+        L("settings.video.quality_4").c_str()
+    };
     ImGui::Combo("##QualityPreset", &qualityPreset, qualityOptions, IM_ARRAYSIZE(qualityOptions));
 }
-}
+} // namespace CubeDemo::UI

@@ -1,6 +1,7 @@
 // include/resources/model.h
 #pragma once
 #include "graphics/bound_sphere.h"
+#include "graphics/lod.h"
 #include "managers/model_getter.h"
 #include "ui/fwd.h"
 
@@ -19,9 +20,15 @@ public:
     Model(const string& path);
     ~Model();
     void Init();
-    void NormalDraw(bool is_mainloop_draw);
+    void NormalDraw(bool is_mainloop_draw, int lod = 0);
     void DrawCall(Camera* camera, bool is_mainloop_draw = true);
     void Delete();
+
+    // LOD配置与选级（在加载时由ModelLoader设置ratios）
+    LODConfig m_LODConfig;
+    int m_CurrentLOD = 0; // 当前层级（滞回状态）
+    // 根据相机与包围球屏幕占比选择LOD层级，带滞回防止边界闪烁
+    int SelectLOD(Camera* camera);
     void UseShaders(
         Camera* camera,
         DL* dir_light = nullptr, SL* spot_light = nullptr,

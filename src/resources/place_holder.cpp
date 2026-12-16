@@ -36,34 +36,37 @@ TexturePtr PlaceHolder::Create(const string& path, const string& type) {
     placeholder->Type = type;
     placeholder->State.store(LoadState::Placeholder);
     
-    // 在主线程创建OpenGL纹理
-    TaskQueue::PushTaskSync([placeholder]() {
+    // OpenGL资源只能主线程创建：主线程直接执行，工作线程投递到主线程队列（非阻塞）
+    auto createGL = [placeholder]() {
         // 生成棋盘纹理数据
         auto data = GenerateCheckerboardData();
-        
-        // 创建OpenGL纹理
+
         GLuint textureID;
         glGenTextures(1, &textureID);
         glBindTexture(GL_TEXTURE_2D, textureID);
-        
-        // 设置纹理参数
+
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        
-        // 上传纹理数据
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 32, 32, 0, 
-                    GL_RGB, GL_UNSIGNED_BYTE, data.data());
+
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 32, 32, 0,
+                     GL_RGB, GL_UNSIGNED_BYTE, data.data());
         glGenerateMipmap(GL_TEXTURE_2D);
         glBindTexture(GL_TEXTURE_2D, 0);
-        
-        // 设置纹理属性
+
         placeholder->ID = textureID;
         placeholder->MarkValid(true);
         placeholder->State.store(LoadState::Ready);
-    });
-    
+    };
+
+    if (TaskQueue::IsMainThread()) {
+        createGL();
+    } else {
+        // 工作线程：投递后立即返回（状态保持Placeholder，等待线程会轮询到Ready）
+        TaskQueue::AddTasks(createGL, true);
+    }
+
     std::lock_guard lock(s_TextureMutex);
     s_TexturePool[path] = placeholder;
     return placeholder;

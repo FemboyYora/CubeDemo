@@ -43,6 +43,13 @@ public:
     static void ProcCameraKeys(GLFWwindow* window, Camera* camera, float deltaTime);
     static void SetPaused(GLFWwindow* window, bool paused);
 
+    // 用当前Settings中的按键绑定重建映射表（换绑后调用）
+    static void RebuildKeyMappings();
+
+    // 按键换绑状态（供控制设置界面使用）
+    inline static bool s_IsListeningBind = false;
+    inline static BindAction s_ListenTarget = BindAction::MoveForward;
+
     // 回调函数
     static void MouseCallback(double xpos, double ypos);
     static void ScrollCallback(double yoffset);

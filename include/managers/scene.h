@@ -13,7 +13,10 @@ public:
     ~SceneMng();
     
     void Init(const string& sceneDir = SCENE_CONF_PATH);
+    // 阻塞切换（供 -testload等无UI阶段使用）
     void SwitchTo(const string& sceneID);
+    // 分步加载第1步：卸载旧场景并选中目标场景，立即返回
+    bool PrepareScene(const string& sceneID);
     void Cleanup();
     Scenes::SceneBase* GetCurrentScene() const { return m_currentScene; }
     const auto& GetAllScenes() const { return m_scenes; }

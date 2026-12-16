@@ -1,18 +1,23 @@
 // src/ui/edit/model_table.cpp
 #include "pch.h"
+#include "ui/widgets.h"
 #include "ui/edit/model_table.h"
 #include "ui/edit/preset_table.h"
 #include "resources/model.h"
+#include "loaders/texture.h"
+#include "managers/scene.h"
+#include "utils/defines.h"
 #include "utils/font_defines.h"
 #include "utils/graphic_drawing.inl"
 
 namespace CubeDemo {
     extern std::vector<::CubeDemo::Model*> MODEL_POINTERS;
+    extern Managers::SceneMng* SCENE_MNG;
 }
 
 namespace CubeDemo::UI {
-constexpr float CARD_SPACING_X = 20.0f;
-constexpr float CARD_SPACING_Y = 20.0f;
+constexpr float CARD_SPACING_X = 8.0f;   // 卡片所在单元格的左右内边距
+constexpr float CARD_SPACING_Y = 16.0f;  // 卡片所在单元格的上下内边距
 
 // 静态成员初始化
 std::vector<string> CMTP::s_AvailableModels;
@@ -23,6 +28,40 @@ unsigned int CMTP::m_Texture = 0;
 unsigned int CMTP::m_RBO = 0;
 Shader* CMTP::m_PreviewShader = nullptr;
 bool CMTP::s_FBO_Inited = false;
+
+// 重新加载当前场景中模型的预览图
+// 预览图统一使用模型目录下的preview.png（仅支持方形图），按以下顺序查找：
+//   1. resources/scenes/<当前场景>/models/<模型文件夹>/preview.png
+//   2. resources/prefabs/<模型文件夹>/preview.png（预设库回退）
+void CMTP::LoadPreviews() {
+    // 释放上一场景的预览纹理
+    s_PreviewTextures.clear();
+
+    for (auto* model : MODEL_POINTERS) {
+        if (model == nullptr) continue;
+
+        const fs::path modelDir = fs::path(model->m_Path).parent_path();
+        const string modelFolder = modelDir.filename().string();
+        const string modelName = model->GetName();
+
+        std::vector<fs::path> candidates;
+        candidates.push_back(modelDir / "preview.png");
+
+        // 预设库回退：资源尚未随场景发布时，可从resources/prefabs找到预览图
+        candidates.push_back(fs::path(PREFAB_PATH) / modelFolder / "preview.png");
+
+        for (const auto& previewPath : candidates) {
+            std::error_code ec;
+            if (!fs::exists(previewPath, ec) || ec) continue;
+
+            TexturePtr texture = TL::LoadSync(previewPath.string(), "preview");
+            if (texture && texture->State.load() == Texture::LoadState::Ready) {
+                s_PreviewTextures[modelName] = texture;
+                break;
+            }
+        }
+    }
+}
 
 
 void CMTP::Render(Camera* camera) {
@@ -36,7 +75,7 @@ void CMTP::Render(Camera* camera) {
         // 搜索+过滤功能
         static char searchFilter[128] = "";
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x * 0.7f);
-        ImGui::InputTextWithHint("##Search", ICON_FA_SEARCH " 搜索模型...", searchFilter, IM_ARRAYSIZE(searchFilter));
+        ImGui::InputTextWithHint("##Search", (string(ICON_FA_SEARCH " ") + L("edit.search_model")).c_str(), searchFilter, IM_ARRAYSIZE(searchFilter));
         
         // 一级界面：模型列表
         RenderModelList(); 
@@ -49,32 +88,27 @@ void CMTP::Render(Camera* camera) {
 // 一级界面：模型列表
 void CMTP::RenderModelList() {
     if (s_AvailableModels.empty()) {
-        ImGui::Text("没有可用模型");
+        ImGui::Text(L("edit.no_models").c_str());
         return;
     }
     
-    // 计算卡片尺寸 - 考虑间距
-    const float availableWidth = ImGui::GetContentRegionAvail().x;
-    const float cardWidth = (availableWidth - CARD_SPACING_X * 2) / 3.0f;
-    const float cardHeight = cardWidth * 1.2f;
-    
-    ImGui::Text("可用模型:");
+    ImGui::Text(L("edit.available_models").c_str());
     ImGui::Spacing();
     
     // 网格布局 - 使用表格确保正确的从左到右排列
     if (ImGui::BeginChild("ModelGrid", ImVec2(0, 0), false, ImGuiWindowFlags_AlwaysVerticalScrollbar)) {
-        // 增加表格间距
-        ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(CARD_SPACING_X, CARD_SPACING_Y));
+        // 使用等宽三列表格；卡片宽度取单元格实际可用宽度，
+        // 这样横向滚动条与单元格内边距都不会让第三列超出可显示区域。
+        ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, US::S(CARD_SPACING_X, CARD_SPACING_Y));
         
-        if (ImGui::BeginTable("ModelTable", 3, ImGuiTableFlags_SizingFixedFit)) {
+        if (ImGui::BeginTable("ModelTable", 3,
+                ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_NoSavedSettings)) {
             for (size_t i = 0; i < s_AvailableModels.size(); i++) {
-                if (i % 3 == 0) {
-                    ImGui::TableNextRow();
-                    ImGui::TableSetColumnIndex(0);
-                } else {
-                    ImGui::TableSetColumnIndex(i % 3);
-                }
-                
+                if (i % 3 == 0) ImGui::TableNextRow();
+                ImGui::TableSetColumnIndex(static_cast<int>(i % 3));
+
+                const float cardWidth = ImGui::GetContentRegionAvail().x;
+                const float cardHeight = cardWidth * 1.2f;
                 ModelCard(s_AvailableModels[i], cardWidth, cardHeight);
             }
             ImGui::EndTable();
@@ -95,7 +129,7 @@ void CMTP::ModelCard(const string& model_name, float width, float height) {
     ImVec2 card_size(width, height);
     
     // 添加垂直间距
-    ImGui::Dummy(ImVec2(0, CARD_SPACING_Y / 4));
+    ImGui::Dummy(US::S(0.0f, CARD_SPACING_Y / 4));
     p = ImGui::GetCursorScreenPos(); // 更新位置
     
     // 不可见按钮（覆盖整个卡片区域）
@@ -107,7 +141,7 @@ void CMTP::ModelCard(const string& model_name, float width, float height) {
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
     
     // 卡片圆角
-    const float rounding = 12.0f;
+    const float rounding = US::S(12.0f);
     
     // 卡片背景颜色
     ImU32 bgColor = isSelected ? 
@@ -119,7 +153,7 @@ void CMTP::ModelCard(const string& model_name, float width, float height) {
     
     // 绘制高亮边框（选中状态）
     if (isSelected) {
-        Utils::AddRectRounded(draw_list, p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 1.0f), rounding, 2.0f);
+        Utils::AddRectRounded(draw_list, p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 1.0f), rounding, US::S(2.0f));
     }
     
     // 添加卡片悬停效果
@@ -130,34 +164,57 @@ void CMTP::ModelCard(const string& model_name, float width, float height) {
     // 预览图区域
     float imageSize = std::min(width * 0.8f, height * 0.6f);
     float imageX = p.x + (width - imageSize) * 0.5f;
-    float imageY = p.y + 15.0f;
+    float imageY = p.y + US::S(15.0f);
+    const float imgPad = US::S(5.0f);
     
     // 绘制预览图背景
-    Utils::AddRectFilledRounded(draw_list, 
-        ImVec2(imageX - 5, imageY - 5), 
-        ImVec2(imageX + imageSize + 5, imageY + imageSize + 5), 
-        ImColor(0.10f, 0.10f, 0.12f, 1.0f), 
-        6.0f
+    Utils::AddRectFilledRounded(draw_list,
+        ImVec2(imageX - imgPad, imageY - imgPad),
+        ImVec2(imageX + imageSize + imgPad, imageY + imageSize + imgPad),
+        ImColor(0.10f, 0.10f, 0.12f, 1.0f),
+        US::S(6.0f)
     );
     
-    // 绘制预览图（使用悬停状态改变色调）
+    // 绘制预览图：使用模型目录下的preview.png（方形图），缺失时显示占位图标
     ImVec4 tintColor = ImGui::IsItemHovered() ? 
         ImVec4(1.0f, 1.0f, 1.0f, 1.0f) : 
         ImVec4(0.8f, 0.8f, 0.8f, 1.0f);
-    
-    draw_list->AddImageRounded(
-        (ImTextureID)(intptr_t)0, // 使用0作为占位符纹理
-        ImVec2(imageX, imageY), 
-        ImVec2(imageX + imageSize, imageY + imageSize),
-        ImVec2(0, 0), ImVec2(1, 1),
-        ImGui::GetColorU32(tintColor), 
-        6.0f
-    );
+
+    unsigned int previewID = 0;
+    if (auto it = s_PreviewTextures.find(model_name); it != s_PreviewTextures.end()) {
+        const TexturePtr& preview = it->second;
+        if (preview && preview->State.load() == Texture::LoadState::Ready) {
+            previewID = preview->ID.load();
+        }
+    }
+
+    if (previewID != 0) {
+        draw_list->AddImageRounded(
+            (ImTextureID)(intptr_t)previewID,
+            ImVec2(imageX, imageY),
+            ImVec2(imageX + imageSize, imageY + imageSize),
+            ImVec2(0, 0), ImVec2(1, 1),
+            ImGui::GetColorU32(tintColor),
+            US::S(6.0f)
+        );
+    } else {
+        // 未提供preview.png时显示图片占位图标，避免出现一块纯黑区域
+        const char* placeholderIcon = ICON_FA_IMAGE;
+        ImVec2 iconSize = ImGui::CalcTextSize(placeholderIcon);
+        draw_list->AddText(
+            ImVec2(
+                imageX + (imageSize - iconSize.x) * 0.5f,
+                imageY + (imageSize - iconSize.y) * 0.5f
+            ),
+            IM_COL32(115, 120, 132, 170),
+            placeholderIcon
+        );
+    }
     
     // 模型名称处理 - 确保不会超出卡片
     std::string displayName = model_name;
     ImVec2 text_size = ImGui::CalcTextSize(displayName.c_str());
-    float maxTextWidth = width - 30.0f; // 留出边距
+    float maxTextWidth = width - US::S(30.0f); // 留出边距
     
     if (text_size.x > maxTextWidth) {
         // 计算可以显示的字符数
@@ -170,14 +227,15 @@ void CMTP::ModelCard(const string& model_name, float width, float height) {
     }
     
     float text_pos_x = p.x + (width - text_size.x) * 0.5f;
-    float text_pos_y = p.y + height - text_size.y - 25.0f;
+    float text_pos_y = p.y + height - text_size.y - US::S(25.0f);
+    const float txPad = US::S(10.0f), tyPad = US::S(5.0f);
     
     // 绘制模型名称背景
-    Utils::AddRectFilledRounded(draw_list, 
-        ImVec2(text_pos_x - 10, text_pos_y - 5), 
-        ImVec2(text_pos_x + text_size.x + 10, text_pos_y + text_size.y + 5), 
-        ImColor(0.12f, 0.12f, 0.14f, 0.9f), 
-        8.0f
+    Utils::AddRectFilledRounded(draw_list,
+        ImVec2(text_pos_x - txPad, text_pos_y - tyPad),
+        ImVec2(text_pos_x + text_size.x + txPad, text_pos_y + text_size.y + tyPad),
+        ImColor(0.12f, 0.12f, 0.14f, 0.9f),
+        US::S(8.0f)
     );
     
     // 绘制模型名称
@@ -189,7 +247,7 @@ void CMTP::ModelCard(const string& model_name, float width, float height) {
     
     // 更新光标位置并添加底部间距
     ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + height));
-    ImGui::Dummy(ImVec2(0, CARD_SPACING_Y / 4));
+    ImGui::Dummy(US::S(0.0f, CARD_SPACING_Y / 4));
     
     ImGui::PopID();
 }
@@ -201,7 +259,7 @@ void CMTP::RenderModelDetail(Camera* camera) {
     const float previewHeight = containerSize.y * 0.4f; // 调整为40%
     
     // 顶部返回按钮
-    if (ImGui::Button(ICON_FA_ARROW_LEFT " 返回列表", ImVec2(180, 50))) {
+    if (WrappedButton((string(ICON_FA_ARROW_LEFT " ") + L("edit.back_to_list")).c_str(), US::S(180.0f, 50.0f))) {
         m_SelectedModel.clear(); // 清除选中状态
     }
     
@@ -236,7 +294,7 @@ void CMTP::RenderModelDetail(Camera* camera) {
         ImGui::Spacing();
         ModelActions(targetModel, camera);
     } else {
-        ImGui::Text("模型未加载: %s", m_SelectedModel.c_str());
+        ImGui::Text(L("edit.model_not_loaded").c_str(), m_SelectedModel.c_str());
     }
 }
 
@@ -380,9 +438,9 @@ void CMTP::RenderModelPreview() {
     ImVec2 p_max = ImVec2(p_min.x + preview_size.x, p_min.y + preview_size.y);
     
     // 提示文本
-    const char* hint = "模型预览区域";
+    const string hintStr = L("edit.model_preview_area"); const char* hint = hintStr.c_str();
     ImVec2 hintSize = ImGui::CalcTextSize(hint);
-    ImVec2 hintPos(p_min.x + 10, p_max.y - hintSize.y - 10);
+    ImVec2 hintPos(p_min.x + US::S(10.0f), p_max.y - hintSize.y - US::S(10.0f));
     draw_list->AddText(hintPos, IM_COL32(150, 150, 150, 180), hint);
 }
 
@@ -433,10 +491,10 @@ void CMTP::TransformCtrls(Model* model) {
     
     // 模型基本信息显示
     ImGui::TextDisabled("ID: %s", model->m_ID.c_str());
-    ImGui::TextDisabled("类型: %s", model->m_Type.c_str());
+    ImGui::TextDisabled(L("edit.model_type").c_str(), model->m_Type.c_str());
 
     // 位置控件
-    ImGui::Text("位置");
+    ImGui::Text(L("edit.position").c_str());
     ImGui::PushID(("Position" + model->m_ID).c_str());
     ImGui::SetNextItemWidth(columnWidth);
     // 三轴拖拽控件
@@ -447,14 +505,14 @@ void CMTP::TransformCtrls(Model* model) {
     )) { model->UpdateModelMatrix(); }
     
     ImGui::SameLine();  // 同行显示重置按钮
-    if (ImGui::Button(ICON_FA_UNDO, ImVec2(120, 50))) {
+    if (ImGui::Button(ICON_FA_UNDO, US::S(120.0f, 50.0f))) {
         model->m_Position = model->m_PosCopy;
         model->UpdateModelMatrix();
     }
     ImGui::PopID();
     
     // 旋转控件
-    ImGui::Text("旋转");
+    ImGui::Text(L("edit.rotation").c_str());
     ImGui::PushID(("Rotation" + model->m_ID).c_str());
     ImGui::SetNextItemWidth(columnWidth);
 
@@ -465,14 +523,14 @@ void CMTP::TransformCtrls(Model* model) {
         )) { model->UpdateModelMatrix(); }
 
     ImGui::SameLine();
-    if (ImGui::Button(ICON_FA_UNDO, ImVec2(120, 50))) {
+    if (ImGui::Button(ICON_FA_UNDO, US::S(120.0f, 50.0f))) {
         model->m_Rotation = model->m_RotCopy;
         model->UpdateModelMatrix();
     }
     ImGui::PopID();
     
     // 缩放控件
-    ImGui::Text("缩放");
+    ImGui::Text(L("edit.scale").c_str());
     ImGui::PushID(("Scale" + model->m_ID).c_str());
     ImGui::SetNextItemWidth(columnWidth);
     if (ImGui::DragFloat3(string(
@@ -482,7 +540,7 @@ void CMTP::TransformCtrls(Model* model) {
         )) { model->UpdateModelMatrix(); }
 
     ImGui::SameLine();
-    if (ImGui::Button(ICON_FA_UNDO, ImVec2(120, 50))) {
+    if (ImGui::Button(ICON_FA_UNDO, US::S(120.0f, 50.0f))) {
         model->m_Scale = model->m_ScaleCopy;
         model->UpdateModelMatrix();
     }
@@ -492,34 +550,37 @@ void CMTP::TransformCtrls(Model* model) {
 // 模型操作按钮组
 void CMTP::ModelActions(Model* model, Camera* camera) {
 
-    const float buttonWidth = (ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x) * 0.5f;
-    
+    // 原两列布局下，“传送相机至模型”文字宽度超过半个面板宽度，
+    // WrappedButton自动换行后第二行会溢出按钮底部（表现为文字偏移）。
+    // 这里改为单列全宽按钮，保证所有操作按钮都能单行完整显示。
+    const float buttonWidth = ImGui::GetContentRegionAvail().x;
+    const float buttonHeight = US::S(50.0f);
+    const auto buttonSize = ImVec2(buttonWidth, buttonHeight);
+
     // 传送模型到相机位置
     ImGui::PushID(("##TPModel_toCam_"+ model->m_ID).c_str());
-    if (ImGui::Button(ICON_FA_ARROW_RIGHT " 传送模型此", ImVec2(buttonWidth, 50))) {
+    if (WrappedButton((string(ICON_FA_ARROW_RIGHT " ") + L("edit.teleport_model")).c_str(), buttonSize)) {
         if(camera != nullptr) model->SetPosition(camera->Position - vec3(0.0f, 4.5f, 0.0f));
     }
     ImGui::PopID();
 
     // 传送相机到模型位置
-    ImGui::SameLine();
     ImGui::PushID(("##TPtoModel_"+ model->m_ID).c_str());
-    if (ImGui::Button(ICON_FA_ARROW_LEFT " 传送相机至模型", ImVec2(buttonWidth, 50))) {
+    if (WrappedButton((string(ICON_FA_ARROW_LEFT " ") + L("edit.teleport_camera")).c_str(), buttonSize)) {
         if (camera != nullptr) camera->TeleportTo(model->m_Position, 4.5f);  // 引擎集成点
     }
     ImGui::PopID();
 
     // 删除按钮
     ImGui::PushID(("##Remove_"+ model->m_ID).c_str());
-    if (ImGui::Button(ICON_FA_TRASH " 删除模型", ImVec2(buttonWidth, 50))) {
+    if (WrappedButton((string(ICON_FA_TRASH " ") + L("edit.delete_model")).c_str(), buttonSize)) {
         model->Delete();
     }
     ImGui::PopID();
 
     // 克隆按钮
-    ImGui::SameLine();
     ImGui::PushID(("##Clone_"+ model->m_ID).c_str());
-    if (ImGui::Button(ICON_FA_CLONE " 克隆模型", ImVec2(buttonWidth, 50))) {
+    if (WrappedButton((string(ICON_FA_CLONE " ") + L("edit.clone_model")).c_str(), buttonSize)) {
         // 克隆模型逻辑
     }
     ImGui::PopID();

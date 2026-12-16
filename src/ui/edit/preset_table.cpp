@@ -6,6 +6,6 @@ namespace CubeDemo::UI {
 void PresetTable::Render(Camera* camera) {
     ImGui::Spacing();
     ImGui::Spacing();
-    ImGui::Text("皇帝的新列表");
+    ImGui::Text(L("preset.title").c_str());
 }
 }  // namespace CubeDemo::UI

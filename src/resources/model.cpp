@@ -9,6 +9,7 @@ namespace CubeDemo {
 
 extern std::vector<::CubeDemo::Model*> MODEL_POINTERS;
 extern unsigned int DEBUG_INFO_LV;
+extern bool DEBUG_LOD_ENABLED;
 
 // Model构造函数传递路径到Loaders:Model类
 Model::Model(const string& path)
@@ -17,8 +18,60 @@ Model::Model(const string& path)
 void Model::Init() {
 }
 
+// 根据屏幕空间覆盖率选级。覆盖率近似 = 半径 / 距离 / tan(fov/2)，
+// 再乘以一个经验系数以匹配阈值；带滞回防止阈值边界来回跳变。
+int Model::SelectLOD(Camera* camera) {
+    // 未启用/无简化层级/无相机：恒为LOD0
+    if (!DEBUG_LOD_ENABLED || !m_LODConfig.enabled || m_Meshes.empty())
+        return 0;
+
+    bool hasAnyLOD = false;
+    for (const auto& mesh : m_Meshes) { if (mesh.HasLODs()) { hasAnyLOD = true; break; } }
+    if (!hasAnyLOD || camera == nullptr) return 0;
+
+    // 世界空间包围球中心与半径（含模型矩阵缩放）
+    const vec3 worldCenter = vec3(m_ModelMatrix * vec4(bounds.Center, 1.0f));
+    const vec3 scaleAbs = abs(m_Scale);
+    const float maxScale = std::max({scaleAbs.x, scaleAbs.y, scaleAbs.z});
+    const float worldRadius = bounds.Rad * maxScale;
+
+    const float distance = std::max(glm::length(camera->Position - worldCenter), 0.001f);
+    const float tanHalfFov = std::max(std::tan(glm::radians(camera->attribute.zoom) * 0.5f), 0.01f);
+    // 屏幕半径占比（1.0约等于半屏高）
+    const float coverage = worldRadius / (distance * tanHalfFov);
+
+    const auto& thresholds = m_LODConfig.thresholds;
+    const int maxLevel = static_cast<int>(thresholds.size());
+
+    // 基于当前级平滑推进：变粗糙需低于阈值下界，变精细需高于阈值上界。
+    // 这样在两个方向都保留 ±15% 滞回带，避免边界处反复跳变。
+    int level = m_CurrentLOD;
+    const float HYST = 0.15f;
+    while (level < maxLevel && coverage < thresholds[level] * (1.0f - HYST))
+        ++level;
+    while (level > 0 && coverage > thresholds[level - 1] * (1.0f + HYST))
+        --level;
+    level = std::clamp(level, 0, maxLevel);
+
+    // 确保选中的层级至少有一个网格具备该几何；否则回退到可用最高级
+    while (level > 0) {
+        bool available = false;
+        for (const auto& mesh : m_Meshes) {
+            if (static_cast<size_t>(level) <= mesh.LODCount()) { available = true; break; }
+        }
+        if (available) break;
+        --level;
+    }
+    m_CurrentLOD = level;
+    return level;
+}
+
 // 绘制函数. 判断是否符合条件，若符合条件则调用NormalDraw来更进一步地绘制网格
 void Model::DrawCall(Camera* camera, bool is_mainloop_draw) {
+    // 主循环绘制时确保模型着色器处于激活状态；预览渲染传false，
+    // 由调用方自行激活预览着色器，这里不能覆盖。
+    if (is_mainloop_draw && ModelShader) ModelShader->Use();
+
     // 模型绘制循环
     if (!IsReady()) {
         std::cout << "[Render] 模型未就绪: " << this << std::endl;
@@ -26,18 +79,18 @@ void Model::DrawCall(Camera* camera, bool is_mainloop_draw) {
     }
     // 视椎体裁剪判断
     // if (IsReady() && camera->isSphereVsble(bounds.Center, bounds.Rad)) { ... }
-    NormalDraw(is_mainloop_draw);
-    // 使用着色器
-
+    // 预览面板强制LOD0（保证编辑时看到原始精度）
+    const int lod = is_mainloop_draw ? SelectLOD(camera) : 0;
+    NormalDraw(is_mainloop_draw, lod);
 }
 // 普通模式绘制模型
-void Model::NormalDraw(bool is_mainloop_draw) {
+void Model::NormalDraw(bool is_mainloop_draw, int lod) {
 
     if(is_mainloop_draw) ModelShader->SetMat4("model", m_ModelMatrix);
 
     if(m_isLoading.load() || m_Meshes.empty() ) return; // 加载中不绘制
-    // 绘制该模型中的所有网格
-    for (const Mesh& mesh : m_Meshes) mesh.Draw(ModelShader);
+    // 绘制该模型中的所有网格（共享纹理/材质，仅几何按LOD切换）
+    for (const Mesh& mesh : m_Meshes) mesh.Draw(ModelShader, lod);
 }
 
 void Model::UseShaders(

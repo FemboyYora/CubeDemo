@@ -4,6 +4,7 @@
 #include "scenes/dynamic_scene.h"
 #include "managers/scene.h"
 #include "ui/main_menu/panel.h"
+#include "ui/uiscale.h"
 
 // 别名
 using MMP = CubeDemo::UI::MainMenuPanel;
@@ -24,7 +25,6 @@ void Renderer::Cleanup() {
     if (!m_QuadShader) delete m_QuadShader; m_QuadShader = nullptr;
 }
 
-
 // 渲染循环首帧
 void Renderer::BeginFrame() {
     glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
@@ -32,6 +32,8 @@ void Renderer::BeginFrame() {
     // ImGui新帧
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
+    // 响应式缩放：必须在NewFrame之前同步字体与全局样式
+    UI::UIScale::BeginFrame();
     ImGui::NewFrame();
 
     // 进入渲染循环后，首帧进行一次初始化工作
@@ -44,6 +46,7 @@ void Renderer::EndFrame(GLFWwindow* window) {
     // 渲染ImGui
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
     // 交换缓冲区
     glfwSwapBuffers(window);
 }

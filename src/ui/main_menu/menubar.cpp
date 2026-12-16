@@ -7,29 +7,29 @@ namespace CubeDemo::UI::MainMenu {
 void Menubar::Render() {
 
     // 增加菜单栏高度
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(15, 8));
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(20, 8));
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, US::S(15.0f, 8.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, US::S(20.0f, 8.0f));
     
     if (ImGui::BeginMainMenuBar()) {
         // 菜单栏高度补偿
-        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 5);
+        ImGui::SetCursorPosY(ImGui::GetCursorPosY() + US::S(5.0f));
         
-        if (ImGui::BeginMenu("文件")) {
-            ImGui::MenuItem("新建场景...", nullptr, nullptr, false);
-            ImGui::MenuItem("打开场景...", nullptr, nullptr, false);
+        if (ImGui::BeginMenu(L("menu.file").c_str())) {
+            ImGui::MenuItem(L("menu.new_scene").c_str(), nullptr, nullptr, false);
+            ImGui::MenuItem(L("menu.open_scene").c_str(), nullptr, nullptr, false);
             ImGui::Separator();
-            ImGui::MenuItem("新建存档...", nullptr, nullptr, false);
-            ImGui::MenuItem("打开存档...", nullptr, nullptr, false);
+            ImGui::MenuItem(L("menu.new_save").c_str(), nullptr, nullptr, false);
+            ImGui::MenuItem(L("menu.open_save").c_str(), nullptr, nullptr, false);
             ImGui::Separator();
-            if (ImGui::MenuItem("退出", "Alt+F4")) {
+            if (ImGui::MenuItem(L("menu.exit").c_str(), "Alt+F4")) {
                 glfwSetWindowShouldClose(WINDOW::GetWindow(), true);
             }
             ImGui::EndMenu();
         }
         // 右侧菜单
-        ImGui::SetCursorPosX(ImGui::GetWindowWidth() - 200);
-        if (ImGui::BeginMenu("帮助")) {
-            if (ImGui::MenuItem("关于CubeDemo")) {
+        ImGui::SetCursorPosX(ImGui::GetWindowWidth() - US::S(200.0f));
+        if (ImGui::BeginMenu(L("menu.help").c_str())) {
+            if (ImGui::MenuItem(L("menu.about").c_str())) {
                 // 打开关于窗口
             }
             ImGui::EndMenu();

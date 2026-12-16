@@ -10,8 +10,10 @@ ModelPtrArray MODEL_POINTERS;
 // 管理器
 SceneMng* SCENE_MNG; LightMng* LIGHT_MNG; ModelMng* MODEL_MNG;
 
-// 暂时采用同步模式
-bool DEBUG_ASYNC_MODE = false, RAY_TRACING_ENABLED = false, RT_DEBUG = false;
+// 同步模式（debug安全模式）：默认关闭，即默认使用异步加载
+bool DEBUG_SYNC_MODE = false, RAY_TRACING_ENABLED = false, RT_DEBUG = false;
+// LOD系统总开关（默认开启；-nolod关闭以便性能对比）
+bool DEBUG_LOD_ENABLED = true;
 unsigned int DEBUG_INFO_LV = 0;
-const char* APPLICATION_VERSION = "0.1.1";
+const char* APPLICATION_VERSION = "0.1.0";
 }

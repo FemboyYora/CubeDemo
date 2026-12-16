@@ -10,7 +10,6 @@ class PausePanel {
     // 私有渲染函数
     static void Render(ImVec2 p_min, ImVec2 p_max, float corner_rounding);
     static void TitleArea();
-    static void SearchBar();
     static void ContentArea(const ImVec2& menu_size);
     static void BottomButtons(GLFWwindow* window, float button_area_topY);
     static void Copyright(float button_area_topY);

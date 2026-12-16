@@ -21,10 +21,13 @@ void EditPanel::Init() {
     ImGuiStyle& style = ImGui::GetStyle();
     m_OriginalStyle = style;
     
-    // 初始化模型列表
+    // 初始化模型列表（切换场景会重新调用，先清空避免旧场景卡片残留与重复）
+    CMTP::s_AvailableModels.clear();
     for(const auto& model : MODEL_POINTERS) {
         CMTP::s_AvailableModels.push_back(model->GetName());
     }
+    // 模型列表卡片的预览图（模型目录下的preview.png）
+    CMTP::LoadPreviews();
 }
 
 // 主渲染入口函数
@@ -36,8 +39,8 @@ void EditPanel::Render(Camera* camera) {
     ApplyModernDarkTheme();
     
     // 创建主窗口
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, US::S(8.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, US::S(1.0f));
     ImGui::SetNextWindowPos(ImVec2(0, 0));
     ImGui::SetNextWindowSize(ImGui::GetMainViewport()->Size);
     
@@ -102,14 +105,14 @@ void EditPanel::ApplyModernDarkTheme() {
     style.Colors[ImGuiCol_TabDimmedSelected] = ImVec4(0.20f, 0.45f, 0.85f, 1.00f);
     style.Colors[ImGuiCol_Text] = ImVec4(0.95f, 0.96f, 0.98f, 1.00f);
     
-    // 圆角设置
-    style.WindowRounding = 8.0f;
-    style.ChildRounding = 8.0f;
-    style.FrameRounding = 6.0f;
-    style.PopupRounding = 8.0f;
-    style.ScrollbarRounding = 6.0f;
-    style.GrabRounding = 6.0f;
-    style.TabRounding = 8.0f;
+    // 圆角设置（响应式）
+    style.WindowRounding = US::S(8.0f);
+    style.ChildRounding = US::S(8.0f);
+    style.FrameRounding = US::S(6.0f);
+    style.PopupRounding = US::S(8.0f);
+    style.ScrollbarRounding = US::S(6.0f);
+    style.GrabRounding = US::S(6.0f);
+    style.TabRounding = US::S(8.0f);
 }
 
 void EditPanel::CtrlPanel(Camera* camera) {
@@ -119,19 +122,19 @@ void EditPanel::CtrlPanel(Camera* camera) {
     // 创建选项卡栏：ImGui的核心布局组件，用于组织多个功能面板
     if (ImGui::BeginTabBar("ModelMngTabs", ImGuiTabBarFlags_None)) {
         // 场景管理
-        if (ImGui::BeginTabItem(ICON_FA_EDIT " 场景管理")) {
+        if (ImGui::BeginTabItem((string(ICON_FA_EDIT " ") + L("edit.tab.scene")).c_str())) {
             ScenePanel::Render();
             ImGui::EndTabItem();
         }
         
         // 模型列表选项卡
-        if (ImGui::BeginTabItem(ICON_FA_EDIT " 模型列表")) {
+        if (ImGui::BeginTabItem((string(ICON_FA_EDIT " ") + L("edit.tab.model")).c_str())) {
             CMTP::Render(camera);    // 渲染模型编辑子面板
             ImGui::EndTabItem();
         }
 
         // 选项卡
-        if (ImGui::BeginTabItem(ICON_FA_EYE " 预制体列表")) {
+        if (ImGui::BeginTabItem((string(ICON_FA_EYE " ") + L("edit.tab.preset")).c_str())) {
             PresetTable::Render(camera);
             ImGui::EndTabItem();         // 结束当前选项卡
         }

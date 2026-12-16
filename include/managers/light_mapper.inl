@@ -100,7 +100,7 @@ void MapLightData(const json& j, T& data) {
         if (j.contains("cloudOpacity")) data.cloudOpacity = j["cloudOpacity"].get<float>();
     }
     else if constexpr (std::is_same_v<T, BeamEffects>) {
-        // 只映射 BeamEffects 实际拥有的属性
+        // 只映射BeamEffects实际拥有的属性
         if (j.contains("name")) data.name = j["name"].get<string>();
         if (j.contains("id")) data.id = j["id"].get<string>();
         if (j.contains("type")) data.type = j["type"].get<string>();

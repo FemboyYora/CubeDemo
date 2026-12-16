@@ -22,7 +22,7 @@ void SceneSelection::Render() {
         ImGuiWindowFlags_NoScrollbar
     );
     
-    ImGui::TextColored(ImVec4(0.26f, 0.59f, 0.98f, 1.00f), ICON_FA_FOLDER_OPEN "  选择场景");
+    ImGui::TextColored(ImVec4(0.26f, 0.59f, 0.98f, 1.00f), (string(ICON_FA_FOLDER_OPEN " ") + L("menu.select_scene")).c_str());
     ImGui::Separator();
     ImGui::Spacing();
     
@@ -30,12 +30,12 @@ void SceneSelection::Render() {
     static char search[32] = "";
     ImGui::SetNextItemWidth(-1);
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.15f, 0.15f, 0.15f, 1.0f));
-    ImGui::InputTextWithHint("##Search", "搜索场景...", search, IM_ARRAYSIZE(search));
+    ImGui::InputTextWithHint("##Search", L("menu.search_scene").c_str(), search, IM_ARRAYSIZE(search));
     ImGui::PopStyleColor();
     ImGui::Spacing();
     
-    // 增加表格间距
-    ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(CARD_SPACING_X, CARD_SPACING_Y));
+    // 增加表格间距（响应式）
+    ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, US::S(CARD_SPACING_X, CARD_SPACING_Y));
     
     // 使用MainMenuBase中的场景列表
     auto& sceneList = MainMenuBase::m_sceneList;
@@ -49,13 +49,13 @@ void SceneSelection::Render() {
                 ImGui::TableSetColumnIndex(1);
             }
             
-            // 增加卡片间距
-            ImGui::Dummy(ImVec2(0, CARD_SPACING_Y / 4));
+            // 增加卡片间距（响应式）
+            ImGui::Dummy(US::S(0.0f, CARD_SPACING_Y / 4));
             
-            // 传递正确的SceneItem类型
-            SceneCard(sceneList[i], i, CARD_WIDTH, CARD_HEIGHT);
+            // 传递正确的SceneItem类型（尺寸按比例缩放）
+            SceneCard(sceneList[i], i, US::S(CARD_WIDTH), US::S(CARD_HEIGHT));
             
-            ImGui::Dummy(ImVec2(0, CARD_SPACING_Y / 4));
+            ImGui::Dummy(US::S(0.0f, CARD_SPACING_Y / 4));
         }
         ImGui::EndTable();
     }
@@ -81,7 +81,7 @@ void SceneSelection::SceneCard(const SceneItem& scene, int id, float width, floa
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
     
     // 卡片圆角
-    const float rounding = 12.0f;
+    const float rounding = US::S(12.0f);
     
     // 卡片背景颜色
     ImU32 bgColor = isSelected ? 
@@ -93,7 +93,7 @@ void SceneSelection::SceneCard(const SceneItem& scene, int id, float width, floa
     
     // 绘制高亮边框（选中状态）
     if (isSelected) {
-        Utils::AddRectRounded(draw_list, p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 1.0f), rounding, 2.0f);
+        Utils::AddRectRounded(draw_list, p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 1.0f), rounding, US::S(2.0f));
     }
     
     // 添加卡片悬停效果
@@ -108,14 +108,15 @@ void SceneSelection::SceneCard(const SceneItem& scene, int id, float width, floa
     // 计算预览图位置（居中）
     float imageSize = std::min(width * 0.8f, height * 0.6f);
     float imageX = p.x + (width - imageSize) * 0.5f;
-    float imageY = p.y + 15.0f;
+    float imageY = p.y + US::S(15.0f);
+    const float imgPad = US::S(5.0f);
     
     // 绘制预览图背景
-    Utils::AddRectFilledRounded(draw_list, 
-        ImVec2(imageX - 5, imageY - 5), 
-        ImVec2(imageX + imageSize + 5, imageY + imageSize + 5), 
-        ImColor(0.10f, 0.10f, 0.12f, 1.0f), 
-        6.0f
+    Utils::AddRectFilledRounded(draw_list,
+        ImVec2(imageX - imgPad, imageY - imgPad),
+        ImVec2(imageX + imageSize + imgPad, imageY + imageSize + imgPad),
+        ImColor(0.10f, 0.10f, 0.12f, 1.0f),
+        US::S(6.0f)
     );
     
     // 绘制预览图
@@ -124,22 +125,23 @@ void SceneSelection::SceneCard(const SceneItem& scene, int id, float width, floa
         ImVec2(imageX, imageY), 
         ImVec2(imageX + imageSize, imageY + imageSize),
         ImVec2(0, 0), ImVec2(1, 1),
-        IM_COL32_WHITE, 
-        6.0f
+        IM_COL32_WHITE,
+        US::S(6.0f)
     );
     
     // 场景名称（居中）
     ImGui::PushFont(FL::GetDefaultFont(), 0.0f);
     ImVec2 text_size = ImGui::CalcTextSize(scene.name.c_str());
     float text_pos_x = p.x + (width - text_size.x) * 0.5f;
-    float text_pos_y = p.y + height - text_size.y - 15.0f;
+    float text_pos_y = p.y + height - text_size.y - US::S(15.0f);
+    const float txPad = US::S(10.0f), tyPad = US::S(5.0f);
     
     // 绘制场景名称背景
-    Utils::AddRectFilledRounded(draw_list, 
-        ImVec2(text_pos_x - 10, text_pos_y - 5), 
-        ImVec2(text_pos_x + text_size.x + 10, text_pos_y + text_size.y + 5), 
-        ImColor(0.12f, 0.12f, 0.14f, 0.9f), 
-        8.0f
+    Utils::AddRectFilledRounded(draw_list,
+        ImVec2(text_pos_x - txPad, text_pos_y - tyPad),
+        ImVec2(text_pos_x + text_size.x + txPad, text_pos_y + text_size.y + tyPad),
+        ImColor(0.12f, 0.12f, 0.14f, 0.9f),
+        US::S(8.0f)
     );
     
     // 绘制场景名称
