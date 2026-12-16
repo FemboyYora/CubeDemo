@@ -6,8 +6,8 @@ file(GLOB_RECURSE SOURCES
     "*.c"
 )
 
-# 创建可执行文件
-add_executable(${PROJECT_NAME} ${SOURCES})
+# 创建可执行文件(如果要隐藏命令行窗口就在${PROJECT_NAME}和${SOURCES}之间添加WIN32即可)
+add_executable(${PROJECT_NAME} WIN32 ${SOURCES})
 
 # 光追模块单独开-O2：工程默认未设置CMAKE_BUILD_TYPE，避免世界空间三角形整理在-O0下出现主线程停顿。
 # TinyBVH另外启用AVX2/FMA内核（当前Ryzen支持）。

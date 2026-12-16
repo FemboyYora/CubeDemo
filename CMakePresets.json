@@ -7,11 +7,24 @@
         "patch": 0
     },
 
-    "configurePresets": [{
-
-        "name": "mingw64",
-        "displayName": "MinGW Makefiles",
-        "generator": "MinGW Makefiles",
-        "binaryDir": "${sourceDir}/build"
-    }]
+    "configurePresets": [
+        {
+            "name": "debug",
+            "displayName": "Debug Config",
+            "generator": "MinGW Makefiles",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "release",
+            "displayName": "Delease Config",
+            "generator": "MinGW Makefiles",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        }
+]
 }
