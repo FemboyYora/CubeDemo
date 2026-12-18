@@ -2,7 +2,7 @@
 
 ## **萌新的OpenGL试炼**
 
-> This is a 3D game engine that I use for practicing, currently under development.
+> This is a 3D game engine that I use for practicing, currently under development. Author: FemboyYora(男娘沫兮花落喵), Project address(GitHub): https://github.com/FemboyYora/Cubewright
 
 ## How to Play
 
