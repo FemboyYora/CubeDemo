@@ -15,5 +15,5 @@ bool DEBUG_SYNC_MODE = false, RAY_TRACING_ENABLED = false, RT_DEBUG = false;
 // LOD系统总开关（默认开启；-nolod关闭以便性能对比）
 bool DEBUG_LOD_ENABLED = true;
 unsigned int DEBUG_INFO_LV = 0;
-const char* APPLICATION_VERSION = "0.1.0";
+const char* APPLICATION_VERSION = "1.1.0";
 }
