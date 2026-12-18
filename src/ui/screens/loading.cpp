@@ -4,7 +4,10 @@
 #include "ui/main_menu/panel.h"
 #include "managers/scene.h"
 #include "loaders/model_initer.h"
+#include "loaders/font.h"
 #include "utils/font_defines.h"
+#include "core/inputs.h"
+#include "core/window.h"
 
 namespace CubeDemo { extern Managers::SceneMng* SCENE_MNG; }
 
@@ -73,7 +76,13 @@ void LoadingScreen::Tick() {
             MIL::EndLoad();
             s_progress = 1.0f;
             // 主菜单发起的加载，直到完成才切到场景；期间菜单全程可交互
-            if (s_fromMainMenu) MainMenuPanel::s_isMainMenuPhase = false;
+            if (s_fromMainMenu) {
+                MainMenuPanel::s_isMainMenuPhase = false;
+            } else if (INPUTS::s_isEditMode) {
+                // 场景内切换（如编辑面板的“切换场景”）成功后，自动关闭编辑面板并恢复鼠标锁定
+                INPUTS::s_isEditMode = false;
+                glfwSetInputMode(WINDOW::GetWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+            }
             s_isLoading = false;
             s_phase = Phase::Idle;
             break;
@@ -118,7 +127,9 @@ void LoadingScreen::RenderFullscreen() {
             ImVec2(0.0f, 0.0f), io.DisplaySize, ImColor(0.08f, 0.08f, 0.09f, 1.0f));
 
         const ImVec2 center = ImGui::GetMainViewport()->GetCenter();
-        const string label = string(ICON_FA_COGS " ") + L("menu.loading");
+
+        const string label = string(ICON_FA_COGS " ") + L("menu.loading")
+            + " (" + PercentageOverlay(s_progress) + ")";
         const ImVec2 textSize = ImGui::CalcTextSize(label.c_str());
         const float barWidth = std::min(io.DisplaySize.x * 0.38f, US::S(520.0f));
         const float barHeight = US::S(16.0f);
@@ -127,15 +138,15 @@ void LoadingScreen::RenderFullscreen() {
         ImGui::SetCursorPos(ImVec2(
             center.x - textSize.x * 0.5f,
             center.y - totalHeight * 0.5f));
-        ImGui::TextUnformatted(label.c_str());
+        // 加载遮罩背景恒为深色，文字不能跟随主题色（浅色主题下ImGuiCol_Text是近黑色，会陷进深色背景看不见），这里固定用白色
+        ImGui::TextColored(ImVec4(1.0f, 1.0f, 1.0f, 1.0f), "%s", label.c_str());
 
         ImGui::SetCursorPos(ImVec2(
             center.x - barWidth * 0.5f,
             center.y - totalHeight * 0.5f + textSize.y + US::S(24.0f)));
 
-        const string overlay = PercentageOverlay(s_progress);
         ImGui::ProgressBar(std::clamp(s_progress, 0.0f, 1.0f),
-            ImVec2(barWidth, barHeight), overlay.c_str());
+            ImVec2(barWidth, barHeight), "");
     }
     ImGui::End();
 }
@@ -159,15 +170,15 @@ void LoadingScreen::RenderMainMenuBar() {
         drawList->AddLine(ImVec2(p0.x, p0.y), ImVec2(p1.x, p0.y),
             ImColor(0.26f, 0.59f, 0.98f, 0.85f), US::S(2.0f));
 
-        const string label = string(ICON_FA_COGS " ") + L("menu.loading");
+        const string label = string(ICON_FA_COGS " ") + L("menu.loading")
+            + " (" + PercentageOverlay(s_progress) + ")";
         ImGui::TextColored(ImVec4(0.65f, 0.82f, 1.0f, 1.0f), "%s", label.c_str());
         ImGui::SameLine();
         ImGui::TextColored(ImVec4(0.60f, 0.60f, 0.64f, 1.0f),
             "%s", L("menu.loading_tip").c_str());
 
-        const string overlay = PercentageOverlay(s_progress);
         ImGui::ProgressBar(std::clamp(s_progress, 0.0f, 1.0f),
-            ImVec2(-1.0f, US::S(16.0f)), overlay.c_str());
+            ImVec2(-1.0f, US::S(16.0f)), "");
     }
     ImGui::End();
     ImGui::PopStyleVar();

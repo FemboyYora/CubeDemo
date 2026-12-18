@@ -6,8 +6,18 @@ file(GLOB_RECURSE SOURCES
     "*.c"
 )
 
-# 创建可执行文件(如果要隐藏命令行窗口就在${PROJECT_NAME}和${SOURCES}之间添加WIN32即可)
-add_executable(${PROJECT_NAME} ${SOURCES})
+# 子系统选择（由CMakePresets.json的debug/release preset注入CMAKE_BUILD_TYPE）：
+#   Debug   —— 控制台子系统
+#   Release —— GUI 子系统（WIN32）
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(EXE_SUBSYSTEM_FLAG "")
+    message(STATUS "[Cubewright] Debug 构建：保留控制台窗口（可看日志）")
+else()
+    set(EXE_SUBSYSTEM_FLAG "WIN32")
+    message(STATUS "[Cubewright] ${CMAKE_BUILD_TYPE} 构建：隐藏控制台窗口（WIN32 GUI 子系统）")
+endif()
+
+add_executable(${PROJECT_NAME} ${EXE_SUBSYSTEM_FLAG} ${SOURCES} "${APP_ICON_RC}")
 
 # 光追模块单独开-O2：工程默认未设置CMAKE_BUILD_TYPE，避免世界空间三角形整理在-O0下出现主线程停顿。
 # TinyBVH另外启用AVX2/FMA内核（当前Ryzen支持）。

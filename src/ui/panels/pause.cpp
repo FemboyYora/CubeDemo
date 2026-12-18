@@ -1,173 +1,169 @@
 // src/ui/panels/pause.cpp
 #include "pch.h"
 #include "managers/ui.h"
+#include "ui/theme.h"
 #include "ui/panels/pause.h"
-#include "ui/settings/panel.h"
+#include "ui/settings/window.h"
 #include "ui/main_menu/panel.h"
 #include "ui/widgets.h"
 #include "core/settings.h"
 #include "utils/font_defines.h"
+#include "loaders/font.h"
 
 namespace CubeDemo::UI {
-// 当前选中的选项卡
-static int s_CurrentTab = 0;
 
+// 单个菜单大按钮：渐变卡片 + 左侧图标 + 文字，悬停高亮，主题感知
+static bool DrawMenuButton(const char* id, const char* icon, const char* label, ImVec2 size, ImU32 accent) {
+    ImGui::PushID(id);
+    ImVec2 pos = ImGui::GetCursorScreenPos();
+    ImVec2 max = ImVec2(pos.x + size.x, pos.y + size.y);
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    bool hovered = ImGui::IsMouseHoveringRect(pos, max);
+    const float r = US::S(12.0f);
+
+    ImU32 bg = hovered
+        ? (UIMng::IsLightTheme() ? ImColor(0.80f, 0.84f, 0.92f, 1.0f) : ImColor(0.24f, 0.26f, 0.30f, 1.0f))
+        : (UIMng::IsLightTheme() ? ImColor(0.93f, 0.94f, 0.97f, 1.0f) : ImColor(0.17f, 0.17f, 0.19f, 1.0f));
+    dl->AddRectFilled(pos, max, bg, r);
+    // 左侧强调竖条
+    dl->AddRectFilled(pos, ImVec2(pos.x + US::S(5.0f), max.y), accent, r, ImDrawFlags_RoundCornersLeft);
+
+    // 图标 + 文字（用副标题字体放大字号，避免按钮空旷）
+    ImGui::PushFont(FL::GetSubtitleFont(), 0.0f);
+    ImVec2 iconSz = ImGui::CalcTextSize(icon);
+    ImVec2 textSz = ImGui::CalcTextSize(label);
+    float totalW = iconSz.x + US::S(14.0f) + textSz.x;
+    float x = pos.x + (size.x - totalW) * 0.5f;
+    float y = pos.y + (size.y - iconSz.y) * 0.5f;
+    dl->AddText(ImVec2(x, y), accent, icon);
+    dl->AddText(ImVec2(x + iconSz.x + US::S(14.0f), y), ImColor(Theme::Text()), label);
+    ImGui::PopFont();
+
+    ImGui::SetCursorScreenPos(pos);
+    bool clicked = ImGui::InvisibleButton("##btn", size);
+    if (hovered) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+    ImGui::PopID();
+    return clicked;
+}
 
 void PausePanel::Render(GLFWwindow* window) {
-    const ImVec2 window_center = UIMng::GetWindowCenter(window);
-    
-    // 调整窗口大小（响应式：以1920x1080为基准等比缩放）
-    m_MenuSize = US::S(1680.0f, 1024.0f);
-    
-    // 居中显示
-    ImGui::SetNextWindowPos(window_center, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    // 设置界面打开时让位，避免两个 Modal 抢占焦点；关闭后暂停界面自动恢复
+    if (SettingsWindow::IsOpen()) return;
+
+    const ImVec2 center = UIMng::GetWindowCenter(window);
+    m_MenuSize = US::S(720.0f, 680.0f);
+
+    ImGui::SetNextWindowPos(center, ImGuiCond_Always, ImVec2(0.5f, 0.5f));
     ImGui::SetNextWindowSize(m_MenuSize, ImGuiCond_Always);
-    
-    // 半透明背景效果
-    ImGui::PushStyleColor(ImGuiCol_ModalWindowDimBg, ImVec4(0.0f, 0.0f, 0.0f, 0.7f));
-    
-    if (ImGui::BeginPopupModal("PauseMenu", nullptr, 
-        ImGuiWindowFlags_NoResize | 
-        ImGuiWindowFlags_NoMove |
-        ImGuiWindowFlags_NoCollapse |
-        ImGuiWindowFlags_NoTitleBar |
-        ImGuiWindowFlags_NoSavedSettings |
-        ImGuiWindowFlags_NoScrollbar
-    )) 
-    {
-        // 获取窗口位置和大小
-        ImVec2 p_min = ImGui::GetWindowPos();
-        ImVec2 p_max = ImVec2(p_min.x + m_MenuSize.x, p_min.y + m_MenuSize.y);
-        const float corner_rounding = US::S(12.0f);
-        
-        // 绘制各个组件
-        Render(p_min, p_max, corner_rounding);
-        TitleArea();
-        ContentArea(m_MenuSize);
-        
-        // 底部区域
-        const float button_area_topY = m_MenuSize.y * 0.85f;
-        BottomButtons(window, button_area_topY);
-        Copyright(button_area_topY);
-        
+    ImGui::PushStyleColor(ImGuiCol_ModalWindowDimBg, ImVec4(0.0f, 0.0f, 0.0f, 0.72f));
+
+    if (ImGui::BeginPopupModal("PauseMenu", nullptr,
+        ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoTitleBar |
+        ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar)) {
+        const ImVec2 p_min = ImGui::GetWindowPos();
+        const ImVec2 p_max = ImVec2(p_min.x + m_MenuSize.x, p_min.y + m_MenuSize.y);
+        DrawBackground(p_min, p_max, US::S(18.0f));
+        DrawHeader();
+        DrawMenuButtons(window);
+        DrawFooter();
         ImGui::EndPopup();
     } else {
         ImGui::OpenPopup("PauseMenu");
     }
-    
     ImGui::PopStyleColor();
 }
 
-// 绘制背景
-void PausePanel::Render(ImVec2 p_min, ImVec2 p_max, float corner_rounding) {
-    ImDrawList* draw_list = ImGui::GetWindowDrawList();
-    
-    // 渐变背景
-    draw_list->AddRectFilledMultiColor(
-        p_min, p_max,
-        ImColor(0.10f, 0.10f, 0.10f, 0.95f),
-        ImColor(0.12f, 0.12f, 0.12f, 0.95f),
-        ImColor(0.08f, 0.08f, 0.08f, 0.95f),
-        ImColor(0.10f, 0.10f, 0.10f, 0.95f)
-    );
-    
-    // 圆角效果
-    draw_list->AddRectFilled(p_min, p_max, ImColor(0.15f, 0.15f, 0.15f, 0.95f), corner_rounding);
-}
-
-// 绘制标题区域
-void PausePanel::TitleArea() {
-    ImGui::SetCursorPos(US::S(40.0f, 40.0f));
-    ImGui::BeginGroup();
-    {
-        ImGui::TextColored(ImVec4(0.26f, 0.59f, 0.98f, 1.0f), ICON_FA_GAMEPAD);
-        ImGui::SameLine();
-        ImGui::TextColored(ImVec4(0.95f, 0.95f, 0.95f, 1.0f), L("pause.title").c_str());
+void PausePanel::DrawBackground(ImVec2 p_min, ImVec2 p_max, float rounding) {
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    if (UIMng::IsLightTheme()) {
+        dl->AddRectFilledMultiColor(p_min, p_max,
+            ImColor(0.91f, 0.93f, 0.97f, 0.98f), ImColor(0.87f, 0.89f, 0.95f, 0.98f),
+            ImColor(0.94f, 0.95f, 0.99f, 0.98f), ImColor(0.89f, 0.91f, 0.96f, 0.98f));
+        dl->AddRectFilled(p_min, p_max, ImColor(0.89f, 0.91f, 0.95f, 0.97f), rounding);
+    } else {
+        dl->AddRectFilledMultiColor(p_min, p_max,
+            ImColor(0.12f, 0.12f, 0.14f, 0.97f), ImColor(0.15f, 0.15f, 0.18f, 0.97f),
+            ImColor(0.09f, 0.09f, 0.11f, 0.97f), ImColor(0.12f, 0.12f, 0.14f, 0.97f));
+        dl->AddRectFilled(p_min, p_max, ImColor(0.14f, 0.14f, 0.16f, 0.97f), rounding);
     }
-    ImGui::EndGroup();
+    // 顶部强调细线
+    dl->AddRectFilled(ImVec2(p_min.x, p_min.y), ImVec2(p_max.x, p_min.y + US::S(3.0f)),
+        ImColor(Theme::Accent()), rounding, ImDrawFlags_RoundCornersTop);
 }
 
-// 绘制内容区域
-void PausePanel::ContentArea(const ImVec2& menu_size) {
-    ImGui::SetCursorPos(US::S(40.0f, 140.0f));
-    PausePanelBridge bridge = { menu_size, s_CurrentTab, ImGui::GetWindowDrawList() };
-    // 绘制设置面板——class SettingPanel
-    SettingPanel::Render(bridge);
+void PausePanel::DrawHeader() {
+    // 图标居中
+    ImGui::PushFont(FL::GetLargeTitleFont(), 0.0f);
+    ImVec2 iconSz = ImGui::CalcTextSize(ICON_FA_GAMEPAD);
+    ImGui::SetCursorPos(ImVec2((m_MenuSize.x - iconSz.x) * 0.5f, US::S(62.0f)));
+    ImGui::TextColored(Theme::AccentText(), ICON_FA_GAMEPAD);
+    ImGui::PopFont();
+
+    // 标题居中（大字体）
+    ImGui::PushFont(FL::GetLargeTitleFont(), 0.0f);
+    string title = L("pause.title");
+    ImGui::SetCursorPos(ImVec2((m_MenuSize.x - ImGui::CalcTextSize(title.c_str()).x) * 0.5f, US::S(112.0f)));
+    ImGui::TextColored(Theme::Text(), "%s", title.c_str());
+    ImGui::PopFont();
+
+    // 副标题居中
+    string subtitle = L("pause.subtitle");
+    ImGui::SetCursorPos(ImVec2((m_MenuSize.x - ImGui::CalcTextSize(subtitle.c_str()).x) * 0.5f, US::S(178.0f)));
+    ImGui::TextColored(Theme::TextFaint(), "%s", subtitle.c_str());
+
+    ImGui::SetCursorPosY(US::S(232.0f));
+    ImGui::Separator();
 }
 
-// 绘制底部按钮
-void PausePanel::BottomButtons(GLFWwindow* window, float button_area_topY) {
-    // 退出游戏按钮
-    ImGui::SetCursorPos(ImVec2(US::S(40.0f), button_area_topY));
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.45f, 0.05f, 0.05f, 0.9f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.55f, 0.10f, 0.10f, 0.9f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.35f, 0.03f, 0.03f, 1.0f));
-    
-    if (WrappedButton(L("pause.exit_desktop").c_str(), US::S(180.0f, 60.0f))) {
-        glfwSetWindowShouldClose(window, true);
+void PausePanel::DrawMenuButtons(GLFWwindow* window) {
+    const float btnW = m_MenuSize.x - US::S(160.0f);
+    const float btnH = US::S(64.0f);
+    const float gap = US::S(12.0f);
+    const float startX = US::S(80.0f);
+    // 每个按钮显式定位 X/Y，避免 InvisibleButton 推进光标导致后续按钮错位
+    auto placeBtn = [&](int index) {
+        ImGui::SetCursorPos(ImVec2(startX, US::S(268.0f) + index * (btnH + gap)));
+    };
+
+    // 回到场景（主色，最常用的继续游戏）
+    placeBtn(0);
+    if (DrawMenuButton("resume", ICON_FA_PLAY, L("pause.back_to_scene").c_str(), ImVec2(btnW, btnH), ImColor(Theme::Accent()))) {
+        INPUTS::s_isScenePaused = false;
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        ImGui::CloseCurrentPopup();
     }
-    ImGui::PopStyleColor(3);
 
-    // 返回到主菜单按钮（中性色）
-    ImGui::SameLine(0, US::S(20.0f));
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.20f, 0.20f, 0.24f, 0.9f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.28f, 0.28f, 0.34f, 0.95f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.15f, 0.15f, 0.20f, 1.0f));
-    if (WrappedButton(L("pause.back_to_menu").c_str(), US::S(180.0f, 60.0f))) {
-        INPUTS::s_isGamePaused = false;
+    // 设置（蓝色强调）
+    placeBtn(1);
+    if (DrawMenuButton("settings", ICON_FA_GEAR, L("pause.settings").c_str(), ImVec2(btnW, btnH), ImColor(Theme::Accent()))) {
+        SettingsWindow::Open();
+    }
+
+    // 返回到主菜单（中性）
+    placeBtn(2);
+    if (DrawMenuButton("menu", ICON_FA_HOME, L("pause.back_to_menu").c_str(), ImVec2(btnW, btnH), ImColor(Theme::TextMuted()))) {
+        INPUTS::s_isScenePaused = false;
         INPUTS::s_isEditMode = false;
         INPUTS::s_isPresetVsble = false;
         MainMenuPanel::s_isMainMenuPhase = true;
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
         ImGui::CloseCurrentPopup();
     }
-    ImGui::PopStyleColor(3);
-    
-    // 右侧按钮组
-    ImGui::SetCursorPos(ImVec2(m_MenuSize.x - US::S(680.0f), button_area_topY));
-    ImGui::BeginGroup();
-    {
-        // 应用按钮
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.35f, 0.75f, 0.9f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.20f, 0.45f, 0.85f, 0.9f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.10f, 0.30f, 0.65f, 1.0f));
 
-        if (WrappedButton(L("pause.apply").c_str(), US::S(180.0f, 60.0f))) {
-            Settings::ApplyAll(Camera::GetCamera());
-        }
-        ImGui::PopStyleColor(3);
-        
-        ImGui::SameLine(0, US::S(20.0f));
-        
-        // 重置按钮
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f, 0.25f, 0.25f, 0.8f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.35f, 0.35f, 0.35f, 0.9f));
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.20f, 0.20f, 0.20f, 1.0f));
-        
-        if (WrappedButton(L("pause.reset").c_str(), US::S(180.0f, 60.0f))) {
-            Settings::ResetAndApply(Camera::GetCamera());
-        }
-        ImGui::PopStyleColor(3);
-        ImGui::SameLine(0, US::S(20.0f));
-        
-        // 回到游戏按钮
-        if (WrappedButton(L("pause.back_to_game").c_str(), US::S(180.0f, 60.0f))) {
-            INPUTS::s_isGamePaused = false;
-            glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-            ImGui::CloseCurrentPopup();
-        }
+    // 退出到桌面（危险红）
+    placeBtn(3);
+    const bool exitClicked = DrawMenuButton("exit", ICON_FA_POWER_OFF, L("pause.exit_desktop").c_str(), ImVec2(btnW, btnH), ImColor(Theme::ButtonDanger()));
+    if (exitClicked) {
+        glfwSetWindowShouldClose(window, true);
     }
-    ImGui::EndGroup();
 }
 
-// 绘制版权信息
-void PausePanel::Copyright(float button_area_topY) {
-    const char* copyright_text = L("pause.copyright").c_str();
-    const float text_width = ImGui::CalcTextSize(copyright_text).x;
-    ImGui::SetCursorPos(ImVec2(
-        (m_MenuSize.x - text_width) * 0.5f,
-        button_area_topY + US::S(70.0f)
-    ));
-    ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 0.8f), "%s", copyright_text);
+void PausePanel::DrawFooter() {
+    const char* copyright = L("pause.copyright").c_str();
+    const float tw = ImGui::CalcTextSize(copyright).x;
+    ImGui::SetCursorPos(ImVec2((m_MenuSize.x - tw) * 0.5f, m_MenuSize.y - US::S(52.0f)));
+    ImGui::TextColored(Theme::TextFaint(), "%s", copyright);
 }
+
 } // namespace CubeDemo::UI

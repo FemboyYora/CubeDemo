@@ -1,6 +1,7 @@
 // src/ui/panels/paralist_area.cpp
 #include "pch.h"
 #include "ui/presetlib/_areas.h"
+#include "ui/theme.h"
 
 namespace CubeDemo::UI {
 
@@ -11,7 +12,7 @@ void ParalistArea::Render() {
         // 无选中预设时的提示
         ImGui::SetCursorPosY(ImGui::GetWindowHeight() * 0.4f);
         ImGui::SetCursorPosX((ImGui::GetWindowWidth() - ImGui::CalcTextSize(L("preset.select_hint").c_str()).x) * 0.5f);
-        ImGui::TextColored(ImVec4(0.7f, 0.7f, 0.7f, 1.0f), L("preset.select_hint").c_str());
+        ImGui::TextColored(Theme::TextMuted(), L("preset.select_hint").c_str());
         return;
     }
     
@@ -84,7 +85,7 @@ void ParalistArea::TransformSection() {
         
         // 如果对齐摄像机，显示提示信息
         if (alignToCamera) {
-            ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f), 
+            ImGui::TextColored(Theme::TextMuted(),
                 L("preset.rot_locked").c_str());
         }
         
@@ -260,10 +261,10 @@ void ParalistArea::AdvancedSettings() {
  
 // 面板标题栏（带预设名称显示）
 void ParalistArea::PanelHeader() {
-    ImGui::TextColored(ImVec4(0.9f, 0.9f, 0.9f, 1.0f), L("preset.edit_params").c_str()); // 浅灰标题
+    ImGui::TextColored(Theme::Text(), L("preset.edit_params").c_str()); // 标题随主题
     ImGui::Spacing();
-    
-    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+
+    ImGui::PushStyleColor(ImGuiCol_Text, Theme::Text());
     ImGui::Text(L("preset.preset_0").c_str()); // 动态显示当前选中预设名称
     ImGui::PopStyleColor();
 }
@@ -272,9 +273,9 @@ void ParalistArea::ActionButtons() {
     ImGui::Spacing();
     
     // 主操作按钮样式（蓝色系）
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.26f, 0.59f, 0.98f, 0.80f));      // 默认状态
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.36f, 0.69f, 1.00f, 0.90f));// 悬停状态
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.16f, 0.49f, 0.88f, 1.00f)); // 按下状态
+    ImGui::PushStyleColor(ImGuiCol_Button, Theme::Accent());
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::AccentHover());
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, Theme::AccentActive());
     ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));            // 文字颜色
     if (ImGui::Button(L("preset.place").c_str(), US::S(140.0f, 50.0f))) {
         // 放置逻辑占位（如创建场景物体）
@@ -283,10 +284,10 @@ void ParalistArea::ActionButtons() {
     
     ImGui::SameLine(); // 按钮水平排列
     
-    // 次要操作按钮样式（灰色系）
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.35f, 0.35f, 0.35f, 0.80f));      // 默认状态
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.45f, 0.45f, 0.45f, 0.90f));// 悬停状态
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.25f, 0.25f, 0.25f, 1.00f)); // 按下状态
+    // 次要操作按钮样式（随主题）
+    ImGui::PushStyleColor(ImGuiCol_Button, Theme::Button());
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::ButtonHovered());
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, Theme::ButtonActive());
     if (ImGui::Button(L("preset.apply").c_str(), US::S(200.0f, 50.0f))) {
         PresetlistArea::UpdateSelector(); // 应用参数到选择器
     }

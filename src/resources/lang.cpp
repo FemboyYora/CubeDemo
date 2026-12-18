@@ -1,6 +1,7 @@
 // src/resources/lang.cpp
 #include "pch.h"
 #include "resources/lang.h"
+#include <filesystem>
 
 namespace CubeDemo {
 
@@ -8,10 +9,61 @@ string Lang::s_Current = "zh_cn";
 std::unordered_map<string, string> Lang::s_Strings;
 
 const std::vector<Lang::LanguageInfo>& Lang::Available() {
-    static const std::vector<LanguageInfo> languages = {
-        {"zh_cn", "简体中文"},
-        {"en_us", "English"}
-    };
+    // 扫描 resources/lang/*.lang，动态发现可用语言。
+    // 有效语言 = 文件内含 language= 键（这是 Cubewright 语言文件的标记）。
+    // 显示名取 language 的值，code 取文件名（不含扩展名）。结果缓存，避免每帧读磁盘。
+    static const std::vector<LanguageInfo> languages = []() {
+        std::vector<LanguageInfo> result;
+        namespace fs = std::filesystem;
+        std::error_code ec;
+        if (!fs::exists(DIR, ec) || !fs::is_directory(DIR, ec)) {
+            std::cerr << "[Lang] 语言目录不存在: " << DIR << std::endl;
+            return result;
+        }
+        for (const auto& entry : fs::directory_iterator(DIR, ec)) {
+            if (ec) break;
+            if (!entry.is_regular_file(ec)) continue;
+            if (entry.path().extension() != ".lang") continue;
+
+            const string code = entry.path().stem().string();
+            // 轻量解析：只找 language= 键，不影响当前已加载的语言
+            std::ifstream file(entry.path(), std::ios::binary);
+            if (!file.is_open()) continue;
+            string line;
+            int lineNo = 0;
+            string displayName;
+            while (std::getline(file, line)) {
+                ++lineNo;
+                if (lineNo == 1 && line.size() >= 3 &&
+                    static_cast<unsigned char>(line[0]) == 0xEF &&
+                    static_cast<unsigned char>(line[1]) == 0xBB &&
+                    static_cast<unsigned char>(line[2]) == 0xBF) {
+                    line.erase(0, 3); // BOM
+                }
+                if (!line.empty() && line.back() == '\r') line.pop_back();
+                string trimmed = line;
+                size_t first = trimmed.find_first_not_of(" \t");
+                if (first == string::npos || trimmed[first] == '#') continue;
+                trimmed.erase(0, first);
+                if (trimmed.rfind("language", 0) != 0) continue;
+                size_t eq = trimmed.find('=');
+                if (eq == string::npos) continue;
+                size_t vStart = trimmed.find_first_not_of(" \t", eq + 1);
+                if (vStart == string::npos) break;
+                size_t vEnd = trimmed.find_last_not_of(" \t");
+                displayName = trimmed.substr(vStart, vEnd - vStart + 1);
+                break;
+            }
+            if (!displayName.empty()) {
+                result.push_back({code, displayName});
+                std::cout << "[Lang] 发现语言: " << code << " -> " << displayName << std::endl;
+            }
+        }
+        // 按 code 排序，保证下拉顺序稳定
+        std::sort(result.begin(), result.end(),
+                  [](const LanguageInfo& a, const LanguageInfo& b) { return a.code < b.code; });
+        return result;
+    }();
     return languages;
 }
 

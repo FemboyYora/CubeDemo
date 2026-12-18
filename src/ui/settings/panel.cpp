@@ -2,9 +2,10 @@
 #include "pch.h"
 #include "ui/settings/_all.h"
 #include "utils/font_defines.h"
+#include "ui/theme.h"
 
 namespace CubeDemo::UI {
-void SettingPanel::Render(PausePanelBridge& bridge) {
+void SettingPanel::Render(SettingsBridge& bridge) {
     ImGui::BeginChild("ContentArea", ImVec2(
         bridge.MenuSize.x - US::S(80.0f),
         bridge.MenuSize.y - US::S(340.0f)
@@ -34,18 +35,18 @@ void SettingPanel::Render(PausePanelBridge& bridge) {
             // 记录已压栈的颜色样式数量
             int pushedColors = 0;
             
-            // 设置按钮颜色
+            // 设置按钮颜色（随主题）
             if (isSelected) {
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.26f, 0.59f, 0.98f, 0.8f));
-                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.26f, 0.59f, 0.98f, 1.0f));
-                ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.20f, 0.50f, 0.90f, 1.0f));
+                ImGui::PushStyleColor(ImGuiCol_Button, Theme::Accent());
+                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::AccentHover());
+                ImGui::PushStyleColor(ImGuiCol_ButtonActive, Theme::AccentActive());
                 ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
                 pushedColors = 4;
             } else {
-                ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.15f, 0.15f, 0.5f));
-                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.20f, 0.20f, 0.20f, 0.7f));
-                ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.25f, 0.25f, 0.25f, 0.9f));
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.8f, 0.8f, 0.8f, 1.0f));
+                ImGui::PushStyleColor(ImGuiCol_Button, Theme::Button());
+                ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::ButtonHovered());
+                ImGui::PushStyleColor(ImGuiCol_ButtonActive, Theme::ButtonActive());
+                ImGui::PushStyleColor(ImGuiCol_Text, Theme::Text());
                 pushedColors = 4;
             }
             

@@ -20,14 +20,19 @@ GLFWwindow* Init(int argc, char* argv[]) {
     Lang::Load("zh_cn");
 
     init_program_core();    // 程序核心
-    WINDOW::Init(1920, 1080, "Cube Demo");
+    WINDOW::Init(1920, 1080, "Cubewright");
     Renderer::Init();       // 渲染器
     init_managers();        // 场景与预制体
     init_camera();          // 摄像机
     // 重建按键映射（不依赖ImGui，可提前）
     INPUTS::RebuildKeyMappings();
+    // 载入持久化的设置（在参数解析之后，让-sync等命令行参数仍能覆盖）
+    Settings::Load();
+
     SCENE_MNG->Init();      // 场景管理器
     UIMng::Init();          // GUI（此处创建ImGui上下文）
+    // 应用主题：UIMng::Init() 已按 Data().theme 配置了初始样式，这里同步响应式基准
+    UIMng::SetTheme(Settings::Data().theme);
     // 应用设置：必须在UIMng::Init() 之后，因为ApplyVideo会使用ImGui::GetIO()
     Settings::ApplyAll(Camera::GetCamera());
 

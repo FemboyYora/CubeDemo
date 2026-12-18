@@ -7,6 +7,6 @@
         "mouse_senstivity": 0.1,
         "fov": 90.0,
         "near": 0.1,
-        "far": 100.0
+        "far": 1000.0
     }
 }

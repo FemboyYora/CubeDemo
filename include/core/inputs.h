@@ -34,7 +34,7 @@ public:
         // 公有状态
     inline static bool 
         s_isPresetVsble = false, 
-        s_isGamePaused = false,
+        s_isScenePaused = false,
         s_isDebugVsble = false,
         s_isEditMode = false;
 
@@ -49,6 +49,10 @@ public:
     // 按键换绑状态（供控制设置界面使用）
     inline static bool s_IsListeningBind = false;
     inline static BindAction s_ListenTarget = BindAction::MoveForward;
+    // UI 模态窗（设置界面）打开时屏蔽全局面板/ESC 快捷键，避免冲突
+    inline static bool s_UiModalOpen = false;
+    // ESC 已被“取消按键监听”消费，本帧不再用于关闭设置窗口
+    inline static bool s_EscConsumedByBind = false;
 
     // 回调函数
     static void MouseCallback(double xpos, double ypos);

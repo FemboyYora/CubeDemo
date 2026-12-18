@@ -15,6 +15,8 @@ public:
     int width = 0, height = 0, channels = 0;
 
     static ImagePtr Load(const string& path);
+    // 以 RGBA 加载应用图标（供 GLFW 窗口图标使用，不走纹理/进度系统）
+    static ImagePtr LoadWindowIcon(const string& path);
 // 显式禁止拷贝
     Image() = default;
     Image(Image&&) noexcept = default;

@@ -5,6 +5,7 @@
 #include "managers/ui.h"
 #include "ui/screens/loading.h"
 #include "ui/main_menu/panel.h"
+#include "ui/settings/window.h"
 #include "graphics/lod.h"
 
 namespace CubeDemo {
@@ -83,6 +84,8 @@ void rendering_judgment(GLFWwindow* window, Camera* camera) {
     if (UI::MainMenuPanel::s_isMainMenuPhase) {
         UI::MainMenuPanel::Render();
         UI::LoadingScreen::RenderMainMenuBar();
+        // 设置界面是独立 Modal，主菜单阶段也需渲染（帮助菜单可打开它）
+        UI::SettingsWindow::Render();
         return;
     }
 
@@ -92,7 +95,7 @@ void rendering_judgment(GLFWwindow* window, Camera* camera) {
     UIMng::RenderLoop(window, camera);
 
     /* 模型状态更新 */
-    if (!INPUTS::s_isGamePaused) update_models();
+    if (!INPUTS::s_isScenePaused) update_models();
 
     /* 渲染场景 */
     render_scene(window, camera);

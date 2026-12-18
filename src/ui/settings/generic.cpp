@@ -2,14 +2,15 @@
 #include "pch.h"
 #include "ui/settings/generic.h"
 #include "resources/lang.h"
+#include "managers/ui.h"
+#include "core/settings.h"
 
 namespace CubeDemo::UI {
 
-// 当前选中的语言索引（由Lang::Current() 推断）
+// 当前选中的语言索引（由Lang::Current()推断）
 static int s_SelectedLanguage = 0;
 static bool s_LangIndexInited = false;
-// 主题界面选项
-static int s_SelectedTheme = 0; // 默认深色主题
+// 主题选项直接绑定到 Settings::Data().theme：即时生效，且随"恢复默认"自动刷新
 
 void GenericSettings::Render() {
     ImGui::TextColored(ImVec4(0.26f, 0.59f, 0.98f, 1.0f), L("settings.generic.title").c_str());
@@ -28,13 +29,15 @@ void GenericSettings::Render() {
         s_LangIndexInited = true;
     }
 
-    // 语言选项显示名（从Lang::Available() 获取，保证当前语言下正确显示）
+    // 语言选项显示名（从Lang::Available() 动态扫描得到，显示各语言文件中的language值）
     const auto& langs = Lang::Available();
     std::vector<const char*> langNames;
-    for (const auto& info : langs) langNames.push_back(info.displayName);
+    for (const auto& info : langs) langNames.push_back(info.displayName.c_str());
 
-    if (ImGui::Combo("##Language", &s_SelectedLanguage, langNames.data(), static_cast<int>(langNames.size()))) {
-        // 切换语言：加载对应 .lang文件，全部文本即时刷新
+    if (langs.empty()) {
+        ImGui::TextDisabled("(no language files)");
+    } else if (ImGui::Combo("##Language", &s_SelectedLanguage, langNames.data(), static_cast<int>(langNames.size()))) {
+        // 切换语言：加载对应.lang文件，全部文本即时刷新
         Lang::Load(langs[s_SelectedLanguage].code);
     }
 
@@ -48,6 +51,9 @@ void GenericSettings::Render() {
         L("settings.generic.theme_2").c_str()
     };
     ImGui::SetNextItemWidth(US::S(240.0f));
-    ImGui::Combo("##Theme", &s_SelectedTheme, themeOptions, IM_ARRAYSIZE(themeOptions));
+    int& selectedTheme = Settings::Data().theme;
+    if (ImGui::Combo("##Theme", &selectedTheme, themeOptions, IM_ARRAYSIZE(themeOptions))) {
+        UIMng::SetTheme(selectedTheme); // 即时生效；落盘由"应用设置"统一处理
+    }
 }
 } // namespace CubeDemo::UI

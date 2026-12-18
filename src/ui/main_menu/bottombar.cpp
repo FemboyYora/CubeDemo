@@ -4,6 +4,7 @@
 #include "ui/main_menu/bottombar.h" 
 #include "loaders/font.h"
 #include "utils/font_defines.h"
+#include "ui/theme.h"
 
 namespace CubeDemo { extern const char* APPLICATION_VERSION; }
 
@@ -22,9 +23,9 @@ void Bottombar::Render() {
     ImGui::SetCursorPosX(US::S(40.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, US::S(10.0f, 8.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, US::S(8.0f));
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.25f, 0.25f, 0.25f, 0.8f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.35f, 0.35f, 0.35f, 0.9f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.20f, 0.20f, 0.20f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Button, Theme::Button());
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::ButtonHovered());
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, Theme::ButtonActive());
     
     if (UI::WrappedButton((string(ICON_FA_GEAR " ") + L("menu.settings")).c_str(), US::S(120.0f, 35.0f))) {
         // 打开设置窗口

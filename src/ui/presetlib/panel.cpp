@@ -1,6 +1,7 @@
 // src/ui/presetlib/panel.cpp
 #include "pch.h"
 #include "ui/presetlib/_all.h"
+#include "ui/theme.h"
 
 namespace CubeDemo::UI {
 
@@ -39,17 +40,17 @@ void PresetlibPanel::Render(Camera* camera) {
     ImGui::Columns(2, "PresetColumns", true);
     ImGui::SetColumnWidth(0, ImGui::GetWindowWidth() * 0.35f);
     
-    // 预设列表样式（深色背景 #1e1e1e）
-    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.118f, 0.118f, 0.118f, 1.0f));
+    // 预设列表样式（随主题）
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, Theme::PanelBg());
 
     // 预设列表
     PresetlistArea::Render();
 
     ImGui::PopStyleColor();
     ImGui::NextColumn(); // 切换到右侧列
-    
-    // 预设参数面板样式（稍亮背景 #252525）
-    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.145f, 0.145f, 0.145f, 1.0f));
+
+    // 预设参数面板样式（随主题）
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, Theme::PanelBgAlt());
 
     // 预设参数面板
     ParalistArea::Render();

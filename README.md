@@ -1,5 +1,4 @@
-# CubeDemo
-
+# Cubewright
 
 ## **萌新的OpenGL试炼**
 
@@ -9,13 +8,13 @@
 
 * After Downloading make sure the file directory has the following Structure at least:  
     > ├── bin/  
-    > │    └── CubeDemo.exe  
+    > │    └── Cubewright.exe  
     > │    └── (DLL Libraries Files)  
     > │  
     > ├── resources/  
     >     └── (Animations, Fonts, Shaders, Scences, Textures... etc)  
  
-* Then just run it `CubeDemo.exe` is OK.  
+* Then just run it `Cubewright.exe` is OK.  
 
 ## Key Description
 
@@ -30,8 +29,9 @@
 * [**C**] - Open/Close the Preset library panel
 
 ## Changelog
-* [**1.1.0 (2026.12.16)**]
-     - Added language switching (Chinese and English only), key rebinding, and HUD size/resolution adjustment.
+* [**1.1.0 (2026.12.18)**]
+     - Rename the project name 'CubeDemo' to 'Cubewright'`.
+     - Added Language switching (Chinese and English only), Key rebinding, Theme style switching, and HUD size/resolution adjustment.
      - Added a preset library, edit mode, and main menu panel with some functionality implemented, and applied responsive design to all these UIs.
      - Added asynchronous, multithreaded parallel resource loading.
      - Added a scene management system.

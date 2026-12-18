@@ -28,6 +28,7 @@ struct AppSettings {
     bool asyncLoading;          // 异步加载资源（默认开启；关闭为同步安全模式）
     float mouseSensitivity;     // 鼠标灵敏度（相机实际使用值）
     bool invertMouseY;          // 反转鼠标Y轴
+    int theme;                  // 界面主题：0=深色(默认) 1=浅色 2=浅色(Skyhelp风格)
     int keys[static_cast<int>(BindAction::Count)]; // 各动作当前按键keycode
 };
 
@@ -35,6 +36,11 @@ struct AppSettings {
 class Settings {
 public:
     static AppSettings& Data();
+
+    // 配置持久化：从 settings.json 载入 / 保存当前设置。
+    // Load 返回是否成功读到配置（失败时保留默认值，不报错中断启动）。
+    static bool Load();
+    static bool Save();
 
     // 恢复默认 / 应用
     static void Reset();
@@ -46,6 +52,8 @@ public:
 
     // 显示辅助
     static std::string KeyName(int key);
+    // 某个动作的出厂默认按键（用于单项重置）
+    static int DefaultKey(BindAction action);
     static const char* ActionName(BindAction action);
     static const char* ResolutionLabel(int index);
     static int ResolutionWidth(int index);

@@ -1,5 +1,5 @@
 # SLLG - Static Linking Library Generator
-# 静态链接库生成器, CubeDemo项目工具链的工具之一
+# 静态链接库生成器, Cubewright项目工具链的工具之一
 # version: 1.2 (2025.7.24)
 
 import os

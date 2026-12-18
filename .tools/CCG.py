@@ -1,5 +1,5 @@
 # CCG - Compile Command Generator
-# 编译命令生成器, CubeDemo项目工具链的工具之一
+# 编译命令生成器, Cubewright项目工具链的工具之一
 # version: 1.2 (2025.7.24)
 
 import os

@@ -1,6 +1,8 @@
 // include/ui/main_menu/menubar.h
 #include "pch.h"
 #include "ui/main_menu/menubar.h"
+#include "ui/settings/window.h"
+#include "utils/font_defines.h"
 
 namespace CubeDemo::UI::MainMenu {
 
@@ -29,6 +31,10 @@ void Menubar::Render() {
         // 右侧菜单
         ImGui::SetCursorPosX(ImGui::GetWindowWidth() - US::S(200.0f));
         if (ImGui::BeginMenu(L("menu.help").c_str())) {
+            if (ImGui::MenuItem((string(ICON_FA_GEAR " ") + L("menu.settings")).c_str())) {
+                SettingsWindow::Open();
+            }
+            ImGui::Separator();
             if (ImGui::MenuItem(L("menu.about").c_str())) {
                 // 打开关于窗口
             }

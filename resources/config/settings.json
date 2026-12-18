@@ -1,0 +1,21 @@
+{
+  "asyncLoading": true,
+  "fullscreen": false,
+  "hudSize": 2,
+  "invertMouseY": false,
+  "keys": [
+    87,
+    83,
+    65,
+    68,
+    32,
+    340,
+    69,
+    67,
+    292
+  ],
+  "mouseSensitivity": 0.10000000149011612,
+  "resolution": 1,
+  "theme": 0,
+  "vsync": true
+}

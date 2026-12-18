@@ -73,4 +73,18 @@ ImagePtr IL::Load(const string& path) {
     );
     return data;
 }
+
+ImagePtr IL::LoadWindowIcon(const string& path) {
+    auto data = std::make_shared<IL>();
+    // 图标固定RGBA，req_comp=4；flip 已在 Load 中 call_once 设为 false，这里保持一致
+    unsigned char* raw = stbi_load(path.c_str(), &data->width, &data->height, &data->channels, 4);
+    if (!raw) return nullptr; // 图标加载失败不应影响窗口创建
+    const size_t bytes = static_cast<size_t>(data->width) * data->height * 4;
+    auto owned = std::make_unique<unsigned char[]>(bytes);
+    std::memcpy(owned.get(), raw, bytes);
+    stbi_image_free(raw);
+    data->data = std::move(owned);
+    data->channels = 4;
+    return data;
+}
 }   // namespace CubeDemo

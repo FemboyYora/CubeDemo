@@ -2,6 +2,7 @@
 #include "pch.h"
 #include "threads/task_queue.h"
 #include "core/settings.h"
+#include "loaders/image.h"
 
 namespace CubeDemo {
 
@@ -14,8 +15,17 @@ void WINDOW::Init(int width, int height, const char* title) {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 6);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    m_Window = glfwCreateWindow(width, height, "Cube Demo", NULL, NULL);
+    m_Window = glfwCreateWindow(width, height, "Cubewright", NULL, NULL);
     if (!m_Window) { glfwTerminate(); throw std::runtime_error("[Error] 窗口创建失败"); }
+
+    // 设置窗口图标（标题栏 / 任务栏）。加载失败时保持 GLFW 默认图标，不影响启动
+    if (auto icon = IL::LoadWindowIcon("../resources/images/icon/Cubewright.png")) {
+        GLFWimage gi{};
+        gi.width = icon->width;
+        gi.height = icon->height;
+        gi.pixels = icon->data.get();
+        glfwSetWindowIcon(m_Window, 1, &gi);
+    }
 
     // 启动时在主显示器工作区居中，避免贴到左上角看不到标题栏
     {
@@ -51,6 +61,9 @@ void WINDOW::Init(int width, int height, const char* title) {
             if (key != GLFW_KEY_ESCAPE) {
                 Settings::Data().keys[static_cast<int>(INPUTS::s_ListenTarget)] = key;
                 INPUTS::RebuildKeyMappings();
+            } else {
+                // 标记本帧 ESC 已被“取消监听”消费，避免设置窗口同一帧被关闭
+                INPUTS::s_EscConsumedByBind = true;
             }
             INPUTS::s_IsListeningBind = false;
         }

@@ -1,7 +1,8 @@
-# CubeDemo Language File - English (en_us)
+# Cubewright Language File - English (en_us)
 # Format: key=value   Comments start with #
 
 # ===== Main Menu =====
+language=English
 menu.file=File
 menu.new_scene=New Scene...
 menu.open_scene=Open Scene...
@@ -9,9 +10,10 @@ menu.new_save=New Save...
 menu.open_save=Open Save...
 menu.exit=Exit
 menu.help=Help
-menu.about=About CubeDemo
+menu.about=About Cubewright
 menu.select_scene=Select Scene
 menu.search_scene=Search scenes...
+menu.no_scene_found=No matching scenes
 menu.scene_preview=Scene Preview
 menu.load_scene=Load Scene
 menu.load_scene_tip=Load Scene: %s
@@ -22,18 +24,20 @@ menu.author=Author:
 menu.description=Description:
 menu.file_path=File Path:
 menu.select_scene_hint=Please select a scene on the left
-menu.greeting_welcome=Welcome to CubeDemo
+menu.greeting_welcome=Welcome to Cubewright
 menu.settings=Settings
-menu.version=Cube Demo v{0} | OpenGL {1}
+menu.version=Cubewright v{0} | OpenGL {1}
 
 # ===== Pause Menu =====
-pause.title=Game Paused
+pause.title=Paused
 pause.exit_desktop=Exit to Desktop
 pause.back_to_menu=Back to Main Menu
 pause.apply=Apply Settings
 pause.reset=Restore Defaults
-pause.back_to_game=Back to Game
-pause.copyright=CubeDemo Engine By FemboyYora (Kawaii Yora)
+pause.back_to_scene=Back to Scene
+pause.copyright=Cubewright Engine By FemboyYora (Kawaii Yora)
+pause.subtitle=Game paused, choose your next action
+pause.settings=Settings
 
 # ===== Settings - Tabs =====
 settings.tab.audio=Audio
@@ -74,6 +78,9 @@ settings.video.quality_4=Ultra
 
 # ===== Settings - Control =====
 settings.control.bindings=Key Bindings
+settings.control.group_move=Movement
+settings.control.group_misc=Miscellaneous
+settings.control.reset=Reset
 settings.control.col_action=Action
 settings.control.col_key=Key
 settings.control.col_change=Change
@@ -93,7 +100,7 @@ settings.control.action_7=Preset Library Panel
 settings.control.action_8=Debug Panel
 settings.control.unknown=Unknown
 
-# ===== Settings - Game =====
+# ===== Settings - General =====
 settings.generic.title=General Settings
 settings.generic.language=Language
 settings.generic.lang_zh=简体中文
@@ -104,7 +111,7 @@ settings.generic.theme_1=Light
 settings.generic.theme_2=Light (Skyhelp Style)
 
 # ===== Settings - About =====
-settings.about.version=CubeDemo Engine v{0}
+settings.about.version=Cubewright Engine v{0}
 settings.about.subtitle=3D Game Engine
 settings.about.team=About the Team
 settings.about.no_team=↓  There is no team... one person did it all!  ↓
@@ -114,10 +121,11 @@ settings.about.f1=Stylized, fresh healing art style
 settings.about.f2=Multithreaded resource loading
 settings.about.f3=Cross-platform (Windows, Linux, macOS)
 settings.about.about_author=About the Author
-settings.about.desc=CubeDemo Engine and all related content were independently developed by FemboyYora. This software follows the MIT license.
+settings.about.desc=Cubewright Engine and all related content were independently developed by FemboyYora. This software follows the MIT license.
 settings.about.bilibili=Bilibili:
 settings.about.github=GitHub:
 settings.about.qq=QQ:
+settings.close=Close
 
 # ===== Edit Panel =====
 edit.tab.scene=Scene Management
@@ -130,6 +138,7 @@ edit.scene_preview=Scene Preview:
 edit.no_models=No models available
 edit.available_models=Available Models:
 edit.search_model=Search models...
+edit.no_model_found=No matching models
 edit.back_to_list=Back to List
 edit.model_not_loaded=Model not loaded: %s
 edit.model_preview_area=Model Preview

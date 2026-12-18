@@ -2,6 +2,7 @@
 #include "pch.h"
 #include "ui/main_menu/title_section.h"
 #include "loaders/font.h"
+#include "ui/theme.h"
 
 namespace CubeDemo::UI::MainMenu {
 
@@ -15,7 +16,7 @@ void TitleSection::Render() {
     
     // 问候语 (晚上好/早上好等)
     if (largeFont) ImGui::PushFont(largeFont, 0.0f);
-    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Text, Theme::Text());
     
     ImVec2 greetingSize = ImGui::CalcTextSize(m_greeting.c_str());
     ImGui::SetCursorPosX((ImGui::GetWindowWidth() - greetingSize.x) * 0.5f);
@@ -23,11 +24,11 @@ void TitleSection::Render() {
     
     if (largeFont) ImGui::PopFont();
     
-    // 副标题 - "欢迎使用CubeDemo"
+    // 副标题 - "欢迎使用Cubewright"
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + US::S(30.0f));
     
     if (subtitleFont) ImGui::PushFont(subtitleFont, 0.0f);
-    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Text, Theme::Text());
     
     const string welcomeText = L("menu.greeting_welcome");
     ImVec2 welcomeSize = ImGui::CalcTextSize(welcomeText.c_str());

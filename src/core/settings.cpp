@@ -14,52 +14,115 @@ const int RESOLUTION_COUNT = static_cast<int>(sizeof(RESOLUTIONS) / sizeof(RESOL
 constexpr int ACTION_COUNT = static_cast<int>(BindAction::Count);
 } // anonymous namespace
 
+namespace {
+// 默认按键表（与 BindAction 枚举顺序一致），供初始化与单项重置共用
+const int DEFAULT_KEYS[ACTION_COUNT] = {
+    GLFW_KEY_W, GLFW_KEY_S, GLFW_KEY_A, GLFW_KEY_D,
+    GLFW_KEY_SPACE, GLFW_KEY_LEFT_SHIFT, GLFW_KEY_E, GLFW_KEY_C, GLFW_KEY_F3
+};
+
+// 构造一份默认设置（Data 初始化与 Reset 共用，避免两处漂移）
+AppSettings MakeDefaultSettings() {
+    AppSettings d{};
+    d.resolution = 1;         // 1920x1080
+    d.fullscreen = false;
+    d.vsync = true;
+    d.hudSize = 2;
+    d.asyncLoading = true;     // 默认异步加载
+    d.mouseSensitivity = 0.1f; // 与Camera构造默认值一致
+    d.invertMouseY = false;
+    d.theme = 0;               // 默认深色
+    for (int i = 0; i < ACTION_COUNT; ++i) d.keys[i] = DEFAULT_KEYS[i];
+    return d;
+}
+
+// 配置文件路径（工作目录为 bin/，与 PREFAB_PATH 等资源路径一致）
+const char* SETTINGS_PATH = "../resources/config/settings.json";
+} // anonymous namespace
+
 AppSettings& Settings::Data() {
-    static AppSettings data = [] {
-        AppSettings d;
-        d.resolution = 1;         // 1920x1080
-        d.fullscreen = false;
-        d.vsync = true;
-        d.hudSize = 2;
-        d.asyncLoading = true;     // 默认异步加载
-        d.mouseSensitivity = 0.1f; // 与Camera构造默认值一致
-        d.invertMouseY = false;
-        // 默认按键（与项目原始绑定一致）
-        d.keys[static_cast<int>(BindAction::MoveForward)]  = GLFW_KEY_W;
-        d.keys[static_cast<int>(BindAction::MoveBackward)] = GLFW_KEY_S;
-        d.keys[static_cast<int>(BindAction::MoveLeft)]     = GLFW_KEY_A;
-        d.keys[static_cast<int>(BindAction::MoveRight)]    = GLFW_KEY_D;
-        d.keys[static_cast<int>(BindAction::Jump)]         = GLFW_KEY_SPACE;
-        d.keys[static_cast<int>(BindAction::Descend)]      = GLFW_KEY_LEFT_SHIFT;
-        d.keys[static_cast<int>(BindAction::EditPanel)]    = GLFW_KEY_E;
-        d.keys[static_cast<int>(BindAction::PresetPanel)]  = GLFW_KEY_C;
-        d.keys[static_cast<int>(BindAction::DebugPanel)]   = GLFW_KEY_F3;
-        return d;
-    }();
+    static AppSettings data = MakeDefaultSettings();
     return data;
 }
 
 void Settings::Reset() {
-    Data() = [] {
-        AppSettings d;
-        d.resolution = 1;
-        d.fullscreen = false;
-        d.vsync = true;
-        d.hudSize = 2;
-        d.asyncLoading = true;
-        d.mouseSensitivity = 0.1f;
-        d.invertMouseY = false;
-        d.keys[static_cast<int>(BindAction::MoveForward)]  = GLFW_KEY_W;
-        d.keys[static_cast<int>(BindAction::MoveBackward)] = GLFW_KEY_S;
-        d.keys[static_cast<int>(BindAction::MoveLeft)]     = GLFW_KEY_A;
-        d.keys[static_cast<int>(BindAction::MoveRight)]    = GLFW_KEY_D;
-        d.keys[static_cast<int>(BindAction::Jump)]         = GLFW_KEY_SPACE;
-        d.keys[static_cast<int>(BindAction::Descend)]      = GLFW_KEY_LEFT_SHIFT;
-        d.keys[static_cast<int>(BindAction::EditPanel)]    = GLFW_KEY_E;
-        d.keys[static_cast<int>(BindAction::PresetPanel)]  = GLFW_KEY_C;
-        d.keys[static_cast<int>(BindAction::DebugPanel)]   = GLFW_KEY_F3;
-        return d;
-    }();
+    Data() = MakeDefaultSettings();
+}
+
+int Settings::DefaultKey(BindAction action) {
+    int i = static_cast<int>(action);
+    return (i >= 0 && i < ACTION_COUNT) ? DEFAULT_KEYS[i] : GLFW_KEY_UNKNOWN;
+}
+
+bool Settings::Load() {
+    std::ifstream in(SETTINGS_PATH);
+    if (!in.is_open()) return false; // 无配置文件：静默使用默认值
+
+    try {
+        json j;
+        in >> j;
+        AppSettings& d = Data();
+        // 逐字段读取，缺字段时用当前（默认）值兜底，兼容旧版本配置
+        if (j.contains("resolution"))     d.resolution     = j["resolution"].get<int>();
+        if (j.contains("fullscreen"))     d.fullscreen     = j["fullscreen"].get<bool>();
+        if (j.contains("vsync"))          d.vsync          = j["vsync"].get<bool>();
+        if (j.contains("hudSize"))        d.hudSize        = j["hudSize"].get<int>();
+        if (j.contains("asyncLoading"))   d.asyncLoading   = j["asyncLoading"].get<bool>();
+        if (j.contains("mouseSensitivity")) d.mouseSensitivity = j["mouseSensitivity"].get<float>();
+        if (j.contains("invertMouseY"))   d.invertMouseY   = j["invertMouseY"].get<bool>();
+        if (j.contains("theme"))          d.theme          = j["theme"].get<int>();
+
+        // 范围收敛，防止损坏配置导致异常行为
+        d.resolution = std::clamp(d.resolution, 0, RESOLUTION_COUNT - 1);
+        d.hudSize = std::clamp(d.hudSize, 1, 4);
+        d.theme = std::clamp(d.theme, 0, 2);
+
+        if (j.contains("keys") && j["keys"].is_array()) {
+            const auto& ka = j["keys"];
+            for (int i = 0; i < ACTION_COUNT && i < static_cast<int>(ka.size()); ++i) {
+                d.keys[i] = ka[i].get<int>();
+            }
+        }
+        std::cout << "[Settings] 已载入配置: " << SETTINGS_PATH << std::endl;
+        return true;
+    } catch (const std::exception& e) {
+        std::cerr << "[Settings] 配置读取失败，使用默认值: " << e.what() << std::endl;
+        Data() = MakeDefaultSettings();
+        return false;
+    }
+}
+
+bool Settings::Save() {
+    const AppSettings& d = Data();
+    json j;
+    j["resolution"]       = d.resolution;
+    j["fullscreen"]       = d.fullscreen;
+    j["vsync"]            = d.vsync;
+    j["hudSize"]          = d.hudSize;
+    j["asyncLoading"]     = d.asyncLoading;
+    j["mouseSensitivity"] = d.mouseSensitivity;
+    j["invertMouseY"]     = d.invertMouseY;
+    j["theme"]            = d.theme;
+    json keys = json::array();
+    for (int i = 0; i < ACTION_COUNT; ++i) keys.push_back(d.keys[i]);
+    j["keys"] = keys;
+
+    try {
+        // 确保目录存在（resources/config 可能尚未创建）
+        std::error_code ec;
+        fs::create_directories(fs::path(SETTINGS_PATH).parent_path(), ec);
+        std::ofstream out(SETTINGS_PATH);
+        if (!out.is_open()) {
+            std::cerr << "[Settings] 配置保存失败: 无法写入 " << SETTINGS_PATH << std::endl;
+            return false;
+        }
+        out << j.dump(2) << std::endl;
+        std::cout << "[Settings] 已保存配置: " << SETTINGS_PATH << std::endl;
+        return true;
+    } catch (const std::exception& e) {
+        std::cerr << "[Settings] 配置保存失败: " << e.what() << std::endl;
+        return false;
+    }
 }
 
 void Settings::ApplyVideo() {

@@ -5,6 +5,7 @@
 #include "resources/model.h"
 #include "managers/model.h"
 #include "utils/font_defines.h"
+#include "ui/theme.h"
 
 // 外部变量声明
 namespace CubeDemo {
@@ -34,8 +35,12 @@ void EditPanel::Init() {
 void EditPanel::Render(Camera* camera) {
     // 如果不是编辑模式，则返回
     if (!INPUTS::s_isEditMode) return;
-    
-    // 设置现代深色主题
+
+    // 每帧捕获当前（已被 BeginFrame 处理过的主题基准）样式，渲染后恢复，
+    // 避免切主题后恢复到过期的旧基准造成闪烁。
+    m_OriginalStyle = ImGui::GetStyle();
+
+    // 应用编辑面板主题（跟随全局浅色/深色）
     ApplyModernDarkTheme();
     
     // 创建主窗口
@@ -73,38 +78,40 @@ void EditPanel::Render(Camera* camera) {
     ImGui::GetStyle() = m_OriginalStyle;
 }
 
-// 应用现代深色主题
+// 应用编辑面板主题（跟随全局浅色/深色）
 void EditPanel::ApplyModernDarkTheme() {
     ImGuiStyle& style = ImGui::GetStyle();
-    
-    // 基础颜色
-    style.Colors[ImGuiCol_WindowBg] = ImVec4(0.09f, 0.09f, 0.10f, 0.95f);
-    style.Colors[ImGuiCol_ChildBg] = ImVec4(0.11f, 0.11f, 0.12f, 0.95f);
-    style.Colors[ImGuiCol_PopupBg] = ImVec4(0.11f, 0.11f, 0.12f, 0.95f);
-    style.Colors[ImGuiCol_FrameBg] = ImVec4(0.15f, 0.15f, 0.16f, 1.00f);
-    style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(0.22f, 0.22f, 0.23f, 1.00f);
-    style.Colors[ImGuiCol_FrameBgActive] = ImVec4(0.26f, 0.26f, 0.28f, 1.00f);
-    style.Colors[ImGuiCol_TitleBg] = ImVec4(0.08f, 0.08f, 0.09f, 1.00f);
-    style.Colors[ImGuiCol_TitleBgActive] = ImVec4(0.10f, 0.10f, 0.11f, 1.00f);
-    style.Colors[ImGuiCol_CheckMark] = ImVec4(0.26f, 0.59f, 0.98f, 1.00f);
-    style.Colors[ImGuiCol_SliderGrab] = ImVec4(0.26f, 0.59f, 0.98f, 0.78f);
-    style.Colors[ImGuiCol_SliderGrabActive] = ImVec4(0.20f, 0.50f, 0.90f, 1.00f);
-    style.Colors[ImGuiCol_Button] = ImVec4(0.20f, 0.20f, 0.22f, 1.00f);
-    style.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.26f, 0.26f, 0.28f, 1.00f);
-    style.Colors[ImGuiCol_ButtonActive] = ImVec4(0.30f, 0.30f, 0.32f, 1.00f);
-    style.Colors[ImGuiCol_Header] = ImVec4(0.20f, 0.20f, 0.22f, 1.00f);
-    style.Colors[ImGuiCol_HeaderHovered] = ImVec4(0.26f, 0.26f, 0.28f, 1.00f);
-    style.Colors[ImGuiCol_HeaderActive] = ImVec4(0.30f, 0.30f, 0.32f, 1.00f);
-    style.Colors[ImGuiCol_Separator] = ImVec4(0.20f, 0.20f, 0.22f, 1.00f);
-    style.Colors[ImGuiCol_SeparatorHovered] = ImVec4(0.26f, 0.26f, 0.28f, 1.00f);
-    style.Colors[ImGuiCol_SeparatorActive] = ImVec4(0.30f, 0.30f, 0.32f, 1.00f);
-    style.Colors[ImGuiCol_Tab] = ImVec4(0.15f, 0.15f, 0.16f, 1.00f);
-    style.Colors[ImGuiCol_TabHovered] = ImVec4(0.26f, 0.59f, 0.98f, 0.80f);
-    style.Colors[ImGuiCol_TabSelected] = ImVec4(0.20f, 0.45f, 0.85f, 1.00f);
-    style.Colors[ImGuiCol_TabDimmed] = ImVec4(0.15f, 0.15f, 0.16f, 1.00f);
-    style.Colors[ImGuiCol_TabDimmedSelected] = ImVec4(0.20f, 0.45f, 0.85f, 1.00f);
-    style.Colors[ImGuiCol_Text] = ImVec4(0.95f, 0.96f, 0.98f, 1.00f);
-    
+    const bool light = Theme::Light();
+
+    // 基础颜色（两套主题）
+    style.Colors[ImGuiCol_WindowBg] = Theme::WindowBg();
+    style.Colors[ImGuiCol_ChildBg] = Theme::ChildBg();
+    style.Colors[ImGuiCol_PopupBg] = Theme::PopupBg();
+    style.Colors[ImGuiCol_FrameBg] = Theme::FrameBg();
+    style.Colors[ImGuiCol_FrameBgHovered] = Theme::FrameBgHovered();
+    style.Colors[ImGuiCol_FrameBgActive] = Theme::FrameBgActive();
+    style.Colors[ImGuiCol_TitleBg] = light ? ImVec4(0.86f, 0.88f, 0.92f, 1.00f) : ImVec4(0.08f, 0.08f, 0.09f, 1.00f);
+    style.Colors[ImGuiCol_TitleBgActive] = light ? ImVec4(0.86f, 0.88f, 0.92f, 1.00f) : ImVec4(0.10f, 0.10f, 0.11f, 1.00f);
+    style.Colors[ImGuiCol_CheckMark] = Theme::Accent();
+    style.Colors[ImGuiCol_SliderGrab] = Theme::Accent();
+    style.Colors[ImGuiCol_SliderGrabActive] = Theme::AccentHover();
+    style.Colors[ImGuiCol_Button] = Theme::Button();
+    style.Colors[ImGuiCol_ButtonHovered] = Theme::ButtonHovered();
+    style.Colors[ImGuiCol_ButtonActive] = Theme::ButtonActive();
+    style.Colors[ImGuiCol_Header] = Theme::Button();
+    style.Colors[ImGuiCol_HeaderHovered] = Theme::ButtonHovered();
+    style.Colors[ImGuiCol_HeaderActive] = Theme::ButtonActive();
+    style.Colors[ImGuiCol_Separator] = Theme::Separator();
+    style.Colors[ImGuiCol_SeparatorHovered] = Theme::Accent();
+    style.Colors[ImGuiCol_SeparatorActive] = Theme::AccentHover();
+    style.Colors[ImGuiCol_Tab] = light ? ImVec4(0.82f, 0.85f, 0.90f, 1.00f) : ImVec4(0.15f, 0.15f, 0.16f, 1.00f);
+    style.Colors[ImGuiCol_TabHovered] = Theme::Accent();
+    style.Colors[ImGuiCol_TabSelected] = Theme::Accent();
+    style.Colors[ImGuiCol_TabDimmed] = light ? ImVec4(0.84f, 0.86f, 0.90f, 1.00f) : ImVec4(0.15f, 0.15f, 0.16f, 1.00f);
+    style.Colors[ImGuiCol_TabDimmedSelected] = Theme::Accent();
+    style.Colors[ImGuiCol_Text] = Theme::Text();
+    style.Colors[ImGuiCol_TextDisabled] = Theme::TextMuted();
+
     // 圆角设置（响应式）
     style.WindowRounding = US::S(8.0f);
     style.ChildRounding = US::S(8.0f);

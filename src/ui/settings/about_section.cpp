@@ -1,20 +1,40 @@
 // src/ui/settings/about_section.cpp
 #include "pch.h"
 #include "ui/settings/about_section.h"
+#include "loaders/image.h"
 
 namespace CubeDemo { extern const char* APPLICATION_VERSION; }
 
 namespace CubeDemo::UI {
 
+// 关于页 Logo：把应用图标 PNG 上传为GL纹理，静态缓存，只加载一次
+static ImTextureID GetLogoTex() {
+    static ImTextureID tex = []() -> ImTextureID {
+        auto img = IL::LoadWindowIcon("../resources/images/icon/Cubewright.png");
+        if (!img || img->channels != 4) return ImTextureID(0);
+        GLuint glTex = 0;
+        glGenTextures(1, &glTex);
+        glBindTexture(GL_TEXTURE_2D, glTex);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, img->width, img->height, 0,
+                     GL_RGBA, GL_UNSIGNED_BYTE, img->data.get());
+        return reinterpret_cast<ImTextureID>(static_cast<uintptr_t>(glTex));
+    }();
+    return tex;
+}
+
 void AboutSection::Render() {
 
-    // Logo区域
-    ImGui::SetCursorPosX((ImGui::GetWindowWidth() - US::S(200.0f)) * 0.5f);
-    // 假设0是占位纹理ID
-    ImGui::Image(
-        ImTextureRef( (ImTextureID)(intptr_t) 0 ),
-        US::S(200.0f, 100.0f)
-    );
+    // Logo区域（应用图标，正方形居中）
+    const float logoSize = US::S(120.0f);
+    const ImTextureID logoTex = GetLogoTex();
+    if (logoTex) {
+        ImGui::SetCursorPosX((ImGui::GetWindowWidth() - logoSize) * 0.5f);
+        ImGui::Image(logoTex, ImVec2(logoSize, logoSize));
+    }
     
     // 版本号来自APPLICATION_VERSION，文本模板来自语言文件
     const string versionText = LF("settings.about.version", CubeDemo::APPLICATION_VERSION);

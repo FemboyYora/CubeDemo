@@ -5,6 +5,7 @@
 #include "ui/main_menu/preview_panel.h"
 #include "ui/main_menu/panel.h"
 #include "utils/font_defines.h"
+#include "ui/theme.h"
 #include "loaders/font.h"
 #include "loaders/texture.h"
 #include "managers/scene.h"
@@ -17,12 +18,13 @@ namespace CubeDemo::UI::MainMenu {
 
 void PreviewPanel::Render() {
     // 右侧预览区域
+    // 与场景选择面板同高，占满从起始位置到底栏上方的空间
+    const float panelHeight = ImGui::GetWindowHeight() * 0.6f - US::S(90.0f);
     ImGui::BeginChild("PreviewPanel",
         ImVec2(
             ImGui::GetWindowWidth() * PREVIEW_WIDTH_RATIO,
-            ImGui::GetWindowHeight() * 0.5f
-        ), true,
-        ImGuiWindowFlags_NoScrollbar
+            panelHeight
+        ), true
     );
 
     // 当前选中的场景（未选择时为nullptr）
@@ -136,7 +138,7 @@ void PreviewPanel::Render() {
             draw_list->AddRectFilled(
                 ImVec2(p.x - pBorder, p.y - pBorder),
                 ImVec2(p.x + previewSize + pBorder, p.y + previewSize + pBorder),
-                ImColor(0.12f, 0.12f, 0.14f, 1.0f)
+                Theme::PreviewFrame()
             );
             ImGui::Image(imguiTexID, ImVec2(previewSize, previewSize));
         }
@@ -152,24 +154,24 @@ void PreviewPanel::Render() {
             ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, US::S(15.0f, 8.0f));
 
             // 场景名称
-            ImGui::TextColored(ImVec4(0.8f, 0.9f, 1.0f, 1.0f), L("menu.scene_name").c_str());
+            ImGui::TextColored(Theme::Text(), L("menu.scene_name").c_str());
             ImGui::SameLine();
             ImGui::Text("%s", scene.name.c_str());
 
             // 作者
-            ImGui::TextColored(ImVec4(0.8f, 0.9f, 1.0f, 1.0f), L("menu.author").c_str());
+            ImGui::TextColored(Theme::Text(), L("menu.author").c_str());
             ImGui::SameLine();
             ImGui::TextWrapped("%s", scene.author.c_str());
 
             // 描述
-            ImGui::TextColored(ImVec4(0.8f, 0.9f, 1.0f, 1.0f), L("menu.description").c_str());
+            ImGui::TextColored(Theme::Text(), L("menu.description").c_str());
             ImGui::SameLine();
             ImGui::TextWrapped("%s", scene.description.c_str());
 
             // 文件路径（次要信息，颜色稍微弱化）
-            ImGui::TextColored(ImVec4(0.8f, 0.9f, 1.0f, 1.0f), L("menu.file_path").c_str());
+            ImGui::TextColored(Theme::Text(), L("menu.file_path").c_str());
             ImGui::PushFont(FL::GetDefaultFont(), 22.0f);
-            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.65f, 0.67f, 0.72f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_Text, Theme::TextMuted());
             ImGui::TextWrapped("%s", scene.path.c_str());
             ImGui::PopStyleColor();
             ImGui::PopFont();
@@ -181,7 +183,7 @@ void PreviewPanel::Render() {
         // 未选择场景时的提示
         ImGui::SetCursorPosY(ImGui::GetWindowHeight() * 0.4f);
         ImGui::SetCursorPosX((ImGui::GetWindowWidth() - US::S(300.0f)) * 0.5f);
-        ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 0.7f), L("menu.select_scene_hint").c_str());
+        ImGui::TextColored(Theme::TextFaint(), L("menu.select_scene_hint").c_str());
     }
     ImGui::EndChild();
 }

@@ -1,5 +1,5 @@
 # （一）项目介绍
-项目名：Cube Demo
+项目名：Cubewright（方寸造物）
 程序语言：C/C++ (标准库版本: C++23)
 使用的图形库：OpenGL 4.6
 开发依赖库：OpenGL三件套(GLFW + Glad + GLM), JSON, DearImGui, Assimp, STB_image
@@ -7,10 +7,10 @@
 基础操作说明：WASD移动, Space/Shift上升/下降, 鼠标滚轮调整FOV, 按住ALT呼出鼠标, F11切换全屏模式
 面板说明：F3调试面板，E编辑模式面板，C预设库面板，ESC暂停菜单与设置面板
 
-项目链接：https://github.com/FemboyYora/CubeDemo
+项目链接：https://github.com/FemboyYora/Cubewright
 
-# （二）CubeDemo进度
-CubeDemo目前处于开发阶段，功能尚不完整，但部分基本功能已实现。
+# （二）Cubewright进度
+Cubewright目前处于开发阶段，功能尚不完整，但部分基本功能已实现。
 
 ## 已实现内容
 1. 常用文件加载: 模型文件(如obj, fbx, gltf等, 使用Assimp库), 图像文件(如png, jpg, bmp等, 使用STB_image库), 字体文件(如ttf, otf等, 使用FreeType库).

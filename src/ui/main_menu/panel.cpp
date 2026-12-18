@@ -6,6 +6,7 @@
 #include "utils/time.h"
 #include "utils/font_defines.h"
 #include "managers/scene.h"
+#include "managers/ui.h"
 
 using TLS = CubeDemo::Texture::LoadState;
 
@@ -135,35 +136,47 @@ void MainMenuPanel::Render() {
         const ImVec2 p_min = viewport->Pos;
         const ImVec2 p_max = ImVec2(viewport->Pos.x + viewport->Size.x, viewport->Pos.y + viewport->Size.y);
         
-        draw_list->AddRectFilledMultiColor(
-            p_min, p_max,
-            ImColor(0.10f, 0.10f, 0.10f, 0.95f),
-            ImColor(0.12f, 0.12f, 0.12f, 0.95f),
-            ImColor(0.08f, 0.08f, 0.08f, 0.95f),
-            ImColor(0.10f, 0.10f, 0.10f, 0.95f)
-        );
-
-        // 添加星空效果
-        static bool starsInited = false;
-        static std::vector<ImVec2> starPositions;
-        static std::vector<float> starSizes;
-        
-        if (!starsInited) {
-            for (int i = 0; i < 100; i++) {
-                starPositions.push_back(ImVec2(
-                    rand() % (int)viewport->Size.x,
-                    rand() % (int)viewport->Size.y
-                ));
-                starSizes.push_back(0.5f + (rand() % 100) / 200.0f);
-            }
-            starsInited = true;
-        }
-        
-        for (int i = 0; i < 100; i++) {
-            draw_list->AddCircleFilled(
-                ImVec2(starPositions[i].x, starPositions[i].y), 
-                starSizes[i], ImColor(1.0f, 1.0f, 1.0f, 0.5f)
+        // 背景随主题切换：深色沿用原星空渐变，浅色用柔和的浅色渐变
+        const bool light = UIMng::IsLightTheme();
+        if (light) {
+            draw_list->AddRectFilledMultiColor(
+                p_min, p_max,
+                ImColor(0.90f, 0.92f, 0.96f, 0.98f),
+                ImColor(0.86f, 0.89f, 0.95f, 0.98f),
+                ImColor(0.93f, 0.94f, 0.98f, 0.98f),
+                ImColor(0.88f, 0.91f, 0.96f, 0.98f)
             );
+        } else {
+            draw_list->AddRectFilledMultiColor(
+                p_min, p_max,
+                ImColor(0.10f, 0.10f, 0.10f, 0.95f),
+                ImColor(0.12f, 0.12f, 0.12f, 0.95f),
+                ImColor(0.08f, 0.08f, 0.08f, 0.95f),
+                ImColor(0.10f, 0.10f, 0.10f, 0.95f)
+            );
+
+            // 星空效果仅深色主题显示
+            static bool starsInited = false;
+            static std::vector<ImVec2> starPositions;
+            static std::vector<float> starSizes;
+
+            if (!starsInited) {
+                for (int i = 0; i < 100; i++) {
+                    starPositions.push_back(ImVec2(
+                        rand() % (int)viewport->Size.x,
+                        rand() % (int)viewport->Size.y
+                    ));
+                    starSizes.push_back(0.5f + (rand() % 100) / 200.0f);
+                }
+                starsInited = true;
+            }
+
+            for (int i = 0; i < 100; i++) {
+                draw_list->AddCircleFilled(
+                    ImVec2(starPositions[i].x, starPositions[i].y),
+                    starSizes[i], ImColor(1.0f, 1.0f, 1.0f, 0.5f)
+                );
+            }
         }
         
         // 渲染菜单各部分

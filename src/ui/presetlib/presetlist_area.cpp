@@ -1,19 +1,20 @@
 // src/ui/presetlib/presetlist_area.cpp
 #include "pch.h"
 #include "ui/presetlib/presetlist_area.h"
+#include "ui/theme.h"
 
 namespace CubeDemo::UI {
 // 左侧面板区域——预设列表区域（含搜索/分类/卡片网格）
 void PresetlistArea::Render() {
-    // 标题区域（浅灰色文字）
-    ImGui::TextColored(ImVec4(0.8f, 0.8f, 0.8f, 1.0f), L("preset.title").c_str());
+    // 标题区域（随主题）
+    ImGui::TextColored(Theme::Text(), L("preset.title").c_str());
     ImGui::Separator();
     ImGui::Spacing();
     
-    // 搜索输入框（暗色背景）
+    // 搜索输入框（随主题）
     static char search[32] = "";
     ImGui::SetNextItemWidth(-1); // 宽度自适应
-    ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.15f, 0.15f, 0.15f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_FrameBg, Theme::SearchBg());
     ImGui::InputTextWithHint("##Search", L("preset.search").c_str(), search, IM_ARRAYSIZE(search));
     ImGui::PopStyleColor();
     ImGui::Spacing();
@@ -36,7 +37,7 @@ void PresetlistArea::Render() {
     ImGui::Spacing();
     ImGui::Text(L("preset.current").c_str());
     ImGui::SameLine();
-    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.9f, 0.7f, 0.3f, 1.0f)); // 金色文字
+    ImGui::PushStyleColor(ImGuiCol_Text, Theme::TextGold()); // 金色文字
     ImGui::Text("%s", m_CurrSelector.empty() ? L("preset.none").c_str() : m_CurrSelector.c_str());
     ImGui::PopStyleColor();
 }
@@ -110,11 +111,11 @@ void PresetlistArea::DrawPresetCard(const char* name, int id, float width, float
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
     if (isSelected) {
         // 选中状态
-        draw_list->AddRectFilled(p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 0.3f), US::S(8.0f));
-        draw_list->AddRect(p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 1.0f), US::S(8.0f), 0, US::S(2.0f));
+        draw_list->AddRectFilled(p, ImVec2(p.x + card_size.x, p.y + card_size.y), Theme::CardSelectedFill(), US::S(8.0f));
+        draw_list->AddRect(p, ImVec2(p.x + card_size.x, p.y + card_size.y), Theme::CardSelectedBorder(), US::S(8.0f), 0, US::S(2.0f));
     } else {
         // 默认状态
-        draw_list->AddRectFilled(p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.176f, 0.176f, 0.176f, 1.0f), US::S(8.0f));
+        draw_list->AddRectFilled(p, ImVec2(p.x + card_size.x, p.y + card_size.y), Theme::CardBg(), US::S(8.0f));
     }
     
     // 文本区域（动态计算位置）
@@ -122,8 +123,8 @@ void PresetlistArea::DrawPresetCard(const char* name, int id, float width, float
     float text_pos_x = p.x + (width - text_size.x) * 0.5f;
     float text_pos_y = p.y + height - text_size.y - US::S(10.0f); // 底部留白（响应式）
     
-    // 绘制卡片名称
-    draw_list->AddText(ImVec2(text_pos_x, text_pos_y), ImColor(1.0f, 1.0f, 1.0f, 1.0f), name);
+    // 绘制卡片名称（随主题）
+    draw_list->AddText(ImVec2(text_pos_x, text_pos_y), Theme::CardNameText(isSelected), name);
     
     // 图标区域（顶部30%区域）
     float icon_size = std::min(width * 0.4f, height * 0.3f);
@@ -131,7 +132,7 @@ void PresetlistArea::DrawPresetCard(const char* name, int id, float width, float
     float icon_y = p.y + height * 0.15f;
     
     // 绘制图标（用圆形代替，实际中应替换为纹理）
-    draw_list->AddCircleFilled(ImVec2(icon_x + icon_size * 0.5f, icon_y + icon_size * 0.5f), icon_size * 0.5f, ImColor(0.8f, 0.8f, 0.8f, 1.0f));
+    draw_list->AddCircleFilled(ImVec2(icon_x + icon_size * 0.5f, icon_y + icon_size * 0.5f), icon_size * 0.5f, Theme::CardIcon());
     
     // 更新光标位置以确保正确的布局
     // ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + height));

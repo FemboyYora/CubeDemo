@@ -33,7 +33,7 @@ void INPUTS::RebuildKeyMappings() {
 }
 
 bool INPUTS::isOpeningPanel() {
-    return s_isEditMode || s_isGamePaused || s_isPresetVsble;
+    return s_isEditMode || s_isScenePaused || s_isPresetVsble;
 }
 
 void INPUTS::UpdateCursorMode(GLFWwindow* window) {
@@ -46,11 +46,14 @@ void INPUTS::UpdateCursorMode(GLFWwindow* window) {
 }
 
 void INPUTS::SetPaused(GLFWwindow* window, bool paused) {
-    s_isGamePaused = paused;
+    s_isScenePaused = paused;
     UpdateCursorMode(window);
 }
 
 void INPUTS::ProcPanelKeys(GLFWwindow* window) {
+    // 设置界面等 UI 模态打开时，屏蔽全局快捷键（含 ESC 暂停切换），交由模态自身处理
+    if (s_UiModalOpen) return;
+
     // 处理面板切换按键
     for (auto& pair : s_PanelkeyMap) {
         int key = pair.first;
@@ -78,7 +81,7 @@ void INPUTS::ProcPanelKeys(GLFWwindow* window) {
     }
 
     if (!escPressed) {
-        SetPaused(window, !s_isGamePaused);
+        SetPaused(window, !s_isScenePaused);
         escPressed = true;
     }
 }

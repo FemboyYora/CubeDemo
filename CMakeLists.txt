@@ -2,9 +2,13 @@
 
 cmake_minimum_required(VERSION 3.15)
 
-set(PROJECT_NAME "CubeDemo")
+set(PROJECT_NAME "Cubewright")
 
-project(${PROJECT_NAME} LANGUAGES C CXX)
+project(${PROJECT_NAME} LANGUAGES C CXX RC)
+
+# 应用图标：生成带绝对路径的RC脚本（windres的工作目录不固定，相对路径会失效）
+set(APP_ICON_RC "${CMAKE_BINARY_DIR}/app_icon.rc")
+file(WRITE "${APP_ICON_RC}" "1 ICON \"${CMAKE_SOURCE_DIR}/resources/images/icon/Cubewright.ico\"\n")
 
 # 设置标准库为c23的版本
 set(CMAKE_C_STANDARD 23)

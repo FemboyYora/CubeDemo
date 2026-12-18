@@ -16,4 +16,16 @@ public:
     // 平台本地编码转UTF-8
     static string Native_to_U8(const string& str);
 };
+
+namespace Utils {
+// 转小写：仅处理 ASCII A–Z，UTF-8 多字节（中文）原样保留。
+// 供搜索框做大小写不敏感的子串匹配。
+inline string ToLower(const string& s) {
+    string out = s;
+    for (char& c : out) {
+        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    }
+    return out;
+}
+} // namespace Utils
 }

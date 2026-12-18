@@ -24,7 +24,7 @@ private:
     static ImVec2 m_PreviewSize;         // 预览区域尺寸
     
     
-    static void RenderModelList();
+    static void RenderModelList(const std::vector<string>& models);
     static void RenderModelDetail(Camera* camera);
     static void ModelCard(const string& model_name, float width, float height);
     static void RenderModelPreview();

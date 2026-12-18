@@ -9,6 +9,7 @@
 #include "utils/defines.h"
 #include "utils/font_defines.h"
 #include "utils/graphic_drawing.inl"
+#include "ui/theme.h"
 
 namespace CubeDemo {
     extern std::vector<::CubeDemo::Model*> MODEL_POINTERS;
@@ -76,9 +77,19 @@ void CMTP::Render(Camera* camera) {
         static char searchFilter[128] = "";
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x * 0.7f);
         ImGui::InputTextWithHint("##Search", (string(ICON_FA_SEARCH " ") + L("edit.search_model")).c_str(), searchFilter, IM_ARRAYSIZE(searchFilter));
-        
+
+        // 大小写不敏感子串过滤（中文按 UTF-8 字节子串匹配）
+        const string keyword = Utils::ToLower(string(searchFilter));
+        std::vector<string> filtered;
+        filtered.reserve(s_AvailableModels.size());
+        for (const string& name : s_AvailableModels) {
+            if (keyword.empty() || Utils::ToLower(name).find(keyword) != string::npos) {
+                filtered.push_back(name);
+            }
+        }
+
         // 一级界面：模型列表
-        RenderModelList(); 
+        RenderModelList(filtered);
 
     } else RenderModelDetail(camera); // 二级界面：模型详情
 
@@ -86,12 +97,16 @@ void CMTP::Render(Camera* camera) {
 }
 
 // 一级界面：模型列表
-void CMTP::RenderModelList() {
+void CMTP::RenderModelList(const std::vector<string>& models) {
     if (s_AvailableModels.empty()) {
         ImGui::Text(L("edit.no_models").c_str());
         return;
     }
-    
+    if (models.empty()) {
+        ImGui::TextDisabled("%s", L("edit.no_model_found").c_str());
+        return;
+    }
+
     ImGui::Text(L("edit.available_models").c_str());
     ImGui::Spacing();
     
@@ -103,13 +118,13 @@ void CMTP::RenderModelList() {
         
         if (ImGui::BeginTable("ModelTable", 3,
                 ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_NoSavedSettings)) {
-            for (size_t i = 0; i < s_AvailableModels.size(); i++) {
+            for (size_t i = 0; i < models.size(); i++) {
                 if (i % 3 == 0) ImGui::TableNextRow();
                 ImGui::TableSetColumnIndex(static_cast<int>(i % 3));
 
                 const float cardWidth = ImGui::GetContentRegionAvail().x;
                 const float cardHeight = cardWidth * 1.2f;
-                ModelCard(s_AvailableModels[i], cardWidth, cardHeight);
+                ModelCard(models[i], cardWidth, cardHeight);
             }
             ImGui::EndTable();
         }
@@ -143,22 +158,22 @@ void CMTP::ModelCard(const string& model_name, float width, float height) {
     // 卡片圆角
     const float rounding = US::S(12.0f);
     
-    // 卡片背景颜色
-    ImU32 bgColor = isSelected ? 
-        ImColor(0.20f, 0.20f, 0.22f, 1.0f) : 
-        ImColor(0.15f, 0.15f, 0.17f, 1.0f);
-    
+    // 卡片背景颜色（随主题）
+    ImU32 bgColor = isSelected
+        ? Theme::CardSelectedFill()
+        : Theme::CardBg();
+
     // 使用兼容方法绘制圆角矩形
     Utils::AddRectFilledRounded(draw_list, p, ImVec2(p.x + card_size.x, p.y + card_size.y), bgColor, rounding);
-    
+
     // 绘制高亮边框（选中状态）
     if (isSelected) {
-        Utils::AddRectRounded(draw_list, p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(0.26f, 0.59f, 0.98f, 1.0f), rounding, US::S(2.0f));
+        Utils::AddRectRounded(draw_list, p, ImVec2(p.x + card_size.x, p.y + card_size.y), Theme::CardSelectedBorder(), rounding, US::S(2.0f));
     }
-    
+
     // 添加卡片悬停效果
     if (ImGui::IsItemHovered()) {
-        Utils::AddRectFilledRounded(draw_list, p, ImVec2(p.x + card_size.x, p.y + card_size.y), ImColor(255, 255, 255, 20), rounding);
+        Utils::AddRectFilledRounded(draw_list, p, ImVec2(p.x + card_size.x, p.y + card_size.y), Theme::CardHover(), rounding);
     }
     
     // 预览图区域
@@ -171,7 +186,7 @@ void CMTP::ModelCard(const string& model_name, float width, float height) {
     Utils::AddRectFilledRounded(draw_list,
         ImVec2(imageX - imgPad, imageY - imgPad),
         ImVec2(imageX + imageSize + imgPad, imageY + imageSize + imgPad),
-        ImColor(0.10f, 0.10f, 0.12f, 1.0f),
+        Theme::PreviewBg(),
         US::S(6.0f)
     );
     
