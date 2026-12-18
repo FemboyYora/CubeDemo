@@ -6,8 +6,6 @@ namespace CubeDemo::Utils {
 using StringArray = std::vector<string>;
 
 struct FontConfig {
-    bool custom_mode;
-    StringArray custom_chars;
     std::vector<ImWchar> unicode_ranges;
 };
 

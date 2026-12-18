@@ -7,6 +7,8 @@
 #include "ui/main_menu/panel.h"
 #include "ui/settings/window.h"
 #include "graphics/lod.h"
+#include "prefabs/preset_registry.h"
+#include "ui/panels/unsaved_dialog.h"
 
 namespace CubeDemo {
 
@@ -23,6 +25,11 @@ void MainLoop(GLFWwindow* window, Camera* camera) {
     extern string DEBUG_TEST_SCENE;
     if (DEBUG_TEST_LOAD && SCENE_MNG) {
         SCENE_MNG->SwitchTo(DEBUG_TEST_SCENE);
+        if (auto* sc = SCENE_MNG->GetCurrentScene()) {
+            Prefabs::ClearInstances();
+            Prefabs::ResetCameraForScene(sc->GetSceneInfo().resourcePath, Camera::GetCamera());
+            Prefabs::LoadSceneState(sc->GetSceneInfo().resourcePath);
+        }
         UI::MainMenuPanel::s_isMainMenuPhase = false;
         std::cout << "[TEST] 自动加载测试场景完成: " << DEBUG_TEST_SCENE << std::endl;
     }
@@ -30,7 +37,13 @@ void MainLoop(GLFWwindow* window, Camera* camera) {
     // 开始主循环
     extern unsigned int DEBUG_INFO_LV;
     unsigned int lodReportFrame = 0;
-    while (!WINDOW::ShouldClose()) {
+    while (true) {
+        // 退出请求：若有未保存改动则撤销关闭并弹窗询问
+        if (WINDOW::ShouldClose()) {
+            UI::UnsavedDialog::OnWindowCloseRequest();
+            if (WINDOW::ShouldClose()) break; // 无改动/已确认，正常退出
+        }
+
         int processed = 0;
 
         /* 任务处理 */
@@ -82,6 +95,8 @@ void rendering_judgment(GLFWwindow* window, Camera* camera) {
 
     // 是否处于主菜单阶段
     if (UI::MainMenuPanel::s_isMainMenuPhase) {
+        // 主菜单阶段不经过 UIMng::RenderLoop，需单独渲染未保存提示弹窗
+        UI::UnsavedDialog::Render();
         UI::MainMenuPanel::Render();
         UI::LoadingScreen::RenderMainMenuBar();
         // 设置界面是独立 Modal，主菜单阶段也需渲染（帮助菜单可打开它）

@@ -1,5 +1,6 @@
 // include/ui/main_menu/menubar.h
 #include "pch.h"
+#include "ui/panels/unsaved_dialog.h"
 #include "ui/main_menu/menubar.h"
 #include "ui/settings/window.h"
 #include "utils/font_defines.h"
@@ -24,7 +25,7 @@ void Menubar::Render() {
             ImGui::MenuItem(L("menu.open_save").c_str(), nullptr, nullptr, false);
             ImGui::Separator();
             if (ImGui::MenuItem(L("menu.exit").c_str(), "Alt+F4")) {
-                glfwSetWindowShouldClose(WINDOW::GetWindow(), true);
+                UnsavedDialog::RequestQuit();
             }
             ImGui::EndMenu();
         }

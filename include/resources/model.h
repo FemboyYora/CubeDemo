@@ -29,10 +29,14 @@ public:
     int m_CurrentLOD = 0; // 当前层级（滞回状态）
     // 根据相机与包围球屏幕占比选择LOD层级，带滞回防止边界闪烁
     int SelectLOD(Camera* camera);
+    // 传入全部光源（支持多个同类光源）；每类上限与着色器 LGP_MAX_LIGHTS 一致
     void UseShaders(
         Camera* camera,
-        DL* dir_light = nullptr, SL* spot_light = nullptr,
-        PL* point_light = nullptr, SkL* sky_light = nullptr
+        const std::vector<DL*>& dirLights,
+        const std::vector<SL*>& spotLights,
+        const std::vector<PL*>& pointLights,
+        const std::vector<SkL*>& skyLights,
+        const std::vector<AL*>& areaLights
     );
 
 private:

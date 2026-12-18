@@ -37,8 +37,11 @@ void GenericSettings::Render() {
     if (langs.empty()) {
         ImGui::TextDisabled("(no language files)");
     } else if (ImGui::Combo("##Language", &s_SelectedLanguage, langNames.data(), static_cast<int>(langNames.size()))) {
-        // 切换语言：加载对应.lang文件，全部文本即时刷新
-        Lang::Load(langs[s_SelectedLanguage].code);
+        // 切换语言：加载对应.lang文件，全部文本即时刷新，并持久化到设置
+        const string& code = langs[s_SelectedLanguage].code;
+        Lang::Load(code);
+        Settings::Data().language = code;
+        Settings::Save();
     }
 
     ImGui::Dummy(US::S(0.0f, 20.0f));

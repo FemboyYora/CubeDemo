@@ -95,8 +95,11 @@ void Model::NormalDraw(bool is_mainloop_draw, int lod) {
 
 void Model::UseShaders(
     Camera* camera,
-    DL* dir_light, SL* spot_light,
-    PL* point_light, SkL* sky_light)
+    const std::vector<DL*>& dirLights,
+    const std::vector<SL*>& spotLights,
+    const std::vector<PL*>& pointLights,
+    const std::vector<SkL*>& skyLights,
+    const std::vector<AL*>& areaLights)
 {
     // 使用着色器
     ModelShader->Use();
@@ -105,11 +108,17 @@ void Model::UseShaders(
     // 设置视点
     ModelShader->SetViewPos(camera->Position);
 
-    // 传递模型的着色器指针，给光源setter来获取光源信息
-    if(dir_light != nullptr) dir_light->SetShader(*ModelShader);
-    if(spot_light != nullptr) spot_light->SetShader(*ModelShader);
-    if(point_light != nullptr) point_light->SetShader(*ModelShader);
-    if(sky_light != nullptr) sky_light->SetShader(*ModelShader);
+    // 传递光源数量与数据（上限 16，与 shader 的 LGP_MAX_LIGHTS 一致）
+    ModelShader->SetInt("dir_count",   std::min((int)dirLights.size(),  16));
+    ModelShader->SetInt("spot_count",  std::min((int)spotLights.size(), 16));
+    ModelShader->SetInt("point_count", std::min((int)pointLights.size(),16));
+    ModelShader->SetInt("sky_count",   std::min((int)skyLights.size(),  16));
+    ModelShader->SetInt("area_count",  std::min((int)areaLights.size(), 16));
+    for (int i = 0; i < (int)dirLights.size()   && i < 16; ++i) if (dirLights[i])   dirLights[i]->SetShader(*ModelShader, i);
+    for (int i = 0; i < (int)spotLights.size()  && i < 16; ++i) if (spotLights[i])  spotLights[i]->SetShader(*ModelShader, i);
+    for (int i = 0; i < (int)pointLights.size() && i < 16; ++i) if (pointLights[i]) pointLights[i]->SetShader(*ModelShader, i);
+    for (int i = 0; i < (int)skyLights.size()   && i < 16; ++i) if (skyLights[i])   skyLights[i]->SetShader(*ModelShader, i);
+    for (int i = 0; i < (int)areaLights.size()  && i < 16; ++i) if (areaLights[i])  areaLights[i]->SetShader(*ModelShader, i);
 
     // 设置模型变换
     ModelShader->SetMat4("model", GetModelMatrix());

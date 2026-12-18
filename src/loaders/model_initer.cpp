@@ -28,6 +28,10 @@ Loaders::ModelIniter::LoadGuard::~LoadGuard() {
 }
 
 // 一次性阻塞加载：内部复用分步接口，供 -testload等无UI阶段使用
+void MIL::LoadPrefabModel(const string& objPath, const Utils::ModelConfig& config) {
+    LoadSingleModel(objPath, config);
+}
+
 void MIL::InitModels() {
     BeginLoad();
     while (!TickLoad()) {}

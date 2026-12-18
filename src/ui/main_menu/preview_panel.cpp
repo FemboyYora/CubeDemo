@@ -9,6 +9,7 @@
 #include "loaders/font.h"
 #include "loaders/texture.h"
 #include "managers/scene.h"
+#include "ui/panels/unsaved_dialog.h"
 
 using MainMenuPanel = CubeDemo::UI::MainMenuPanel;
 
@@ -80,7 +81,7 @@ void PreviewPanel::Render() {
         if (UI::WrappedButton(buttonLabel.c_str(), loadButtonSize)) {
             if (!selectedSceneID.empty()) {
                 // 只登记请求，实际加载在主循环逐帧推进，UI不会卡死。
-                LoadingScreen::RequestSwitch(selectedSceneID, true);
+                UnsavedDialog::RequestSwitch(selectedSceneID, true);
             } else {
                 std::cerr << "未找到匹配的场景ID: " << selected->path << std::endl;
             }

@@ -32,6 +32,7 @@ AppSettings MakeDefaultSettings() {
     d.mouseSensitivity = 0.1f; // 与Camera构造默认值一致
     d.invertMouseY = false;
     d.theme = 0;               // 默认深色
+    d.language = "zh_cn";      // 默认简体中文
     for (int i = 0; i < ACTION_COUNT; ++i) d.keys[i] = DEFAULT_KEYS[i];
     return d;
 }
@@ -71,6 +72,7 @@ bool Settings::Load() {
         if (j.contains("mouseSensitivity")) d.mouseSensitivity = j["mouseSensitivity"].get<float>();
         if (j.contains("invertMouseY"))   d.invertMouseY   = j["invertMouseY"].get<bool>();
         if (j.contains("theme"))          d.theme          = j["theme"].get<int>();
+        if (j.contains("language"))       d.language       = j["language"].get<string>();
 
         // 范围收敛，防止损坏配置导致异常行为
         d.resolution = std::clamp(d.resolution, 0, RESOLUTION_COUNT - 1);
@@ -103,6 +105,7 @@ bool Settings::Save() {
     j["mouseSensitivity"] = d.mouseSensitivity;
     j["invertMouseY"]     = d.invertMouseY;
     j["theme"]            = d.theme;
+    j["language"]         = d.language;
     json keys = json::array();
     for (int i = 0; i < ACTION_COUNT; ++i) keys.push_back(d.keys[i]);
     j["keys"] = keys;

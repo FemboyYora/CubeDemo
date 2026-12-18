@@ -35,6 +35,8 @@ public:
     const void SetScale(vec3 scale);
     const void SetTransform(const vec3& pos, vec3 rotation, const vec3& scale);
     const void SetShaderPaths(const string& vsh_path, const string& fsh_path);
+    // 直接赋值完整路径（不再加 VSH_PATH/FSH_PATH 前缀），用于继承场景已有模型的着色器
+    const void SetShaderPathsRaw(const string& vsh_full, const string& fsh_full);
     const void SetModelMatrix(const mat4& matrix);
     const void CreateShader();
 private:

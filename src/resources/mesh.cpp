@@ -127,6 +127,17 @@ void Mesh::UpdateTextures(const TexPtrArray& newTextures) {
     m_textures = newTextures;
 }
 
+// 更新所有顶点的自发光颜色并刷新 VBO（主线程调用）
+void Mesh::UpdateEmitColor(const vec3& color) {
+    if (Vertices.empty()) return;
+    for (auto& v : Vertices) v.emitColor = color;
+    if (m_VBO != 0) {
+        glBindBuffer(GL_ARRAY_BUFFER, m_VBO);
+        glBufferSubData(GL_ARRAY_BUFFER, 0, Vertices.size() * sizeof(Vertex), Vertices.data());
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+    }
+}
+
 // 渲染循环中网格绘制（默认LOD0）
 void Mesh::Draw(Shader* shader) const {
     Draw(shader, 0);

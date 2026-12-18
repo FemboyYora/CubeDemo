@@ -10,6 +10,7 @@
 #include "utils/font_defines.h"
 #include "utils/graphic_drawing.inl"
 #include "ui/theme.h"
+#include "prefabs/preset_registry.h"
 
 namespace CubeDemo {
     extern std::vector<::CubeDemo::Model*> MODEL_POINTERS;
@@ -313,13 +314,13 @@ void CMTP::RenderModelDetail(Camera* camera) {
     }
 }
 
-// 模型预览渲染
-void CMTP::RenderModelPreview() {
+// 把指定模型渲染到当前内容区（预制体编辑页与模型列表共用）
+void CMTP::RenderPreviewFor(Model* model) {
     using namespace glm;
 
     // 确保FBO已初始化
     if (!s_FBO_Inited) InitFramebuffer();
-    
+
     // 保存当前OpenGL状态
     GLint last_framebuffer;
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &last_framebuffer);
@@ -332,131 +333,80 @@ void CMTP::RenderModelPreview() {
     glGetIntegerv(GL_TEXTURE_BINDING_2D, &last_texture);
     GLboolean last_cull_face = glIsEnabled(GL_CULL_FACE);
     GLboolean last_blend = glIsEnabled(GL_BLEND);
-    
-    // 获取预览区域尺寸
+
     const ImVec2 preview_size = ImGui::GetContentRegionAvail();
-    m_PreviewSize = preview_size; // 存储尺寸供外部使用
-    
+
     // 调整FBO纹理大小以匹配预览窗口
     if (preview_size.x > 0 && preview_size.y > 0) {
         glBindTexture(GL_TEXTURE_2D, m_Texture);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, preview_size.x, preview_size.y, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, (int)preview_size.x, (int)preview_size.y, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
         glBindTexture(GL_TEXTURE_2D, 0);
-        
         glBindRenderbuffer(GL_RENDERBUFFER, m_RBO);
-        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, preview_size.x, preview_size.y);
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, (int)preview_size.x, (int)preview_size.y);
         glBindRenderbuffer(GL_RENDERBUFFER, 0);
     }
-    
-    // 绑定FBO并渲染场景
+
     glBindFramebuffer(GL_FRAMEBUFFER, m_Framebuffer);
-    glViewport(0, 0, preview_size.x, preview_size.y);
+    glViewport(0, 0, (int)preview_size.x, (int)preview_size.y);
     glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
-    
-    // 设置透视投影矩阵 - 为预览窗口专门设置
-    mat4 projection = perspective(
-        radians(45.0f), 
-        preview_size.x / preview_size.y, 
-        0.1f, 100.0f
-    );
-    
-    // 设置视图矩阵（相机位置）- 为预览窗口专门设置
-    mat4 view = lookAt(
-        vec3(0.0f, 1.0f, 3.0f),  // 相机位置
-        vec3(0.0f, 0.0f, 0.0f),  // 目标位置
-        vec3(0.0f, 1.0f, 0.0f)   // 相机朝向
-    );
-    
-    // 使用预览着色器
+
+    mat4 projection = perspective(radians(45.0f),
+        preview_size.x / std::max(preview_size.y, 1.0f), 0.1f, 100.0f);
+    mat4 view = lookAt(vec3(0.0f, 1.0f, 3.0f), vec3(0.0f, 0.0f, 0.0f), vec3(0.0f, 1.0f, 0.0f));
+
     m_PreviewShader->Use();
     m_PreviewShader->SetMat4("projection", projection);
     m_PreviewShader->SetMat4("view", view);
-    
-    // 查找选中的模型并渲染
-    if (!m_SelectedModel.empty()) {
-        Model* model = nullptr;
-        for (auto m : MODEL_POINTERS) {
-            if (m->GetName() == m_SelectedModel) {
-                model = m;
-                break;
-            }
-        }
-        if (model) {
-            mat4 modelMat = mat4(1.0f);
 
-            // 为了预览，我们可以将模型放在原点，并应用一个固定的缩放
-            modelMat = translate(modelMat, vec3(0.0f, -1.0f, 0.0f));
-            modelMat = scale(modelMat, model->m_Scale * 0.3f);
-            modelMat = rotate(modelMat, model->m_Rotation.x, vec3(1.0f, 0.0f, 0.0f));
-            modelMat = rotate(modelMat, model->m_Rotation.y, vec3(0.0f, 1.0f, 0.0f));
-            modelMat = rotate(modelMat, model->m_Rotation.z, vec3(0.0f, 0.0f, 1.0f));
-            
-            m_PreviewShader->SetMat4("model", modelMat);
-            
-            // 设置纹理位置（预览着色器只需要一个基础纹理）
-            m_PreviewShader->SetInt("texture_diffuse1", 0);
-            
-            // 保存当前模型矩阵状态
-            mat4 originalModelMatrix = model->GetModelMatrix();
-            
-            // 临时设置模型矩阵为预览矩阵
-            model->SetModelMatrix(modelMat);
-            
-            // 绘制模型
-            model->DrawCall(nullptr, false);
-            
-            // 恢复原始模型矩阵
-            model->SetModelMatrix(originalModelMatrix);
-        }
+    if (model) {
+        mat4 modelMat = mat4(1.0f);
+        modelMat = translate(modelMat, vec3(0.0f, -1.0f, 0.0f));
+        modelMat = scale(modelMat, model->m_Scale * 0.3f);
+        modelMat = rotate(modelMat, model->m_Rotation.x, vec3(1.0f, 0.0f, 0.0f));
+        modelMat = rotate(modelMat, model->m_Rotation.y, vec3(0.0f, 1.0f, 0.0f));
+        modelMat = rotate(modelMat, model->m_Rotation.z, vec3(0.0f, 0.0f, 1.0f));
+        m_PreviewShader->SetMat4("model", modelMat);
+        m_PreviewShader->SetInt("texture_diffuse1", 0);
+
+        mat4 originalModelMatrix = model->GetModelMatrix();
+        model->SetModelMatrix(modelMat);
+        model->DrawCall(nullptr, false);
+        model->SetModelMatrix(originalModelMatrix);
     }
-    
-    // 解绑FBO
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-    
-    // 恢复OpenGL状态
+
     glBindFramebuffer(GL_FRAMEBUFFER, last_framebuffer);
     glViewport(last_viewport[0], last_viewport[1], last_viewport[2], last_viewport[3]);
-    
-    if (last_depth_test) {
-        glEnable(GL_DEPTH_TEST);
-    } else {
-        glDisable(GL_DEPTH_TEST);
-    }
-    
-    if (last_cull_face) {
-        glEnable(GL_CULL_FACE);
-    } else {
-        glDisable(GL_CULL_FACE);
-    }
-    
-    if (last_blend) {
-        glEnable(GL_BLEND);
-    } else {
-        glDisable(GL_BLEND);
-    }
-    
+    if (last_depth_test) glEnable(GL_DEPTH_TEST); else glDisable(GL_DEPTH_TEST);
+    if (last_cull_face) glEnable(GL_CULL_FACE); else glDisable(GL_CULL_FACE);
+    if (last_blend) glEnable(GL_BLEND); else glDisable(GL_BLEND);
     glUseProgram(last_program);
     glBindTexture(GL_TEXTURE_2D, last_texture);
-    
-    // 在ImGui中显示纹理
-    ImGui::Image(
-        ImTextureRef( (ImTextureID)(intptr_t) m_Texture ),
-        preview_size,
-        ImVec2(0,1), ImVec2(1,0)
-    );
 
-    // 添加叠加信息
+    ImGui::Image(ImTextureRef((ImTextureID)(intptr_t)m_Texture), preview_size, ImVec2(0, 1), ImVec2(1, 0));
+}
+
+// 模型预览渲染（复用 RenderPreviewFor）
+void CMTP::RenderModelPreview() {
+    // 查找选中的模型
+    Model* model = nullptr;
+    if (!m_SelectedModel.empty()) {
+        for (auto* m : MODEL_POINTERS) {
+            if (m->GetName() == m_SelectedModel) { model = m; break; }
+        }
+    }
+    m_PreviewSize = ImGui::GetContentRegionAvail();
+    RenderPreviewFor(model);
+
+    // 叠加提示文本
+    const string hintStr = L("edit.model_preview_area");
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
     ImVec2 p_min = ImGui::GetCursorScreenPos();
-    ImVec2 p_max = ImVec2(p_min.x + preview_size.x, p_min.y + preview_size.y);
-    
-    // 提示文本
-    const string hintStr = L("edit.model_preview_area"); const char* hint = hintStr.c_str();
-    ImVec2 hintSize = ImGui::CalcTextSize(hint);
-    ImVec2 hintPos(p_min.x + US::S(10.0f), p_max.y - hintSize.y - US::S(10.0f));
-    draw_list->AddText(hintPos, IM_COL32(150, 150, 150, 180), hint);
+    ImVec2 p_max = ImVec2(p_min.x + m_PreviewSize.x, p_min.y + m_PreviewSize.y);
+    ImVec2 hintSize = ImGui::CalcTextSize(hintStr.c_str());
+    draw_list->AddText(ImVec2(p_min.x + US::S(10.0f), p_max.y - hintSize.y - US::S(10.0f)),
+                       IM_COL32(150, 150, 150, 180), hintStr.c_str());
 }
 
 // 初始化帧缓冲
@@ -508,56 +458,53 @@ void CMTP::TransformCtrls(Model* model) {
     ImGui::TextDisabled("ID: %s", model->m_ID.c_str());
     ImGui::TextDisabled(L("edit.model_type").c_str(), model->m_Type.c_str());
 
+    // 用本地副本承接控件值，再通过官方 setter 同步，避免直接改成员造成显示与矩阵不一致。
+    vec3 pos = model->GetPosition();
+    vec3 rot = model->GetRotation();
+    vec3 scl = model->GetScale();
+
     // 位置控件
     ImGui::Text(L("edit.position").c_str());
     ImGui::PushID(("Position" + model->m_ID).c_str());
     ImGui::SetNextItemWidth(columnWidth);
-    // 三轴拖拽控件
-    if (ImGui::DragFloat3(string(
-        "##Pos_" + model->m_ID).c_str(),
-        &model->m_Position.x,
-        0.05f, -50.0f, 50.0f, "%.2f"
-    )) { model->UpdateModelMatrix(); }
-    
-    ImGui::SameLine();  // 同行显示重置按钮
+    if (ImGui::DragFloat3(string("##Pos_" + model->m_ID).c_str(),
+                           &pos.x, 0.05f, -50.0f, 50.0f, "%.2f")) {
+        model->SetPosition(pos);
+        Prefabs::MarkSceneDirty();
+    }
+    ImGui::SameLine();
     if (ImGui::Button(ICON_FA_UNDO, US::S(120.0f, 50.0f))) {
-        model->m_Position = model->m_PosCopy;
-        model->UpdateModelMatrix();
+        model->SetPosition(model->m_PosCopy);
     }
     ImGui::PopID();
-    
+
     // 旋转控件
     ImGui::Text(L("edit.rotation").c_str());
     ImGui::PushID(("Rotation" + model->m_ID).c_str());
     ImGui::SetNextItemWidth(columnWidth);
-
-    if (ImGui::DragFloat3(string(
-        "##Rot_" + model->m_ID).c_str(), 
-        &model->m_Rotation.x,
-        0.01f, 0.0f, 6.28f, "%.2f"
-        )) { model->UpdateModelMatrix(); }
-
+    if (ImGui::DragFloat3(string("##Rot_" + model->m_ID).c_str(),
+                           &rot.x, 0.01f, 0.0f, 6.28f, "%.2f")) {
+        model->SetRotation(rot);
+        Prefabs::MarkSceneDirty();
+    }
     ImGui::SameLine();
     if (ImGui::Button(ICON_FA_UNDO, US::S(120.0f, 50.0f))) {
-        model->m_Rotation = model->m_RotCopy;
-        model->UpdateModelMatrix();
+        model->SetRotation(model->m_RotCopy);
     }
     ImGui::PopID();
-    
+
     // 缩放控件
     ImGui::Text(L("edit.scale").c_str());
     ImGui::PushID(("Scale" + model->m_ID).c_str());
     ImGui::SetNextItemWidth(columnWidth);
-    if (ImGui::DragFloat3(string(
-        "##Scl_" + model->m_ID).c_str(), 
-        &model->m_Scale.x,
-        0.01f, 0.1f, 10.0f, "%.2f"
-        )) { model->UpdateModelMatrix(); }
-
+    if (ImGui::DragFloat3(string("##Scl_" + model->m_ID).c_str(),
+                           &scl.x, 0.01f, 0.1f, 10.0f, "%.2f")) {
+        model->SetScale(scl);
+        Prefabs::MarkSceneDirty();
+    }
     ImGui::SameLine();
     if (ImGui::Button(ICON_FA_UNDO, US::S(120.0f, 50.0f))) {
-        model->m_Scale = model->m_ScaleCopy;
-        model->UpdateModelMatrix();
+        model->SetScale(model->m_ScaleCopy);
     }
     ImGui::PopID();
 }
@@ -599,6 +546,13 @@ void CMTP::ModelActions(Model* model, Camera* camera) {
         // 克隆模型逻辑
     }
     ImGui::PopID();
+}
+
+void CMTP::SelectModelByName(const string& name) {
+    // 只有存在于可用模型列表中的模型才会被选中（确保列表能显示详情）
+    for (const auto& n : s_AvailableModels) {
+        if (n == name) { m_SelectedModel = name; return; }
+    }
 }
 
 void CMTP::Cleanup() {

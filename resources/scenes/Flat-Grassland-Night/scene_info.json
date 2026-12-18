@@ -1,0 +1,13 @@
+{
+    "id": "flat_grassland_night",
+    "name": "草坪地(夜晚)",
+    "description": "一片草地, 一棵树, 加上两位小女孩, 时间为夜晚.",
+    "author": "男娘沫兮花落喵",
+    "icon": "icon.png",
+    "preview_image": "preview.png",
+    "scene_config": {
+        "model": "models/models.json",
+        "light": "lights/lights.json",
+        "camera": "data/camera.json"
+    }
+}

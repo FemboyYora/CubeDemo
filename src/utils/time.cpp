@@ -13,15 +13,15 @@ string get_time_greeting() {
     int hour = ltm.tm_hour;
 
     if (hour >= 5 && hour < 12) {
-        return "早上好";
+        return L("greeting.morning");
     } else if (hour >= 12 && hour < 14) {
-        return "中午好";
+        return L("greeting.noon");
     } else if (hour >= 14 && hour < 18) {
-        return "下午好";
+        return L("greeting.afternoon");
     } else if (hour >= 18 && hour < 22) {
-        return "晚上好";
+        return L("greeting.evening");
     } else {
-        return "夜深了";
+        return L("greeting.late");
     }
 }
 } // namespace CubeDemo::Utils::Time

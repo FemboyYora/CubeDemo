@@ -8,6 +8,7 @@
 #include "utils/font_defines.h"
 #include "core/inputs.h"
 #include "core/window.h"
+#include "prefabs/preset_registry.h"
 
 namespace CubeDemo { extern Managers::SceneMng* SCENE_MNG; }
 
@@ -74,6 +75,12 @@ void LoadingScreen::Tick() {
         }
         case Phase::Finalize: {
             MIL::EndLoad();
+            // 恢复场景编辑状态（模型变换 + 预制体实例）
+            if (auto* scene = SCENE_MNG->GetCurrentScene()) {
+                Prefabs::ClearInstances();
+                Prefabs::ResetCameraForScene(scene->GetSceneInfo().resourcePath, Camera::GetCamera());
+                Prefabs::LoadSceneState(scene->GetSceneInfo().resourcePath);
+            }
             s_progress = 1.0f;
             // 主菜单发起的加载，直到完成才切到场景；期间菜单全程可交互
             if (s_fromMainMenu) {

@@ -15,5 +15,7 @@ class ParalistArea {
     s_v AdvancedSettings();
 public:
     s_v Render();
+    // 切换选中预制体时加载其默认参数
+    s_v LoadPreset(int index);
 };
 }   // namespace CubeDemo::UI

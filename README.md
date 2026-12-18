@@ -29,8 +29,15 @@
 * [**C**] - Open/Close the Preset library panel
 
 ## Changelog
+* [**1.1.1 (2026.12.19)**]
+     - Implemented the preset library from scratch: preset cards with search and category filtering, plus a parameter editor for placing presets into the scene.
+     - Built out the edit panel with scene management, model list, and prefab list tabs.
+     - Added scene state saving and loading: model and prefab placements persist across restarts via editor_state.json stored in each scene's `data/` directory.
+     - Added a Reset Scene action that restores the scene to its initial state.
+     - Added click-to-select in the edit viewport: clicking a model or prefab jumps directly to its detail page.
+     
 * [**1.1.0 (2026.12.18)**]
-     - Rename the project name 'CubeDemo' to 'Cubewright'`.
+     - Rename the project name 'CubeDemo' to 'Cubewright'.
      - Added Language switching (Chinese and English only), Key rebinding, Theme style switching, and HUD size/resolution adjustment.
      - Added a preset library, edit mode, and main menu panel with some functionality implemented, and applied responsive design to all these UIs.
      - Added asynchronous, multithreaded parallel resource loading.

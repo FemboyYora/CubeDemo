@@ -1,5 +1,6 @@
 // include/loaders/model_initer.h
 #pragma once
+#include "utils/json_config.h"
 
 namespace CubeDemo {
 class Model;
@@ -24,6 +25,8 @@ public:
     static float GetLoadProgress();
     // 置位全局取消标志（退出/强制中止在途IO任务时调用）
     static void CancelAll() { s_CancelFlag.store(true); }
+    // 按需加载单个预制体模型（放置自定义模型预制体时调用）
+    static void LoadPrefabModel(const string& objPath, const Utils::ModelConfig& config);
 
 private:
     // 加载任务共享守卫：由主线程s_Tasks与在途回调/IO任务共同持有。

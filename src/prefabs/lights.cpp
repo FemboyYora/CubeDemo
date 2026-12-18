@@ -9,8 +9,8 @@ namespace CubeDemo::Prefabs {
 void DL::Init() {}
 
 // 方向光
-void DL::SetShader(Shader& shader) {
-    const string temp_id = "dir_light";
+void DL::SetShader(Shader& shader, int index) {
+    const string temp_id = "dir_lights[" + std::to_string(index) + "]";
 
     shader.SetVec3(temp_id + ".direction", direction);
     shader.SetVec3(temp_id + ".ambient", ambient);
@@ -26,10 +26,10 @@ void DL::SetShader(Shader& shader) {
 // 聚光
 void SL::Init() {}
 
-void SL::SetShader(Shader& shader) {
+void SL::SetShader(Shader& shader, int index) {
     using namespace glm;
 
-    const string temp_id = "spot_light";
+    const string temp_id = "spot_lights[" + std::to_string(index) + "]";
 
     shader.SetVec3(temp_id + ".position", position);
     shader.SetVec3(temp_id + ".direction", direction);
@@ -47,8 +47,8 @@ void SL::SetShader(Shader& shader) {
 // 点光
 void PL::Init() {}
 
-void PL::SetShader(Shader& shader) {
-    const string temp_id = "point_light";
+void PL::SetShader(Shader& shader, int index) {
+    const string temp_id = "point_lights[" + std::to_string(index) + "]";
 
     shader.SetVec3(temp_id + ".position", position);
     shader.SetVec3(temp_id + ".direction", direction);
@@ -63,8 +63,8 @@ void PL::SetShader(Shader& shader) {
 // 天空光
 void SkL::Init() {}
 
-void SkL::SetShader(Shader& shader) {
-    const string temp_id = "sky_light";
+void SkL::SetShader(Shader& shader, int index) {
+    const string temp_id = "sky_lights[" + std::to_string(index) + "]";
 
     shader.SetVec3(temp_id + ".color", color);
     shader.SetFloat(temp_id + ".intensity", intensity);
@@ -73,5 +73,19 @@ void SkL::SetShader(Shader& shader) {
     shader.SetFloat(temp_id + ".groundReflection", groundReflection);
     shader.SetFloat(temp_id + ".cloudOpacity", cloudOpacity);
     shader.SetVec3(temp_id + ".cloudColor", cloudColor);
+}
+
+// 面光
+void AL::Init() {}
+
+void AL::SetShader(Shader& shader, int index) {
+    const string temp_id = "area_lights[" + std::to_string(index) + "]";
+    shader.SetVec3(temp_id + ".position", position);
+    shader.SetVec3(temp_id + ".direction", direction);
+    shader.SetVec3(temp_id + ".right", right);
+    shader.SetVec3(temp_id + ".up", up);
+    shader.SetVec2(temp_id + ".halfSize", halfSize);
+    shader.SetVec3(temp_id + ".color", color);
+    shader.SetFloat(temp_id + ".intensity", intensity);
 }
 } // namespace

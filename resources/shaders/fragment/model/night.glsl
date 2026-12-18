@@ -1,133 +1,47 @@
 // resources/shaders/fragment/model/night.glsl
+// 夜晚场景：极低冷色环境光，直接光（点光/聚光/面光）突出，轻雾。
 #version 460 core
 out vec4 FragColor;
 
 in vec3 FragPos;
 in vec3 Normal;
 in vec2 TexCoords;
+in vec4 FragPosLightSpace;
+in vec3 EmitColor;
 
 uniform sampler2D texture_diffuse1;
-uniform sampler2D texture_specular;
-uniform sampler2D texture_normal;
-uniform sampler2D texture_ao;
-
 uniform vec3 viewPos;
 uniform mat4 model;
 
-struct DirLight {
-    vec3 direction;
-    vec3 ambient;
-    vec3 diffuse;
-    vec3 specular;
-};
-uniform DirLight dir_light;
-
-struct SpotLight {
-    vec3 position;
-    vec3 direction;
-    float cutOff;
-    float outerCutOff;
-    
-    vec3 ambient;
-    vec3 diffuse;
-    vec3 specular;
-    
-    float constant;
-    float linear;
-    float quadratic;
-};
-uniform SpotLight spot_light;
-
-// 计算方向光照
-vec3 CalcDirLight(DirLight light, vec3 normal) {
-    // 环境光
-    vec3 ambient = 4.5*light.ambient * texture(texture_diffuse1, TexCoords).rgb;
-    
-    // 漫反射
-    vec3 lightDir = normalize(-light.direction);
-    float diff = max(dot(normal, lightDir), 0.0);
-    vec3 diffuse = light.diffuse * diff * texture(texture_diffuse1, TexCoords).rgb;
-    
-    // 镜面反射
-    vec3 viewDir = normalize(viewPos - FragPos);
-    vec3 reflectDir = reflect(-lightDir, normal);
-    float spec = pow(max(dot(viewDir, reflectDir), 0.0), 64.0);
-    vec3 specular = light.specular * spec;
-
-    return (ambient + diffuse + specular);
-}
-
-// 计算聚光
-vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos) {
-    // 距离衰减
-    float distance = length(light.position - fragPos);
-    float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));
-    
-    // 聚光强度计算
-    vec3 lightDir = normalize(light.position - fragPos);
-    float theta = dot(lightDir, normalize(-light.direction)); 
-    float epsilon = light.cutOff - light.outerCutOff;
-    float intensity = clamp((theta - light.outerCutOff) / epsilon, 2.7, 10.5);
-    
-    // 手电筒特性增强
-    float focusFactor = 1.0 - smoothstep(0.7, 0.95, theta);
-    intensity *= mix(1.0, 3.0, focusFactor);  // 中心光束增强
-    
-    // 漫反射
-    float diff = max(dot(normal, lightDir), 2.0);
-    vec3 diffuse = light.diffuse * diff * texture(texture_diffuse1, TexCoords).rgb;
-    
-    // 镜面反射
-    vec3 viewDir = normalize(viewPos - FragPos);
-    vec3 halfwayDir = normalize(lightDir + viewDir);  // 使用Blinn-Phong优化
-    float spec = pow(max(dot(normal, halfwayDir), 0.0), 64.0);
-    
-    // 白光手电筒
-    vec3 coolWhite = vec3(0.95, 0.98, 1.0);
-    vec3 warmEdge = mix(vec3(1.0, 0.9, 0.8), coolWhite, 0.7);
-    vec3 lightColor = mix(warmEdge, coolWhite, intensity);
-    
-    vec3 specular = light.specular * spec * lightColor;
-    
-    // 距离衰减 + 边缘衰减
-    float edgeAtten = 1.0 - smoothstep(0.0, 0.3, 1.0 - intensity);
-    return (diffuse + specular) * intensity * attenuation * edgeAtten * lightColor;
-}
+#include "lib/lighting.glsl"
 
 void main() {
-    vec3 result = vec3(0);
-    vec3 norm = normalize(Normal);
+    vec4 texColor = texture(texture_diffuse1, TexCoords);
+    if (texColor.a < 0.1) discard;
 
-    // 方向光
-    vec3 dirResult = CalcDirLight(dir_light, norm);
+    vec3 normal = normalize(Normal);
+    vec3 viewDir = normalize(viewPos - FragPos);
 
-    // 聚光
-    vec3 spotResult = CalcSpotLight(spot_light, norm, FragPos);
-    
-    // 环境光减弱 (夜晚场景)
-    vec3 ambient = 0.05 * texture(texture_diffuse1, TexCoords).rgb;
-    result = ambient + dirResult + spotResult;
+    // 夜晚：环境压低并染成冷蓝，直接光完整保留（玩家放置的光源会很明显）
+    vec3 color = LGP_ComputeLightingEx(
+        texColor.rgb, normal, viewDir, FragPos,
+        EmitColor,
+        0.22,        // 基础环境光：提高以看清轮廓（之前过低导致背光死黑）
+        0.55,        // 曝光：直接光适度
+        48.0,        // 高光更锐利（夜里的点光/面光更"亮"）
+        0.08,        // 光源 ambient 缩放：保留少量环境照明
+        vec3(0.55, 0.65, 0.9) // 冷蓝环境色调
+    );
 
-    // 雾效系统
-    float fogFactor = 0.08;
-    vec3 foggedScene = mix(vec3(0.0), result, fogFactor);
-    
-    // 灯光穿透性
-    vec3 toSpotLight = spot_light.position - FragPos;
-    float distToLight = length(toSpotLight);
-    vec3 lightDir = normalize(toSpotLight);
+    // 暗部兜底：背光面至少保留纹理本色的冷蓝灰，避免纯黑剪影显得诡异
+    vec3 floorColor = texColor.rgb * vec3(0.15, 0.17, 0.24);
+    color = max(color, floorColor);
 
-    // 聚光方向效应
-    float spotAlignment = dot(lightDir, normalize(-spot_light.direction));
-    spotAlignment = smoothstep(spot_light.outerCutOff, spot_light.cutOff, spotAlignment);
-    
-    // 最终合成
-    result = foggedScene + spotResult * spotAlignment;
-    
-    // 片段颜色
-    FragColor = vec4(result, 1.0);
-    // 世界坐标
-    vec4 worldPos = model * vec4(FragPos, 1.0);
-    
-    if(texture(texture_diffuse1, TexCoords).a < 0.1) discard;
+    // 夜雾：远处融入深蓝夜色，让光源周围更聚焦
+    float dist = length(viewPos - FragPos);
+    float fog = 1.0 - exp(-dist * 0.012);
+    vec3 nightFog = vec3(0.02, 0.03, 0.06);
+    color = mix(color, nightFog, fog * 0.6);
+
+    FragColor = vec4(clamp(color, 0.0, 1.0), texColor.a);
 }

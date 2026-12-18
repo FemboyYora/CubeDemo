@@ -4,7 +4,7 @@
   "hudSize": 2,
   "invertMouseY": false,
   "keys": [
-    87,
+    68,
     83,
     65,
     68,
@@ -14,6 +14,7 @@
     67,
     292
   ],
+  "language": "zh_cn",
   "mouseSensitivity": 0.10000000149011612,
   "resolution": 1,
   "theme": 0,

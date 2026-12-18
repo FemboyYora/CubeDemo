@@ -12,6 +12,11 @@ public:
     static void Cleanup();
     // 重新加载当前场景中模型的预览图（模型目录下的preview.png）
     static void LoadPreviews();
+    // 把指定模型渲染到预览区（复用模型列表的 FBO/预览着色器）。
+    // 供预制体编辑页展示几何体预览；调用方需已 BeginChild 并提供合适的内容区大小。
+    static void RenderPreviewFor(Model* model);
+    // 通过模型指针选中并跳转到详情二级界面（鼠标点选用）
+    static void SelectModelByName(const string& name);
 
     // 标记FBO是否已初始化
     static bool s_FBO_Inited;

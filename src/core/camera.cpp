@@ -128,4 +128,11 @@ void Camera::TeleportTo(const vec3& position, float height_offset) {
     Position = position + vec3(0.0f, height_offset, 0.0f);
     UpdateCameraVec();
 }
+
+void Camera::ResetTo(const vec3& position, float yaw, float pitch) {
+    Position = position;
+    rotation.yaw = yaw;
+    rotation.pitch = pitch;
+    UpdateCameraVec();
+}
 }

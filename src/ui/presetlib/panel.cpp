@@ -20,9 +20,8 @@ void PresetlibPanel::Render(Camera* camera) {
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, US::S(15.0f, 12.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, US::S(12.0f, 8.0f));
     
-    // 开始窗口（带菜单栏和固定大小）
+    // 开始窗口（无菜单栏，标题由窗口标题栏显示）
     if (!ImGui::Begin(L("preset.title").c_str(), nullptr, 
-        ImGuiWindowFlags_MenuBar |
         ImGuiWindowFlags_NoResize |
         ImGuiWindowFlags_NoSavedSettings
     )) {
@@ -30,9 +29,6 @@ void PresetlibPanel::Render(Camera* camera) {
         ImGui::PopStyleVar(3); // 恢复之前保存的样式
         return;
     }
-    
-    // 绘制顶部菜单栏
-    DrawMenuBar();
     
     // 布局系统：分割为2列.
     // 第1列: 左侧面板区域——预设列表(占35%宽度);

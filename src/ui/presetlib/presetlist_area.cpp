@@ -1,150 +1,194 @@
 // src/ui/presetlib/presetlist_area.cpp
 #include "pch.h"
 #include "ui/presetlib/presetlist_area.h"
+#include "ui/presetlib/paralist_area.h"
 #include "ui/theme.h"
+#include "prefabs/preset_registry.h"
+#include "utils/graphic_drawing.inl"
 
 namespace CubeDemo::UI {
+
+// 搜索/分类状态（供网格过滤使用）
+static char s_Search[64] = "";
+static int s_CurrentCat = 0;
+
 // 左侧面板区域——预设列表区域（含搜索/分类/卡片网格）
 void PresetlistArea::Render() {
-    // 标题区域（随主题）
-    ImGui::TextColored(Theme::Text(), L("preset.title").c_str());
-    ImGui::Separator();
     ImGui::Spacing();
-    
-    // 搜索输入框（随主题）
-    static char search[32] = "";
-    ImGui::SetNextItemWidth(-1); // 宽度自适应
+
+    ImGui::SetNextItemWidth(-1);
     ImGui::PushStyleColor(ImGuiCol_FrameBg, Theme::SearchBg());
-    ImGui::InputTextWithHint("##Search", L("preset.search").c_str(), search, IM_ARRAYSIZE(search));
+    ImGui::InputTextWithHint("##Search", L("preset.search").c_str(), s_Search, IM_ARRAYSIZE(s_Search));
     ImGui::PopStyleColor();
     ImGui::Spacing();
-    
-    // 分类过滤器（下拉选择框）
-    const char* categories[] = {L("preset.cat_0").c_str(), L("preset.cat_1").c_str(), L("preset.cat_2").c_str(), L("preset.cat_3").c_str()};
-    static int current_cat = 0;
+
+    const char* categories[] = {
+        L("preset.cat_0").c_str(), L("preset.cat_1").c_str(),
+        L("preset.cat_2").c_str(), L("preset.cat_3").c_str()
+    };
     ImGui::Text(L("preset.category").c_str());
     ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - US::S(100.0f)); // 留出右侧空间
-    ImGui::Combo("##Category", &current_cat, categories, IM_ARRAYSIZE(categories));
+    ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - US::S(100.0f));
+    ImGui::Combo("##Category", &s_CurrentCat, categories, IM_ARRAYSIZE(categories));
     ImGui::Spacing();
-    
-    // 预设卡片网格（核心展示区域）添加容器以确保正确布局
+
     ImGui::BeginChild("PresetContainer", ImVec2(0, ImGui::GetContentRegionAvail().y - US::S(50.0f)), true);
     DrawPresetGrid();
     ImGui::EndChild();
 
-    // 当前选择状态显示
     ImGui::Spacing();
     ImGui::Text(L("preset.current").c_str());
     ImGui::SameLine();
-    ImGui::PushStyleColor(ImGuiCol_Text, Theme::TextGold()); // 金色文字
-    ImGui::Text("%s", m_CurrSelector.empty() ? L("preset.none").c_str() : m_CurrSelector.c_str());
+    ImGui::PushStyleColor(ImGuiCol_Text, Theme::TextGold());
+    const auto& presets = Prefabs::AllPresets();
+    const char* cur = m_CurrSelector.empty() ? L("preset.none").c_str() : m_CurrSelector.c_str();
+    ImGui::Text("%s", cur);
     ImGui::PopStyleColor();
+    (void)presets;
 }
 
-// 预设卡片网格绘制（响应式布局）
-void PresetlistArea::DrawPresetGrid() {
-    // 获取可用宽度并确保合理的列数
-    float available_width = ImGui::GetContentRegionAvail().x;
-    const int columns = 4;
-    
-    // 根据可用宽度计算每列的宽度（考虑间距）
-    const float padding = US::S(10.0f);
-    float column_width = (available_width - padding * (columns - 1)) / columns;
-    column_width = std::max(column_width, US::S(100.0f)); // 确保最小宽度
-    
-    // 设置卡片尺寸（根据列宽）
-    const float card_width = column_width;
-    const float card_height = card_width / 1.5f; // 16:9比例
-    
-    // 开始网格布局
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(padding, padding));
-    
-    // 示例预设数据
-    const char* preset_names[] = {L("preset.preset_0").c_str(), L("preset.preset_1").c_str(), L("preset.preset_2").c_str(), L("preset.preset_3").c_str(), L("preset.preset_4").c_str(), L("preset.preset_5").c_str(), L("preset.preset_6").c_str(), L("preset.preset_7").c_str()};
-    const int preset_count = IM_ARRAYSIZE(preset_names);
+// 判断预制体是否通过搜索/分类过滤
+static bool PassFilter(const Prefabs::PresetEntry& e) {
+    if (s_CurrentCat == 1 && e.category != 1) return false; // 几何体
+    if (s_CurrentCat == 2 && e.category != 2) return false; // 光源
+    if (s_CurrentCat == 3 && e.category != 3) return false; // 自定义模型
+    if (s_Search[0] != '\0') {
+        const string name = Prefabs::PresetName(e);
+        if (name.find(s_Search) == string::npos) return false;
+    }
+    return true;
+}
 
-    // 使用列API实现真正的四列布局
-    if (ImGui::BeginTable("PresetGrid", columns, ImGuiTableFlags_SizingFixedFit)) {
-        // 计算需要多少行 (ceil(preset_count/columns))
-        const int row_count = (preset_count + columns - 1) / columns;
-        
-        for (int row = 0; row < row_count; row++) {
-            ImGui::TableNextRow();
-            
-            for (int col = 0; col < columns; col++) {
-                ImGui::TableSetColumnIndex(col);
-                
-                const int index = row * columns + col;
-                if (index < preset_count) {
-                    DrawPresetCard(preset_names[index], index, card_width, card_height);
-                } else {
-                    // 绘制空单元格占位符
-                    ImGui::Dummy(ImVec2(card_width, card_height));
-                }
-            }
+// 预设卡片网格绘制（结构照抄 CMTP::RenderModelList，避免列宽/行高错位）
+void PresetlistArea::DrawPresetGrid() {
+    constexpr int columns = 3; // 三列让卡片更宽，英文显示更完整
+    constexpr float cellPadX = 8.0f, cellPadY = 12.0f;
+
+    const auto& presets = Prefabs::AllPresets();
+    std::vector<int> visible;
+    visible.reserve(presets.size());
+    for (int i = 0; i < static_cast<int>(presets.size()); ++i) {
+        if (PassFilter(presets[i])) visible.push_back(i);
+    }
+
+    ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, US::S(cellPadX, cellPadY));
+    if (ImGui::BeginTable("PresetGrid", columns,
+            ImGuiTableFlags_SizingStretchSame | ImGuiTableFlags_NoSavedSettings)) {
+        for (size_t i = 0; i < visible.size(); i++) {
+            if (i % columns == 0) ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(static_cast<int>(i % columns));
+            const int presetIndex = visible[i];
+            // 卡片宽度取单元格实际可用宽度，与 ImGui 列宽完全一致（不再手动计算）
+            const float cardWidth = ImGui::GetContentRegionAvail().x;
+            const float cardHeight = cardWidth * 1.5f; // 竖长方形：容纳图标 + 两行英文
+            DrawPresetCard(Prefabs::PresetName(presets[presetIndex]).c_str(), presetIndex,
+                           cardWidth, cardHeight);
         }
         ImGui::EndTable();
     }
-    
     ImGui::PopStyleVar();
 }
 
-// 独立函数：绘制单个预设卡片
+// 绘制单个预设卡片
 void PresetlistArea::DrawPresetCard(const char* name, int id, float width, float height) {
     bool isSelected = (s_SelectedPreset == id);
-    ImGui::PushID(id); // 唯一ID防止控件冲突
-    
-    // 获取当前绘制位置
+    ImGui::PushID(id);
+
+    // 与 ModelCard 一致：先加垂直间距再取坐标，卡片末尾复位光标
+    ImGui::Dummy(US::S(0.0f, 4.0f));
     ImVec2 p = ImGui::GetCursorScreenPos();
     ImVec2 card_size(width, height);
-    
-    // 不可见按钮（覆盖整个卡片区域）
-    if (ImGui::InvisibleButton("##card", card_size)) {
-        s_SelectedPreset = id; // 单击选择
-        if (ImGui::IsMouseDoubleClicked(0)) {
-            UpdateSelector(); // 双击确认选择
-        }
+
+    const bool clicked = ImGui::InvisibleButton("##card", card_size);
+    // 双击判定独立于按钮返回：鼠标双击且悬停在本卡片上时加载参数
+    const bool dblClicked = ImGui::IsMouseDoubleClicked(0) && ImGui::IsItemHovered();
+    if (clicked || dblClicked) {
+        s_SelectedPreset = id;
+        UpdateSelector();
+        if (dblClicked) ParalistArea::LoadPreset(id);
     }
-    
-    // 绘制卡片背景
+
     ImDrawList* draw_list = ImGui::GetWindowDrawList();
+    ImVec2 card_max(p.x + card_size.x, p.y + card_size.y);
     if (isSelected) {
-        // 选中状态
-        draw_list->AddRectFilled(p, ImVec2(p.x + card_size.x, p.y + card_size.y), Theme::CardSelectedFill(), US::S(8.0f));
-        draw_list->AddRect(p, ImVec2(p.x + card_size.x, p.y + card_size.y), Theme::CardSelectedBorder(), US::S(8.0f), 0, US::S(2.0f));
+        draw_list->AddRectFilled(p, card_max, Theme::CardSelectedFill(), US::S(8.0f));
+        draw_list->AddRect(p, card_max, Theme::CardSelectedBorder(), US::S(8.0f), 0, US::S(2.0f));
     } else {
-        // 默认状态
-        draw_list->AddRectFilled(p, ImVec2(p.x + card_size.x, p.y + card_size.y), Theme::CardBg(), US::S(8.0f));
+        draw_list->AddRectFilled(p, card_max, Theme::CardBg(), US::S(8.0f));
     }
-    
-    // 文本区域（动态计算位置）
-    ImVec2 text_size = ImGui::CalcTextSize(name);
-    float text_pos_x = p.x + (width - text_size.x) * 0.5f;
-    float text_pos_y = p.y + height - text_size.y - US::S(10.0f); // 底部留白（响应式）
-    
-    // 绘制卡片名称（随主题）
-    draw_list->AddText(ImVec2(text_pos_x, text_pos_y), Theme::CardNameText(isSelected), name);
-    
-    // 图标区域（顶部30%区域）
-    float icon_size = std::min(width * 0.4f, height * 0.3f);
-    float icon_x = p.x + (width - icon_size) * 0.5f;
-    float icon_y = p.y + height * 0.15f;
-    
-    // 绘制图标（用圆形代替，实际中应替换为纹理）
-    draw_list->AddCircleFilled(ImVec2(icon_x + icon_size * 0.5f, icon_y + icon_size * 0.5f), icon_size * 0.5f, Theme::CardIcon());
-    
-    // 更新光标位置以确保正确的布局
-    // ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + height));
-    ImGui::Dummy(card_size);
+
+    // 名字折成最多两行（英文尽量完整显示），放在卡片下部
+    // 留出底衬左右 padding(4px) + 额外余量，确保文字底衬绝不超出卡片边界
+    const float maxTextWidth = width - US::S(20.0f);
+    // 严格截断：任何单个单词超宽也逐字符裁断加省略号，保证每行宽度 <= maxTextWidth
+    auto truncate = [&](const string& s) -> string {
+        if (s.empty() || ImGui::CalcTextSize(s.c_str()).x <= maxTextWidth) return s;
+        const float ellipsis = ImGui::CalcTextSize("...").x;
+        string out;
+        for (char ch : s) {
+            const string t = out + ch;
+            if (ImGui::CalcTextSize(t.c_str()).x + ellipsis > maxTextWidth) break;
+            out = t;
+        }
+        return out + "...";
+    };
+    std::vector<string> lines;
+    {
+        std::istringstream iss(name);
+        string word, cur;
+        while (iss >> word) {
+            const string wordT = truncate(word); // 先截断超长单词
+            const string test = cur.empty() ? wordT : cur + " " + wordT;
+            if (ImGui::CalcTextSize(test.c_str()).x <= maxTextWidth) {
+                cur = test;
+            } else {
+                if (!cur.empty()) { lines.push_back(cur); cur.clear(); }
+                if (lines.size() >= 2) break;
+                cur = wordT;
+            }
+        }
+        if (lines.size() < 2 && !cur.empty()) lines.push_back(truncate(cur));
+    }
+    const float lineH = ImGui::GetTextLineHeight();
+    const float textBlockH = lineH * (float)lines.size();
+    const ImU32 textColor = isSelected ? ImColor(0.9f, 0.9f, 1.0f, 1.0f) : ImColor(1.0f, 1.0f, 1.0f, 1.0f);
+    const float textTop = p.y + height - textBlockH - US::S(12.0f);
+    for (size_t li = 0; li < lines.size(); ++li) {
+        const float lw = ImGui::CalcTextSize(lines[li].c_str()).x;
+        const float lx = p.x + (width - lw) * 0.5f;
+        const float ly = textTop + lineH * (float)li;
+        Utils::AddRectFilledRounded(draw_list,
+            ImVec2(lx - US::S(4.0f), ly - US::S(3.0f)),
+            ImVec2(lx + lw + US::S(4.0f), ly + lineH - US::S(1.0f)),
+            ImColor(0.12f, 0.12f, 0.14f, 0.9f), US::S(6.0f));
+        draw_list->AddText(ImVec2(lx, ly), textColor, lines[li].c_str());
+    }
+
+    // 图标：放在卡片上部居中，与下方文字分离
+    const auto& presets = Prefabs::AllPresets();
+    bool isLight = (id >= 0 && id < static_cast<int>(presets.size())) && presets[id].category == 2;
+    const float icon_size = std::min(width * 0.5f, height * 0.34f);
+    const ImVec2 center(p.x + width * 0.5f, p.y + height * 0.32f);
+    if (isLight) {
+        draw_list->AddCircleFilled(center, icon_size * 0.45f, ImColor(Theme::TextGold()));
+    } else {
+        ImVec2 a(center.x - icon_size*0.4f, center.y - icon_size*0.25f);
+        ImVec2 b(center.x + icon_size*0.4f, center.y - icon_size*0.25f);
+        ImVec2 c(center.x + icon_size*0.4f, center.y + icon_size*0.3f);
+        ImVec2 d(center.x - icon_size*0.4f, center.y + icon_size*0.3f);
+        draw_list->AddQuadFilled(a, b, c, d, Theme::CardIcon());
+    }
+
+    ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + height));
+    ImGui::Dummy(US::S(0.0f, 4.0f));
     ImGui::PopID();
 }
 
-// 更新选择器逻辑（需与后端数据同步）
+// 更新选择器状态
 void PresetlistArea::UpdateSelector() {
-    // 实现逻辑应包括：
-    // 将当前预设参数应用到场景
-    // 更新m_CurrSelector状态
-    // 触发场景刷新等操作
+    const auto& presets = Prefabs::AllPresets();
+    if (s_SelectedPreset >= 0 && s_SelectedPreset < static_cast<int>(presets.size())) {
+        m_CurrSelector = Prefabs::PresetName(presets[s_SelectedPreset]);
+    }
 }
 }   // namespace CubeDemo::UI

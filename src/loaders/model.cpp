@@ -169,6 +169,9 @@ Mesh ML::ProcMesh(aiMesh* mesh, const aiScene* scene) {
     for (unsigned i = 0; i < mesh->mNumVertices; i++) {
         if ((i & 0xFFF) == 0 && IsCancelled()) return Mesh();
         Vertex vertex;
+        // 显式初始化可选顶点属性，避免未初始化的自发光/切线导致画面异常
+        vertex.emitColor = vec3(0.0f);
+        vertex.Tangent = vec3(0.0f);
         // 位置
         vertex.Position = vec3(
             mesh->mVertices[i].x,

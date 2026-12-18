@@ -5,35 +5,72 @@
 #include "ui/edit/scene.h"
 #include "utils/font_defines.h"
 #include "loaders/model_initer.h"
+#include "prefabs/preset_registry.h"
+#include "ui/panels/unsaved_dialog.h"
+#include <filesystem>
 
 // 外部变量声明
 namespace CubeDemo { extern SceneMng* SCENE_MNG; }
 
 namespace CubeDemo::UI {
 
+namespace fs = std::filesystem;
+// Toast 状态（保存/重置成功提示）
+static float s_ToastTimer = 0.0f;
+static string s_ToastMsg;
+
+void ScenePanel::DrawToast() {
+    if (s_ToastTimer <= 0.0f) return;
+    const float alpha = std::min(1.0f, s_ToastTimer / 0.5f); // 末尾淡出
+    ImGui::SetNextWindowPos(ImVec2(ImGui::GetMainViewport()->GetCenter().x,
+                                   ImGui::GetMainViewport()->GetCenter().y - US::S(180.0f)),
+                            ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, US::S(20.0f, 12.0f));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.10f, 0.30f, 0.16f, 0.92f * alpha));
+    ImGui::Begin("##SceneToast", nullptr,
+        ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+        ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings);
+    ImGui::TextColored(ImVec4(0.55f, 1.0f, 0.65f, alpha), "%s", s_ToastMsg.c_str());
+    ImGui::End();
+    ImGui::PopStyleColor();
+    ImGui::PopStyleVar();
+}
+
+static void ShowToast(const string& msg) { s_ToastMsg = msg; s_ToastTimer = 2.5f; }
+
 void ScenePanel::SaveCurrentScene() {
     auto* scene = SCENE_MNG->GetCurrentScene();
     if (!scene) return;
-    
-    // TODO: 实现场景保存逻辑
-    // 收集当前场景的所有修改
-    // 更新场景配置
-    // 保存到对应的scene_info.json文件
-    
-    // 示例：获取场景ID
-    string sceneID = scene->GetID();
-    std::cout << "保存场景: " << sceneID << std::endl;
+    const string& dir = scene->GetSceneInfo().resourcePath;
+    if (Prefabs::SaveSceneState(dir)) {
+        std::cout << "保存场景完成: " << scene->GetID() << std::endl;
+        ShowToast(L("edit.save_success"));
+    }
 }
 
+// 每次求值语言键，避免运行时切换语言后标题仍是首次缓存值
+static string ResetPopupTitle() { return L("edit.reset_confirm_title"); }
+
 void ScenePanel::ClearCurrentScene() {
-    auto* scene = SCENE_MNG->GetCurrentScene();
+    // 只弹确认框，不在这里直接修改场景
+    ImGui::OpenPopup(ResetPopupTitle().c_str());
+}
+
+// 执行真正重置：删除存档后重新加载当前场景（回到初始状态）
+static void DoResetScene() {
+    auto* scene = SCENE_MNG ? SCENE_MNG->GetCurrentScene() : nullptr;
     if (!scene) return;
-    
-    // 清除场景资源
-    scene->Cleanup();
-    
-    // 可以添加确认对话框
-    ImGui::OpenPopup("确认清除场景");
+    // 场景管理器以“目录名”为 key，而不是 scene_info.json 里的 id
+    const string id = fs::path(scene->GetSceneInfo().resourcePath).filename().string();
+    const fs::path dir = scene->GetSceneInfo().resourcePath;
+    // 删除 data 下与旧位置的存档
+    std::error_code ec;
+    fs::remove(dir / "data" / "editor_state.json", ec);
+    fs::remove(dir / "editor_state.json", ec);
+    // 标记已保存（避免退出弹窗拦截），然后重载场景
+    Prefabs::MarkSceneDirty(false);
+    LoadingScreen::RequestSwitch(id, false);
+    ShowToast(L("edit.reset_success"));
 }
 
 void ScenePanel::Render() {
@@ -47,18 +84,46 @@ void ScenePanel::Render() {
     ImGui::Separator();
     ImGui::Spacing();
     
-    const float buttonWidth = (ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x) / 0.4f;
+    // 两个按钮平分一行（原来误写成 /0.4 相当于乘 2.5，导致按钮超宽、清除场景看不见）
+    const float buttonWidth = (ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x) / 2.0f;
     
     // 保存场景按钮
     if (WrappedButton((string(ICON_FA_SAVE " ") + L("edit.save_scene")).c_str(), ImVec2(buttonWidth, US::S(50.0f)))) {
         SaveCurrentScene();
     }
     
-    // 清除场景按钮
+    // 重置场景按钮（红色警告色）
     ImGui::SameLine();
-    if (WrappedButton((string(ICON_FA_TRASH " ") + L("edit.clear_scene")).c_str(), ImVec2(buttonWidth, US::S(50.0f)))) {
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.18f, 0.18f, 0.95f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.85f, 0.23f, 0.23f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.60f, 0.12f, 0.12f, 1.0f));
+    if (WrappedButton((string(ICON_FA_TRASH " ") + L("edit.reset_scene")).c_str(), ImVec2(buttonWidth, US::S(50.0f)))) {
         ClearCurrentScene();
     }
+    ImGui::PopStyleColor(3);
+
+    // 重置确认弹窗
+    ImGui::SetNextWindowSize(ImVec2(US::S(420.0f), 0.0f), ImGuiCond_Always); // 固定宽度、高度自适应
+    if (ImGui::BeginPopupModal(ResetPopupTitle().c_str(), nullptr,
+            ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoSavedSettings)) {
+        ImGui::TextWrapped("%s", L("edit.reset_confirm").c_str());
+        ImGui::Spacing();
+        const float w = ImGui::GetContentRegionAvail().x;
+        if (WrappedButton(L("edit.cancel").c_str(), ImVec2(w, US::S(45.0f)))) {
+            ImGui::CloseCurrentPopup();
+        }
+        ImGui::Spacing();
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.72f, 0.18f, 0.18f, 0.95f));
+        if (WrappedButton((string(ICON_FA_TRASH " ") + L("edit.reset_scene")).c_str(), ImVec2(w, US::S(45.0f)))) {
+            ImGui::CloseCurrentPopup();
+            DoResetScene();
+        }
+        ImGui::PopStyleColor();
+        ImGui::EndPopup();
+    }
+
+    // Toast 计时
+    if (s_ToastTimer > 0.0f) s_ToastTimer -= ImGui::GetIO().DeltaTime;
     
     // 场景切换
     ImGui::Spacing();
@@ -84,7 +149,7 @@ void ScenePanel::Render() {
         // 使用场景名称作为按钮标签
          if (ImGui::Button(scene->GetName().c_str(), ImVec2(0, US::S(50.0f)))) {
             // 非主菜单发起：主循环会显示全屏深色加载画面
-            LoadingScreen::RequestSwitch(sceneID, false);
+            UnsavedDialog::RequestSwitch(sceneID);
         }
         
         if (isCurrent) ImGui::PopStyleColor(2);

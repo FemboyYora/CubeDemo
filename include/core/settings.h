@@ -29,6 +29,7 @@ struct AppSettings {
     float mouseSensitivity;     // 鼠标灵敏度（相机实际使用值）
     bool invertMouseY;          // 反转鼠标Y轴
     int theme;                  // 界面主题：0=深色(默认) 1=浅色 2=浅色(Skyhelp风格)
+    std::string language;       // 界面语言代码（如 zh_cn / en_us）
     int keys[static_cast<int>(BindAction::Count)]; // 各动作当前按键keycode
 };
 

@@ -80,13 +80,10 @@ void FL::LoadFonts() {
     ImGuiIO& io = ImGui::GetIO();
     ImFontGlyphRangesBuilder builder;
 
-    // 构建中文字符范围
+    // 构建中文字符范围（仅使用 ImWideCharRanges）
     builder.Clear();
     auto font_config = Utils::JsonConfig::LoadFontConfig(FONT_PATH + string("custom_chars.json"));
-    
-    // 模式选择：优先使用Unicode范围
-    if (font_config.custom_mode) CustomChars(builder, font_config.custom_chars);
-    else UnicodeRanges(builder, font_config.unicode_ranges);
+    UnicodeRanges(builder, font_config.unicode_ranges);
 
     ImVector<ImWchar> cn_ranges;
     builder.BuildRanges(&cn_ranges);
@@ -181,23 +178,6 @@ ImFont* FL::GetHeaderFont() {
 
 ImFont* FL::GetDefaultFont() { 
     return defaultFont ? defaultFont : ImGui::GetFont(); 
-}
-
-void FL::CustomChars(IFGRB& builder, const std::vector<string>& char_lines) {
-    // 添加基础拉丁字符
-    builder.AddRanges(ImGui::GetIO().Fonts->GetGlyphRangesDefault());
-
-    // 添加自定义字符
-    for (const auto& line : char_lines) {
-        const char* p = line.c_str();
-        while (*p) {
-            unsigned int c = 0;
-            int bytes = utf8_conv_unicode(&c, p, nullptr);
-            if (bytes == 0) break;
-            builder.AddChar(static_cast<ImWchar>(c));
-            p += bytes;
-        }
-    }
 }
 
 // 从Unicode范围构建字符集

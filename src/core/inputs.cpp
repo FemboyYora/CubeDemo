@@ -54,23 +54,25 @@ void INPUTS::ProcPanelKeys(GLFWwindow* window) {
     // 设置界面等 UI 模态打开时，屏蔽全局快捷键（含 ESC 暂停切换），交由模态自身处理
     if (s_UiModalOpen) return;
 
-    // 处理面板切换按键
-    for (auto& pair : s_PanelkeyMap) {
-        int key = pair.first;
-        int state = glfwGetKey(window, key);
-        
-        // 边缘检测：按键刚按下时触发
-        if (state != GLFW_PRESS) {
-            s_KeyState[key] = false;
-            continue;
+    // 处理面板切换按键（暂停界面下不响应 E/C/F3，只保留 ESC 恢复）
+    if (!s_isScenePaused) {
+        for (auto& pair : s_PanelkeyMap) {
+            int key = pair.first;
+            int state = glfwGetKey(window, key);
+            
+            // 边缘检测：按键刚按下时触发
+            if (state != GLFW_PRESS) {
+                s_KeyState[key] = false;
+                continue;
+            }
+
+            // 若之前已按下则
+            if (s_KeyState[key]) continue;
+
+            pair.second(); // 执行按键操作
+            if (key != GLFW_KEY_F3) UpdateCursorMode(window);
+            s_KeyState[key] = true;
         }
-
-        // 若之前已按下则
-        if (s_KeyState[key]) continue;
-
-        pair.second(); // 执行按键操作
-        if (key != GLFW_KEY_F3) UpdateCursorMode(window);
-        s_KeyState[key] = true;
     }
 
     // 单独处理ESC键

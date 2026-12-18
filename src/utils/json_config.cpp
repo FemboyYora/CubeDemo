@@ -27,33 +27,22 @@ FontConfig JsonConfig::LoadFontConfig(const string& config_path) {
     json config = GetFileData(config_path);
 
     FontConfig font_config;
-    
-    // 解析模式开关
-    font_config.custom_mode = config.value("CustomMode", true);
 
-    // 解析自定义字符
-    if (font_config.custom_mode) {
-        for (const auto& line : config["CustomChars"]) {
-            font_config.custom_chars.push_back(line.get<string>());
-        }
+    // 仅解析 ImWideCharRanges（CustomChars 已废弃）
+    const auto& ranges = config["ImWideCharRanges"];
+
+    // 基础拉丁字符
+    for (const auto& hex_str : ranges["basic_latin_chars"]) {
+        font_config.unicode_ranges.push_back(HexStringToImWchar(hex_str));
     }
-    // 解析Unicode范围
-    else {
-        const auto& ranges = config["ImWideCharRanges"];
-        
-        // 基础拉丁字符
-        for (const auto& hex_str : ranges["basic_latin_chars"]) {
-            font_config.unicode_ranges.push_back(HexStringToImWchar(hex_str));
-        }
-        
-        // 自定义字符集
-        for (const auto& hex_str : ranges["custom_char_sets"]) {
-            font_config.unicode_ranges.push_back(HexStringToImWchar(hex_str));
-        }
-        
-        // 结束符
-        font_config.unicode_ranges.push_back(0);
+
+    // 自定义字符集
+    for (const auto& hex_str : ranges["custom_char_sets"]) {
+        font_config.unicode_ranges.push_back(HexStringToImWchar(hex_str));
     }
+
+    // 结束符
+    font_config.unicode_ranges.push_back(0);
 
     return font_config;
 }

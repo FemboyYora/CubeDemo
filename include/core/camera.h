@@ -53,6 +53,8 @@ public:
     );
 
     void TeleportTo(const vec3& position, float height_offset);
+    // 重置到指定位置与朝向（yaw/pitch 为角度），场景加载时恢复初始视角
+    void ResetTo(const vec3& position, float yaw, float pitch);
 
 private:
     float m_lastX, m_lastY;

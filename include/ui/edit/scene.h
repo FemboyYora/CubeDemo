@@ -13,6 +13,7 @@ class ScenePanel {
 
 public:
     static void Render();
+    static void DrawToast(); // 保存/重置成功提示（由主循环每帧调用）
 
 };
 } // namespace CubeDemo::UI

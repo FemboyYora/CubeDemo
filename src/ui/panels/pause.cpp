@@ -1,5 +1,6 @@
 // src/ui/panels/pause.cpp
 #include "pch.h"
+#include "ui/panels/unsaved_dialog.h"
 #include "managers/ui.h"
 #include "ui/theme.h"
 #include "ui/panels/pause.h"
@@ -47,8 +48,9 @@ static bool DrawMenuButton(const char* id, const char* icon, const char* label, 
 }
 
 void PausePanel::Render(GLFWwindow* window) {
-    // 设置界面打开时让位，避免两个 Modal 抢占焦点；关闭后暂停界面自动恢复
+    // 设置/未保存提示打开时让位，避免两个 Modal 同时抢占（会导致弹窗闪一下就消失）
     if (SettingsWindow::IsOpen()) return;
+    if (UnsavedDialog::IsOpen()) return;
 
     const ImVec2 center = UIMng::GetWindowCenter(window);
     m_MenuSize = US::S(720.0f, 680.0f);
@@ -126,7 +128,7 @@ void PausePanel::DrawMenuButtons(GLFWwindow* window) {
         ImGui::SetCursorPos(ImVec2(startX, US::S(268.0f) + index * (btnH + gap)));
     };
 
-    // 回到场景（主色，最常用的继续游戏）
+    // 回到场景
     placeBtn(0);
     if (DrawMenuButton("resume", ICON_FA_PLAY, L("pause.back_to_scene").c_str(), ImVec2(btnW, btnH), ImColor(Theme::Accent()))) {
         INPUTS::s_isScenePaused = false;
@@ -143,19 +145,16 @@ void PausePanel::DrawMenuButtons(GLFWwindow* window) {
     // 返回到主菜单（中性）
     placeBtn(2);
     if (DrawMenuButton("menu", ICON_FA_HOME, L("pause.back_to_menu").c_str(), ImVec2(btnW, btnH), ImColor(Theme::TextMuted()))) {
-        INPUTS::s_isScenePaused = false;
-        INPUTS::s_isEditMode = false;
-        INPUTS::s_isPresetVsble = false;
-        MainMenuPanel::s_isMainMenuPhase = true;
-        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
         ImGui::CloseCurrentPopup();
+        UnsavedDialog::RequestBackToMenu();
     }
 
     // 退出到桌面（危险红）
     placeBtn(3);
     const bool exitClicked = DrawMenuButton("exit", ICON_FA_POWER_OFF, L("pause.exit_desktop").c_str(), ImVec2(btnW, btnH), ImColor(Theme::ButtonDanger()));
     if (exitClicked) {
-        glfwSetWindowShouldClose(window, true);
+        ImGui::CloseCurrentPopup();
+        UnsavedDialog::RequestQuit();
     }
 }
 

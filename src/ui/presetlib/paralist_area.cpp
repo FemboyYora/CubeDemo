@@ -2,295 +2,193 @@
 #include "pch.h"
 #include "ui/presetlib/_areas.h"
 #include "ui/theme.h"
+#include "prefabs/preset_registry.h"
 
 namespace CubeDemo::UI {
 
-// 右侧面板区域——预设参数面板
-// 右侧参数编辑模式面板
+// 当前编辑参数（随选中预制体切换）
+static Prefabs::PresetParams s_Params;
+
+void ParalistArea::LoadPreset(int index) {
+    const auto& presets = Prefabs::AllPresets();
+    if (index < 0 || index >= static_cast<int>(presets.size())) return;
+    // 光源用较小 scale，几何体用 1
+    s_Params = Prefabs::PresetParams{};
+    s_Params.scale = vec3(1.0f);
+    s_Params.baseColor = vec4(1.0f);
+}
+
+static const Prefabs::PresetEntry* CurrentEntry() {
+    const auto& presets = Prefabs::AllPresets();
+    const int idx = PresetlistArea::s_SelectedPreset;
+    return (idx >= 0 && idx < static_cast<int>(presets.size())) ? &presets[idx] : nullptr;
+}
+
+// 右侧参数面板
 void ParalistArea::Render() {
     if (PresetlistArea::s_SelectedPreset == -1) {
-        // 无选中预设时的提示
         ImGui::SetCursorPosY(ImGui::GetWindowHeight() * 0.4f);
         ImGui::SetCursorPosX((ImGui::GetWindowWidth() - ImGui::CalcTextSize(L("preset.select_hint").c_str()).x) * 0.5f);
         ImGui::TextColored(Theme::TextMuted(), L("preset.select_hint").c_str());
         return;
     }
-    
-    // 标题区域
+
     PanelHeader();
     ImGui::Spacing();
-    
-    // 参数区域（带滚动条的容器）
+
     ImGui::BeginChild("ParamsArea", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() * 1.8), true);
-    
-    // 模型变换参数组
     TransformSection();
-    
-    // 颜色参数组
     ColorSection();
-    
-    // 着色器设置组
-    ShaderSection();
-    
-    // 材质参数组
-    MaterialSection();
-    
-    // 高级设置（折叠面板）
-    AdvancedSettings();
-    
+    // 着色器设置 / 物理材质 / 高级设置：PBR 与物理尚未实现，暂不展示
     ImGui::EndChild();
-    
-    // 底部操作按钮
+
     ActionButtons();
+}
+
+// 位置输入缓冲（"-" 表示相对相机前方，输入三个数字则为绝对坐标）
+static char s_PosBuf[64] = "-";
+static bool s_LockScale = true;
+static bool s_LockRotation = true;
+
+// 解析位置字符串：返回是否绝对坐标
+static bool ParsePos(const char* buf, vec3& out) {
+    string s(buf);
+    // 去掉括号
+    for (char& c : s) if (c == '(' || c == ')' || c == '[' || c == ']') c = ' ';
+    float v[3] = {0, 0, 0};
+    int n = std::sscanf(s.c_str(), "%f %f %f", &v[0], &v[1], &v[2]);
+    if (n >= 3) { out = vec3(v[0], v[1], v[2]); return true; }
+    return false;
+}
+
+// 等比例联动：当某个分量变化时，按比值同步其它两个
+static void LockedDrag3(const char* id, vec3& v, float speed, float min, float max,
+                        const char* fmt, bool lock) {
+    vec3 before = v;
+    ImGui::SetNextItemWidth(-1);
+    if (ImGui::DragFloat3(id, &v.x, speed, min, max, fmt)) {
+        if (lock) {
+            for (int i = 0; i < 3; ++i) {
+                if (std::fabs(v[i] - before[i]) > 1e-6f) {
+                    float ref = std::fabs(before[i]) > 1e-6f ? before[i] : v[i];
+                    if (std::fabs(ref) > 1e-6f) {
+                        float ratio = v[i] / ref;
+                        for (int j = 0; j < 3; ++j) if (j != i) v[j] = before[j] * ratio;
+                    }
+                    break;
+                }
+            }
+        }
+    }
 }
 
 // 模型变换参数组
 void ParalistArea::TransformSection() {
     if (ImGui::CollapsingHeader(L("preset.transform").c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::Spacing();
-        
-        // 位置参数
-        static float position[3] = {0.0f, 0.0f, 0.0f};
+        // 位置：纯输入框，"-" 表示相对相机前方
         ImGui::Text(L("edit.position").c_str());
+        ImGui::SameLine();
+        ImGui::TextDisabled(L("preset.pos_hint").c_str());
         ImGui::SetNextItemWidth(-1);
-        ImGui::DragFloat3("##Position", position, 0.1f, -100.0f, 100.0f, "%.1f");
-        
+        if (ImGui::InputText("##PositionText", s_PosBuf, IM_ARRAYSIZE(s_PosBuf))) {
+            vec3 absPos;
+            if (ParsePos(s_PosBuf, absPos)) {
+                s_Params.absolutePos = true;
+                s_Params.position = absPos;
+            } else {
+                s_Params.absolutePos = false;
+                s_Params.position = vec3(0.0f);
+            }
+        }
+
         ImGui::Spacing();
-        
-        // 缩放参数
-        static float scale[3] = {1.0f, 1.0f, 1.0f};
+        // 缩放 + 锁定比例
         ImGui::Text(L("edit.scale").c_str());
-        ImGui::SetNextItemWidth(-1);
-        ImGui::DragFloat3("##Scale", scale, 0.01f, 0.01f, 10.0f, "%.2f");
-        
+        ImGui::SameLine();
+        ImGui::Checkbox(L("preset.lock_ratio").c_str(), &s_LockScale);
+        LockedDrag3("##Scale", s_Params.scale, 0.01f, 0.01f, 10.0f, "%.2f", s_LockScale);
+
         ImGui::Spacing();
-        
-        // 旋转参数
-        static float rotation[3] = {0.0f, 0.0f, 0.0f};
-        static bool alignToCamera = false; // 根据摄像机朝向变换
-        
+        // 旋转 + 锁定（光源现在也支持旋转）
         ImGui::Text(L("edit.rotation").c_str());
-        
-        // 对齐摄像机复选框
-        ImGui::SameLine(ImGui::GetWindowWidth() * 0.7f); // 右侧对齐
-        ImGui::Checkbox(L("preset.cam_follow").c_str(), &alignToCamera);
-        
-        // 旋转滑块（根据复选框状态启用/禁用）
-        ImGui::BeginDisabled(alignToCamera);
-        {
-            ImGui::SetNextItemWidth(-1);
-            ImGui::DragFloat3("##Rotation", rotation, 1.0f, -180.0f, 180.0f, "%.0f°");
-        }
-        ImGui::EndDisabled();
-        
-        // 如果对齐摄像机，显示提示信息
-        if (alignToCamera) {
-            ImGui::TextColored(Theme::TextMuted(),
-                L("preset.rot_locked").c_str());
-        }
-        
+        ImGui::SameLine();
+        ImGui::Checkbox(L("preset.lock_axes").c_str(), &s_LockRotation);
+        LockedDrag3("##Rotation", s_Params.rotation, 1.0f, -180.0f, 180.0f, "%.0f\xC2\xB0", s_LockRotation);
+
         ImGui::Separator();
         ImGui::Spacing();
     }
 }
 
-// 颜色参数组
+// 颜色与材质参数组
 void ParalistArea::ColorSection() {
     if (ImGui::CollapsingHeader(L("preset.color").c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::Spacing();
-        
-        // 基础颜色选择
-        static float baseColor[4] = {1.0f, 1.0f, 1.0f, 1.0f};
         ImGui::Text(L("preset.base_color").c_str());
         ImGui::SetNextItemWidth(-1);
-        ImGui::ColorEdit4("##BaseColor", baseColor, 
+        ImGui::ColorEdit4("##BaseColor", &s_Params.baseColor.x,
             ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_DisplayRGB);
-        
+
         ImGui::Spacing();
-        
-        // 自发光设置
-        static float emissionColor[3] = {0.0f, 0.0f, 0.0f};
-        static float emissionStrength = 0.0f;
-        
         ImGui::Text(L("preset.emission").c_str());
         ImGui::SetNextItemWidth(ImGui::GetWindowWidth() * 0.4f);
-        ImGui::ColorEdit3("##EmissionColor", emissionColor, 
+        ImGui::ColorEdit3("##EmissionColor", &s_Params.emission.x,
             ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel);
-        
         ImGui::SameLine();
         ImGui::SetNextItemWidth(-1);
-        ImGui::SliderFloat("##EmissionStrength", &emissionStrength, 0.0f, 5.0f, L("preset.strength").c_str(), 1.0f);
-        
-        ImGui::Separator();
-        ImGui::Spacing();
-    }
-}
+        ImGui::SliderFloat("##EmissionStrength", &s_Params.emissionStrength, 0.0f, 5.0f,
+                           L("preset.strength").c_str(), 1.0f);
 
-// 着色器设置组
-void ParalistArea::ShaderSection() {
-    if (ImGui::CollapsingHeader(L("preset.shader").c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
-        ImGui::Spacing();
-        
-        // 着色器预设选择
-        static const char* shaderPresets[] = {
-            L("preset.shader_0").c_str(),
-            L("preset.shader_1").c_str(),
-            L("preset.shader_2").c_str(),
-            L("preset.shader_3").c_str(),
-            L("preset.shader_4").c_str()
-        };
-        static int currentPreset = 0;
-        
-        ImGui::Text(L("preset.render_preset").c_str());
-        ImGui::SetNextItemWidth(-1);
-        if (ImGui::Combo("##ShaderPreset", &currentPreset, shaderPresets, IM_ARRAYSIZE(shaderPresets))) {
-            // 选择预设时更新着色器路径
-            if (currentPreset == 4) { // 自定义
-                // 允许手动选择着色器
-            } else {
-                // 应用预设着色器
+        const Prefabs::PresetEntry* entry = CurrentEntry();
+        if (entry && entry->category == 2) {
+            ImGui::Spacing();
+            ImGui::Text(L("preset.intensity").c_str());
+            ImGui::SetNextItemWidth(-1);
+            ImGui::SliderFloat("##Intensity", &s_Params.intensity, 10.0f, 100.0f, "%.1f");
+            if (entry->type == Prefabs::PresetType::AreaLight) {
+                ImGui::Text(L("preset.half_size").c_str());
+                ImGui::SetNextItemWidth(-1);
+                ImGui::DragFloat2("##LightSize", &s_Params.lightSize.x, 0.1f, 0.1f, 10.0f, "%.1f");
             }
         }
-        
-        ImGui::Spacing();
-        
-        // 顶点着色器选择（仅自定义模式可见）
-        if (currentPreset == 4) {
-            static const char* vertexShaders[] = {
-                L("preset.vs_0").c_str(),
-                L("preset.vs_1").c_str(),
-                L("preset.vs_2").c_str(),
-                L("preset.vs_3").c_str()
-            };
-            static int currentVertexShader = 0;
-            
-            ImGui::Text(L("preset.vertex_shader").c_str());
-            ImGui::SetNextItemWidth(-1);
-            ImGui::Combo("##VertexShader", &currentVertexShader, vertexShaders, IM_ARRAYSIZE(vertexShaders));
-        }
-        
-        // 片段着色器选择（仅自定义模式可见）
-        if (currentPreset == 4) {
-            static const char* fragmentShaders[] = {
-                L("preset.fs_0").c_str(),
-                L("preset.fs_1").c_str(),
-                L("preset.fs_2").c_str(),
-                L("preset.fs_3").c_str()
-            };
-            static int currentFragmentShader = 0;
-            
-            ImGui::Text(L("preset.fragment_shader").c_str());
-            ImGui::SetNextItemWidth(-1);
-            ImGui::Combo("##FragmentShader", &currentFragmentShader, fragmentShaders, IM_ARRAYSIZE(fragmentShaders));
-        }
-        
         ImGui::Separator();
         ImGui::Spacing();
     }
 }
 
-// 材质参数组
-void ParalistArea::MaterialSection() {
-    if (ImGui::CollapsingHeader(L("preset.material").c_str())) {
-        ImGui::Spacing();
-        
-        // 金属度
-        static float metallic = 0.0f;
-        ImGui::Text(L("preset.metallic").c_str());
-        ImGui::SetNextItemWidth(-1);
-        ImGui::SliderFloat("##Metallic", &metallic, 0.0f, 1.0f, "%.2f");
-        
-        // 粗糙度
-        static float roughness = 0.5f;
-        ImGui::Text(L("preset.roughness").c_str());
-        ImGui::SetNextItemWidth(-1);
-        ImGui::SliderFloat("##Roughness", &roughness, 0.0f, 1.0f, "%.2f");
-        
-        // 法线强度
-        static float normalStrength = 1.0f;
-        ImGui::Text(L("preset.normal_strength").c_str());
-        ImGui::SetNextItemWidth(-1);
-        ImGui::SliderFloat("##NormalStrength", &normalStrength, 0.0f, 2.0f, "%.1f");
-        
-        ImGui::Separator();
-        ImGui::Spacing();
-    }
-}
-
-// 高级设置（折叠面板）
-void ParalistArea::AdvancedSettings() {
-    if (ImGui::CollapsingHeader(L("preset.advanced").c_str())) {
-        ImGui::Spacing();
-        
-        // 碰撞体设置
-        static int collisionType = 0;
-        const char* collisionTypes[] = {L("preset.col_0").c_str(), L("preset.col_1").c_str(), L("preset.col_2").c_str(), L("preset.col_3").c_str()};
-        
-        ImGui::Text(L("preset.collision").c_str());
-        ImGui::SetNextItemWidth(-1);
-        ImGui::Combo("##CollisionType", &collisionType, collisionTypes, IM_ARRAYSIZE(collisionTypes));
-        
-        // 物理属性
-        static float mass = 1.0f;
-        static float friction = 0.5f;
-        static float bounciness = 0.2f;
-        
-        ImGui::Text(L("preset.physics").c_str());
-        ImGui::SetNextItemWidth(ImGui::GetWindowWidth() * 0.3f);
-        ImGui::DragFloat(L("preset.mass").c_str(), &mass, 0.1f, 0.0f, 100.0f, "%.1f");
-        
-        ImGui::SameLine();
-        ImGui::SetNextItemWidth(ImGui::GetWindowWidth() * 0.3f);
-        ImGui::DragFloat(L("preset.friction").c_str(), &friction, 0.01f, 0.0f, 1.0f, "%.2f");
-        
-        ImGui::SameLine();
-        ImGui::SetNextItemWidth(-1);
-        ImGui::DragFloat(L("preset.bounciness").c_str(), &bounciness, 0.01f, 0.0f, 1.0f, "%.2f");
-        
-        // 渲染层设置
-        static int renderLayer = 0;
-        const char* renderLayers[] = {L("preset.layer_0").c_str(), L("preset.layer_1").c_str(), L("preset.layer_2").c_str(), L("preset.layer_3").c_str()};
-        
-        ImGui::Text(L("preset.render_layer").c_str());
-        ImGui::SetNextItemWidth(-1);
-        ImGui::Combo("##RenderLayer", &renderLayer, renderLayers, IM_ARRAYSIZE(renderLayers));
-        
-        ImGui::Spacing();
-    }
-}
- 
-// 面板标题栏（带预设名称显示）
+// 面板标题栏（显示当前选中预制体名称）
 void ParalistArea::PanelHeader() {
-    ImGui::TextColored(Theme::Text(), L("preset.edit_params").c_str()); // 标题随主题
+    ImGui::TextColored(Theme::Text(), L("preset.edit_params").c_str());
     ImGui::Spacing();
-
-    ImGui::PushStyleColor(ImGuiCol_Text, Theme::Text());
-    ImGui::Text(L("preset.preset_0").c_str()); // 动态显示当前选中预设名称
-    ImGui::PopStyleColor();
+    const Prefabs::PresetEntry* entry = CurrentEntry();
+    if (entry) {
+        ImGui::PushStyleColor(ImGuiCol_Text, Theme::Text());
+        ImGui::Text("%s", Prefabs::PresetName(*entry).c_str());
+        ImGui::PopStyleColor();
+    }
 }
-// 底部操作按钮组（放置/应用设置）
+
+// 底部操作按钮
 void ParalistArea::ActionButtons() {
     ImGui::Spacing();
-    
-    // 主操作按钮样式（蓝色系）
     ImGui::PushStyleColor(ImGuiCol_Button, Theme::Accent());
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::AccentHover());
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, Theme::AccentActive());
-    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));            // 文字颜色
+    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 1.0f, 1.0f, 1.0f));
+    const Prefabs::PresetEntry* entry = CurrentEntry();
     if (ImGui::Button(L("preset.place").c_str(), US::S(140.0f, 50.0f))) {
-        // 放置逻辑占位（如创建场景物体）
+        if (entry) Prefabs::PlacePreset(*entry, s_Params, Camera::GetCamera());
     }
-    ImGui::PopStyleColor(4); // 恢复4个样式属性
-    
-    ImGui::SameLine(); // 按钮水平排列
-    
-    // 次要操作按钮样式（随主题）
+    ImGui::PopStyleColor(4);
+
+    ImGui::SameLine();
     ImGui::PushStyleColor(ImGuiCol_Button, Theme::Button());
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, Theme::ButtonHovered());
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, Theme::ButtonActive());
     if (ImGui::Button(L("preset.apply").c_str(), US::S(200.0f, 50.0f))) {
-        PresetlistArea::UpdateSelector(); // 应用参数到选择器
+        Prefabs::ApplyParams(Prefabs::LastPlaced(), s_Params);
     }
-    ImGui::PopStyleColor(3); // 恢复3个样式属性
+    ImGui::PopStyleColor(3);
 }
-}
+} // namespace CubeDemo::UI

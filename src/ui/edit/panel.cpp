@@ -6,6 +6,8 @@
 #include "managers/model.h"
 #include "utils/font_defines.h"
 #include "ui/theme.h"
+#include "prefabs/preset_registry.h"
+#include "ui/edit/picking.h"
 
 // 外部变量声明
 namespace CubeDemo {
@@ -16,12 +18,18 @@ namespace CubeDemo {
 
 namespace CubeDemo::UI {
 
+// 鼠标拾取后要跳转到的标签页：-1=无 0=场景管理 1=模型列表 2=预制体列表
+static int s_JumpTab = -1;
+
 // 初始化函数
 void EditPanel::Init() {
     // 备份原始ImGui样式
     ImGuiStyle& style = ImGui::GetStyle();
     m_OriginalStyle = style;
     
+    // 切换场景会重新调用 Init：清空预制体实例记录（对象由场景统一释放，这里只清记录）
+    Prefabs::ClearInstances();
+
     // 初始化模型列表（切换场景会重新调用，先清空避免旧场景卡片残留与重复）
     CMTP::s_AvailableModels.clear();
     for(const auto& model : MODEL_POINTERS) {
@@ -64,6 +72,25 @@ void EditPanel::Render(Camera* camera) {
     const float width = ImGui::GetContentRegionAvail().x;
     const float height = ImGui::GetContentRegionAvail().y;
     const float panel_width = width * 0.25f; // 比例
+
+    // 鼠标点选：在左侧 3D 视口区点击时拾取模型并跳转到对应详情
+    if (ImGui::IsMouseClicked(0)) {
+        const ImVec2 mp = ImGui::GetMousePos();
+        const float panelLeft = width - panel_width - 20.0f;
+        if (mp.x < panelLeft && mp.y > 20.0f && mp.y < height - 20.0f) {
+            const auto& vp = ImGui::GetMainViewport()->Size;
+            PickResult pick = PickModelAtScreen(mp.x, mp.y, (int)vp.x, (int)vp.y);
+            if (pick.hit) {
+                if (pick.presetIndex >= 0) {
+                    PresetTable::SelectInstance((size_t)pick.presetIndex);
+                    s_JumpTab = 2; // 切到预制体列表
+                } else if (pick.model) {
+                    CMTP::SelectModelByName(pick.model->GetName());
+                    s_JumpTab = 1; // 切到模型列表
+                }
+            }
+        }
+    }
     
     // 右侧模型管理面板
     ImGui::SetNextWindowPos(ImVec2(width - panel_width - 20, 20));
@@ -126,22 +153,28 @@ void EditPanel::CtrlPanel(Camera* camera) {
     // 创建不可折叠的窗口容器
     ImGui::Begin(" ", nullptr, ImGuiWindowFlags_NoCollapse);
     
+    // 拾取模型后需要切到对应标签；GetTabFlag 只在匹配的 tab 上返回 SetSelected 一次
+    auto tabFlag = [](int target) -> ImGuiTabItemFlags {
+        if (s_JumpTab == target) { s_JumpTab = -1; return ImGuiTabItemFlags_SetSelected; }
+        return ImGuiTabItemFlags_None;
+    };
+
     // 创建选项卡栏：ImGui的核心布局组件，用于组织多个功能面板
     if (ImGui::BeginTabBar("ModelMngTabs", ImGuiTabBarFlags_None)) {
         // 场景管理
-        if (ImGui::BeginTabItem((string(ICON_FA_EDIT " ") + L("edit.tab.scene")).c_str())) {
+        if (ImGui::BeginTabItem((string(ICON_FA_EDIT " ") + L("edit.tab.scene")).c_str(), nullptr, tabFlag(0))) {
             ScenePanel::Render();
             ImGui::EndTabItem();
         }
         
         // 模型列表选项卡
-        if (ImGui::BeginTabItem((string(ICON_FA_EDIT " ") + L("edit.tab.model")).c_str())) {
+        if (ImGui::BeginTabItem((string(ICON_FA_EDIT " ") + L("edit.tab.model")).c_str(), nullptr, tabFlag(1))) {
             CMTP::Render(camera);    // 渲染模型编辑子面板
             ImGui::EndTabItem();
         }
 
         // 选项卡
-        if (ImGui::BeginTabItem((string(ICON_FA_EYE " ") + L("edit.tab.preset")).c_str())) {
+        if (ImGui::BeginTabItem((string(ICON_FA_EYE " ") + L("edit.tab.preset")).c_str(), nullptr, tabFlag(2))) {
             PresetTable::Render(camera);
             ImGui::EndTabItem();         // 结束当前选项卡
         }

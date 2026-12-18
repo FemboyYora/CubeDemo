@@ -16,9 +16,6 @@ GLFWwindow* Init(int argc, char* argv[]) {
     /* 解析参数 */
     if(argc != 0) parsing_arguments(argc, argv);
 
-    // 加载默认语言（简体中文）
-    Lang::Load("zh_cn");
-
     init_program_core();    // 程序核心
     WINDOW::Init(1920, 1080, "Cubewright");
     Renderer::Init();       // 渲染器
@@ -28,6 +25,8 @@ GLFWwindow* Init(int argc, char* argv[]) {
     INPUTS::RebuildKeyMappings();
     // 载入持久化的设置（在参数解析之后，让-sync等命令行参数仍能覆盖）
     Settings::Load();
+    // 按配置中保存的语言代码加载（支持重启后保持语言切换结果）
+    Lang::Load(Settings::Data().language);
 
     SCENE_MNG->Init();      // 场景管理器
     UIMng::Init();          // GUI（此处创建ImGui上下文）

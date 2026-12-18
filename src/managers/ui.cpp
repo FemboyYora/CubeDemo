@@ -4,6 +4,9 @@
 #include "ui/uiscale.h"
 #include "ui/settings/window.h"
 #include "core/settings.h"
+#include "ui/panels/unsaved_dialog.h"
+#include "ui/edit/scene.h"
+#include "ui/edit/picking.h"
 
 namespace CubeDemo {
 
@@ -42,6 +45,12 @@ void UIMng::PanelUpdate() {
 void UIMng::RenderLoop(GLFWwindow* window, Camera* camera) {
 
     using namespace UI;
+
+    // 保存/重置成功提示（Toast，始终绘制）
+    ScenePanel::DrawToast();
+
+    // 未保存改动提示（Modal，优先级最高）
+    UnsavedDialog::Render();
 
     // 设置界面是独立 Modal，主菜单与场景中都可打开，故先于主菜单阶段的提前返回渲染
     SettingsWindow::Render();

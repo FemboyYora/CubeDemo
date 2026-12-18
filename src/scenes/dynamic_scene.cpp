@@ -33,6 +33,9 @@ void DynamicScene::Init() {
     for (auto* light : m_skyLights) {
         light->Init();
     }
+    for (auto* light : m_areaLights) {
+        light->Init();
+    }
     for (auto* beam : m_volumBeams) {
         beam->Init();
     }
@@ -47,13 +50,10 @@ void DynamicScene::Render(GLFWwindow* window, Camera* camera) {
     glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
-    // 获取第一个光源（如果有的话）用于设置着色器
-    DL* dirLight = m_dirLights.empty() ? nullptr : m_dirLights[0];
-    PL* pointLight = m_pointLights.empty() ? nullptr : m_pointLights[0];
+    // 体积光沿用第一个聚光（体积光本身只取一个作为来源）
     SL* spotLight = m_spotLights.empty() ? nullptr : m_spotLights[0];
-    SkL* skyLight = m_skyLights.empty() ? nullptr : m_skyLights[0];
 
-    // 渲染所有模型
+    // 渲染所有模型（传入全部光源，支持多光源）
     if (!MODEL_POINTERS.empty()) {
         for (auto* model : MODEL_POINTERS) {
             // 先激活着色器并设置uniform，再绘制网格。
@@ -61,8 +61,7 @@ void DynamicScene::Render(GLFWwindow* window, Camera* camera) {
             // 先绘制后设置会让纹理单元绑定到错误的着色器上。
             model->UseShaders(
                 camera,
-                dirLight, spotLight,
-                pointLight, skyLight
+                m_dirLights, m_spotLights, m_pointLights, m_skyLights, m_areaLights
             );
             model->DrawCall(camera);
         }
@@ -111,7 +110,13 @@ void DynamicScene::Cleanup() {
         }
     }
     m_skyLights.clear();
-    
+
+    // 清理面光
+    for (auto* light : m_areaLights) {
+        if (light) delete light;
+    }
+    m_areaLights.clear();
+
     // 清理体积光
     for (auto* beam : m_volumBeams) {
         if (beam) {
@@ -140,6 +145,21 @@ void DynamicScene::AddPointLight(Prefabs::PointLight* light) { m_pointLights.pus
 void DynamicScene::AddSpotLight(Prefabs::SpotLight* light) { m_spotLights.push_back(light); m_LightCount++; }
 // 添加天空光
 void DynamicScene::AddSkyLight(Prefabs::SkyLight* light) { m_skyLights.push_back(light); m_LightCount++; }
+// 添加面光
+void DynamicScene::AddAreaLight(Prefabs::AreaLight* light) { m_areaLights.push_back(light); m_LightCount++; }
+// 按指针移除任意类型光源（预制体删除用）
+void DynamicScene::RemoveLight(void* light) {
+    auto eraseFrom = [light](auto& vec) {
+        auto it = std::find(vec.begin(), vec.end(), light);
+        if (it != vec.end()) { vec.erase(it); return true; }
+        return false;
+    };
+    if (eraseFrom(m_dirLights)) { m_LightCount--; return; }
+    if (eraseFrom(m_pointLights)) { m_LightCount--; return; }
+    if (eraseFrom(m_spotLights)) { m_LightCount--; return; }
+    if (eraseFrom(m_skyLights)) { m_LightCount--; return; }
+    if (eraseFrom(m_areaLights)) { m_LightCount--; return; }
+}
 // 添加体积光
 void DynamicScene::AddVolumBeam(Prefabs::VolumBeam* beam) { m_volumBeams.push_back(beam); m_LightCount++; }
 

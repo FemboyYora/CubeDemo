@@ -1,0 +1,294 @@
+{
+  "camera": {
+    "position": [
+      5.0,
+      2.0,
+      0.0
+    ],
+    "rotation": [
+      0.0,
+      0.0
+    ],
+    "movement_speed": 4.0,
+    "mouse_senstivity": 0.1,
+    "fov": 90.0
+  },
+  "models": [
+    {
+      "id": "kokomi",
+      "position": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "rotation": [
+        0.0,
+        90.0,
+        0.0
+      ],
+      "scale": [
+        0.4000000059604645,
+        0.4000000059604645,
+        0.4000000059604645
+      ]
+    },
+    {
+      "id": "mia_vacuum",
+      "position": [
+        6.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        4.070000171661377,
+        0.0
+      ],
+      "scale": [
+        0.699999988079071,
+        0.699999988079071,
+        0.699999988079071
+      ]
+    },
+    {
+      "id": "lawn",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "micro_mountain_432820224",
+      "position": [
+        6.925559997558594,
+        6.79624080657959,
+        8.93317699432373
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "prim_311592640",
+      "position": [
+        9.069999694824219,
+        5.989999771118164,
+        3.0561277866363525
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "prefabs": [
+    {
+      "id": "micro_mountain_3",
+      "name": "微型山",
+      "params": {
+        "absolutePos": true,
+        "baseColor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "emission": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "emissionStrength": 0.0,
+        "intensity": 10.0,
+        "lightDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lightSize": [
+          2.0,
+          2.0
+        ],
+        "position": [
+          6.925559997558594,
+          6.79624080657959,
+          8.93317699432373
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "presetIndex": 7,
+      "type": "prefab.model.micro_mountain"
+    },
+    {
+      "id": "cube_4",
+      "name": "立方体",
+      "params": {
+        "absolutePos": true,
+        "baseColor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "emission": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "emissionStrength": 0.699999988079071,
+        "intensity": 10.0,
+        "lightDirection": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lightSize": [
+          2.0,
+          2.0
+        ],
+        "position": [
+          9.069999694824219,
+          5.989999771118164,
+          3.0561277866363525
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "presetIndex": 0,
+      "type": "prefab.geometry.cube"
+    },
+    {
+      "id": "spot_light_5",
+      "name": "聚光",
+      "params": {
+        "absolutePos": true,
+        "baseColor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "emission": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "emissionStrength": 0.0,
+        "intensity": 82.69999694824219,
+        "lightDirection": [
+          0.07812183350324631,
+          -0.8694940805435181,
+          -0.4877263605594635
+        ],
+        "lightSize": [
+          2.0,
+          2.0
+        ],
+        "position": [
+          3.816526412963867,
+          8.58003044128418,
+          7.135021686553955
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "presetIndex": 4,
+      "type": "prefab.light.spot"
+    },
+    {
+      "id": "spot_light_6",
+      "name": "聚光2",
+      "params": {
+        "absolutePos": true,
+        "baseColor": [
+          1.0,
+          0.11428570747375488,
+          0.11428570747375488,
+          1.0
+        ],
+        "emission": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "emissionStrength": 0.0,
+        "intensity": 82.69999694824219,
+        "lightDirection": [
+          0.7955516576766968,
+          -0.40354636311531067,
+          0.45193812251091003
+        ],
+        "lightSize": [
+          2.0,
+          2.0
+        ],
+        "position": [
+          -1.2138543128967285,
+          6.558703422546387,
+          6.0012311935424805
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "presetIndex": 4,
+      "type": "prefab.light.spot"
+    }
+  ]
+}

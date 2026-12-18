@@ -32,6 +32,8 @@ public:
     const std::vector<Prefabs::SpotLight*>& GetSpotLights() const { return m_spotLights; }
     // 获取天空光
     const std::vector<Prefabs::SkyLight*>& GetSkyLights() const { return m_skyLights; }
+    // 获取面光
+    const std::vector<Prefabs::AreaLight*>& GetAreaLights() const { return m_areaLights; }
     // 获取体积光
     const std::vector<Prefabs::VolumBeam*>& GetVolumBeams() const { return m_volumBeams; }
 
@@ -45,6 +47,10 @@ public:
     void AddSpotLight(Prefabs::SpotLight* light);
     // 添加天空光
     void AddSkyLight(Prefabs::SkyLight* light);
+    // 添加面光
+    void AddAreaLight(Prefabs::AreaLight* light);
+    // 按指针移除任意类型光源（预制体删除用）
+    void RemoveLight(void* light);
     // 添加体积光
     void AddVolumBeam(Prefabs::VolumBeam* beam);
 private:
@@ -54,6 +60,7 @@ private:
     std::vector<Prefabs::PointLight*> m_pointLights;
     std::vector<Prefabs::SpotLight*> m_spotLights;
     std::vector<Prefabs::SkyLight*> m_skyLights;
+    std::vector<Prefabs::AreaLight*> m_areaLights;
     std::vector<Prefabs::VolumBeam*> m_volumBeams;
     unsigned int m_LightCount;
     RT::StaticScene m_rtScene;

@@ -18,9 +18,11 @@ const void ModelGetter::InitModelAttri(const Utils::ModelConfig& config) {
     m_owner->m_ID = config.id;
     m_owner->m_Name = config.name;
     m_owner->m_Type = config.type;
-    m_owner->m_vshPath = VSH_PATH + config.vsh_path;
-    m_owner->m_fshPath = FSH_PATH + config.fsh_path;
-    m_owner->m_IconPath = config.baseDir + config.icon_path;
+    // 自定义模型预制体传入的是完整路径（已含 VSH_PATH/FSH_PATH），避免重复拼接
+    m_owner->m_vshPath = config.vsh_path.rfind(VSH_PATH, 0) == 0 ? config.vsh_path : VSH_PATH + config.vsh_path;
+    m_owner->m_fshPath = config.fsh_path.rfind(FSH_PATH, 0) == 0 ? config.fsh_path : FSH_PATH + config.fsh_path;
+    m_owner->m_IconPath = config.icon_path.empty() ? string()
+                        : (config.icon_path.rfind(config.baseDir, 0) == 0 ? config.icon_path : config.baseDir + config.icon_path);
     m_owner->m_Description = config.description;
 
     // LOD配置
@@ -77,6 +79,10 @@ const void ModelGetter::SetTransform(const vec3& pos, vec3 rotation, const vec3&
 const void ModelGetter::SetShaderPaths(const string& vsh_path, const string& fsh_path) {
     m_owner->m_vshPath = VSH_PATH + vsh_path;
     m_owner->m_fshPath = FSH_PATH + fsh_path;
+}
+const void ModelGetter::SetShaderPathsRaw(const string& vsh_full, const string& fsh_full) {
+    m_owner->m_vshPath = vsh_full;
+    m_owner->m_fshPath = fsh_full;
 }
 
 const void ModelGetter::SetModelMatrix(const mat4& matrix) {
