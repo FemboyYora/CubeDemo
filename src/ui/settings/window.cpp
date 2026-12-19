@@ -44,14 +44,14 @@ void SettingsWindow::Render() {
         DrawBackground(p_min, p_max, US::S(16.0f));
         DrawHeader();
 
-        // 设置内容（左侧选项卡 + 右侧页面）
+        // 设置内容（左侧选项卡+右侧页面）
         SettingsBridge bridge{ m_WindowSize, s_CurrentTab, ImGui::GetWindowDrawList() };
         ImGui::SetCursorPos(US::S(40.0f, 150.0f));
         SettingPanel::Render(bridge);
 
         DrawBottomBar(window);
 
-        // Esc 关闭（未处于按键监听、且未被“取消监听”消费时）
+        // Esc关闭（未处于按键监听、且未被“取消监听”消费时）
         if (!INPUTS::s_IsListeningBind && !INPUTS::s_EscConsumedByBind
             && ImGui::IsKeyPressed(ImGuiKey_Escape)) {
             Close();

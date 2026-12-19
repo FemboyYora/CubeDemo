@@ -18,7 +18,7 @@ Model::Model(const string& path)
 void Model::Init() {
 }
 
-// 根据屏幕空间覆盖率选级。覆盖率近似 = 半径 / 距离 / tan(fov/2)，
+// 根据屏幕空间覆盖率选级。覆盖率近似=半径/距离/tan(fov/2)，
 // 再乘以一个经验系数以匹配阈值；带滞回防止阈值边界来回跳变。
 int Model::SelectLOD(Camera* camera) {
     // 未启用/无简化层级/无相机：恒为LOD0
@@ -44,7 +44,7 @@ int Model::SelectLOD(Camera* camera) {
     const int maxLevel = static_cast<int>(thresholds.size());
 
     // 基于当前级平滑推进：变粗糙需低于阈值下界，变精细需高于阈值上界。
-    // 这样在两个方向都保留 ±15% 滞回带，避免边界处反复跳变。
+    // 这样在两个方向都保留 ±15%滞回带，避免边界处反复跳变。
     int level = m_CurrentLOD;
     const float HYST = 0.15f;
     while (level < maxLevel && coverage < thresholds[level] * (1.0f - HYST))
@@ -66,7 +66,7 @@ int Model::SelectLOD(Camera* camera) {
     return level;
 }
 
-// 绘制函数. 判断是否符合条件，若符合条件则调用NormalDraw来更进一步地绘制网格
+// 绘制函数.判断是否符合条件，若符合条件则调用NormalDraw来更进一步地绘制网格
 void Model::DrawCall(Camera* camera, bool is_mainloop_draw) {
     // 主循环绘制时确保模型着色器处于激活状态；预览渲染传false，
     // 由调用方自行激活预览着色器，这里不能覆盖。
@@ -78,7 +78,7 @@ void Model::DrawCall(Camera* camera, bool is_mainloop_draw) {
         return;
     }
     // 视椎体裁剪判断
-    // if (IsReady() && camera->isSphereVsble(bounds.Center, bounds.Rad)) { ... }
+    // if (IsReady() &&camera->isSphereVsble(bounds.Center,bounds.Rad)) { ... }
     // 预览面板强制LOD0（保证编辑时看到原始精度）
     const int lod = is_mainloop_draw ? SelectLOD(camera) : 0;
     NormalDraw(is_mainloop_draw, lod);
@@ -108,7 +108,7 @@ void Model::UseShaders(
     // 设置视点
     ModelShader->SetViewPos(camera->Position);
 
-    // 传递光源数量与数据（上限 16，与 shader 的 LGP_MAX_LIGHTS 一致）
+    // 传递光源数量与数据（上限16，与shader的LGP_MAX_LIGHTS一致）
     ModelShader->SetInt("dir_count",   std::min((int)dirLights.size(),  16));
     ModelShader->SetInt("spot_count",  std::min((int)spotLights.size(), 16));
     ModelShader->SetInt("point_count", std::min((int)pointLights.size(),16));

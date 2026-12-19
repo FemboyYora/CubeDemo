@@ -8,7 +8,7 @@ file(GLOB_RECURSE SOURCES
 
 # 子系统选择（由CMakePresets.json的debug/release preset注入CMAKE_BUILD_TYPE）：
 #   Debug   —— 控制台子系统
-#   Release —— GUI 子系统（WIN32）
+#   Release——GUI子系统（WIN32）
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     set(EXE_SUBSYSTEM_FLAG "")
     message(STATUS "[Cubewright] Debug 构建：保留控制台窗口（可看日志）")

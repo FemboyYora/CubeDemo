@@ -10,11 +10,11 @@
 
 namespace CubeDemo::UI {
 
-// 与 model_table.cpp 的卡片间距常量保持一致
+// 与model_table.cpp的卡片间距常量保持一致
 constexpr float CARD_SPACING_X = 8.0f;
 constexpr float CARD_SPACING_Y = 16.0f;
 
-static int s_SelectedIndex = -1; // -1 = 列表页，>=0 = 二级详情页
+static int s_SelectedIndex = -1; // -1 =列表页，>=0 =二级详情页
 
 // 等比例联动拖拽（与预设库面板一致）
 static void LockedDrag3(const char* id, vec3& v, float speed, float min, float max,
@@ -37,7 +37,7 @@ static void LockedDrag3(const char* id, vec3& v, float speed, float min, float m
     }
 }
 
-// 预制体卡片：样式与 CMTP::ModelCard 完全一致（圆角背景/预览框/名字底衬/截断/间距）
+// 预制体卡片：样式与CMTP::ModelCard完全一致（圆角背景/预览框/名字底衬/截断/间距）
 static void PresetInstanceCard(const Prefabs::PlacedInstance& inst, int index, float width, float height) {
     const bool isSelected = (s_SelectedIndex == index);
     ImGui::PushID(index);
@@ -45,7 +45,7 @@ static void PresetInstanceCard(const Prefabs::PlacedInstance& inst, int index, f
     ImVec2 p = ImGui::GetCursorScreenPos();
     const ImVec2 card_size(width, height);
 
-    // 添加垂直间距（与 ModelCard 一致）
+    // 添加垂直间距（与ModelCard一致）
     ImGui::Dummy(US::S(0.0f, CARD_SPACING_Y / 4));
     p = ImGui::GetCursorScreenPos();
 
@@ -63,7 +63,7 @@ static void PresetInstanceCard(const Prefabs::PlacedInstance& inst, int index, f
         Utils::AddRectFilledRounded(dl, p, ImVec2(p.x + card_size.x, p.y + card_size.y), Theme::CardHover(), rounding);
     }
 
-    // 预览图区域（与 ModelCard 相同的方框位置/尺寸）
+    // 预览图区域（与ModelCard相同的方框位置/尺寸）
     const float imageSize = std::min(width * 0.8f, height * 0.6f);
     const float imageX = p.x + (width - imageSize) * 0.5f;
     const float imageY = p.y + US::S(15.0f);
@@ -82,7 +82,7 @@ static void PresetInstanceCard(const Prefabs::PlacedInstance& inst, int index, f
              ImVec2(center.x - ic, center.y - ic), ImVec2(center.x + ic, center.y + ic),
              Theme::CardIcon(), US::S(4.0f));
 
-    // 名字处理：与 ModelCard 相同的截断逻辑，确保不超出卡片
+    // 名字处理：与ModelCard相同的截断逻辑，确保不超出卡片
     std::string displayName = inst.name;
     ImVec2 text_size = ImGui::CalcTextSize(displayName.c_str());
     const float maxTextWidth = width - US::S(30.0f);
@@ -105,13 +105,13 @@ static void PresetInstanceCard(const Prefabs::PlacedInstance& inst, int index, f
         isSelected ? ImColor(0.9f, 0.9f, 1.0f, 1.0f) : ImColor(1.0f, 1.0f, 1.0f, 1.0f),
         displayName.c_str());
 
-    // 更新光标位置并添加底部间距（与 ModelCard 一致）
+    // 更新光标位置并添加底部间距（与ModelCard一致）
     ImGui::SetCursorScreenPos(ImVec2(p.x, p.y + height));
     ImGui::Dummy(US::S(0.0f, CARD_SPACING_Y / 4));
     ImGui::PopID();
 }
 
-// 一级界面：预制体列表（结构逐行复制自 CMTP::RenderModelList）
+// 一级界面：预制体列表（结构逐行复制自CMTP::RenderModelList）
 static void DrawInstancesList() {
     const auto& instances = Prefabs::GetInstances();
     if (instances.empty()) {
@@ -140,7 +140,7 @@ static void DrawInstancesList() {
     ImGui::Text(L("edit.available_models").c_str());
     ImGui::Spacing();
 
-    // 网格布局 - 使用表格确保正确的从左到右排列（与 RenderModelList 完全一致）
+    // 网格布局-使用表格确保正确的从左到右排列（与RenderModelList完全一致）
     if (ImGui::BeginChild("PresetInstanceGrid", ImVec2(0, 0), false, ImGuiWindowFlags_AlwaysVerticalScrollbar)) {
         ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, US::S(CARD_SPACING_X, CARD_SPACING_Y));
 
@@ -158,7 +158,7 @@ static void DrawInstancesList() {
         }
         ImGui::PopStyleVar();
     }
-    ImGui::EndChild(); // 注意：与 RenderModelList 一样在 if 外无条件调用
+    ImGui::EndChild(); // 注意：与RenderModelList一样在if外无条件调用
 }
 
 static void DrawInstanceDetail(size_t index, Camera* camera) {
@@ -183,7 +183,7 @@ static void DrawInstanceDetail(size_t index, Camera* camera) {
     ImGui::Separator();
     ImGui::Spacing();
 
-    // 预览区（几何体复用模型列表的 FBO 预览；光源显示提示）
+    // 预览区（几何体复用模型列表的FBO预览；光源显示提示）
     ImGui::BeginChild("PresetPreview", ImVec2(containerSize.x, previewHeight), true);
     if (inst.type == Prefabs::PresetType::Primitive || inst.type == Prefabs::PresetType::CustomModel) {
         CMTP::RenderPreviewFor(static_cast<Model*>(inst.handle.object));
@@ -195,7 +195,7 @@ static void DrawInstanceDetail(size_t index, Camera* camera) {
     ImGui::EndChild();
     ImGui::Spacing();
 
-    // 基本信息（与模型列表 TransformCtrls 一致：灰字 ID / 类型）
+    // 基本信息（与模型列表TransformCtrls一致：灰字ID/类型）
     ImGui::Spacing();
     ImGui::Separator();
     ImGui::Spacing();
@@ -286,7 +286,7 @@ static void DrawInstanceDetail(size_t index, Camera* camera) {
     }
     if (changed) Prefabs::UpdateInstance(index, p); // 参数改动实时生效
 
-    // 操作按钮组（与模型列表 ModelActions 一致，全宽单行）
+    // 操作按钮组（与模型列表ModelActions一致，全宽单行）
     ImGui::Spacing();
     ImGui::Separator();
     const float buttonWidth = ImGui::GetContentRegionAvail().x;
@@ -312,7 +312,7 @@ void PresetTable::SelectInstance(size_t index) {
 }
 
 void PresetTable::Render(Camera* camera) {
-    // 与 CMTP::Render 一致的外层容器（带边框），保持两个列表外观统一
+    // 与CMTP::Render一致的外层容器（带边框），保持两个列表外观统一
     ImGui::BeginChild("PresetTableContainer", ImVec2(0, 0), true);
     if (s_SelectedIndex >= (int)Prefabs::GetInstances().size()) s_SelectedIndex = -1;
     if (s_SelectedIndex < 0) DrawInstancesList();

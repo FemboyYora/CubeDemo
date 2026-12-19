@@ -30,7 +30,7 @@ TexPtrArray Loaders::Material::LoadTextures(aiMaterial* mat, aiTextureType type,
     if constexpr (is_async_during_compi) { // 异步模式分支
         auto ctx = std::make_shared<ATL::Context>();
         ctx->output = &textures;
-        // 计数必须基于有效路径数，否则跳过空路径后永远减不到0 → 等待超时
+        // 计数必须基于有效路径数，否则跳过空路径后永远减不到0→ 等待超时
         ctx->pendingCount.store(static_cast<int>(validPaths.size()));
         if (DEBUG_INFO_LV > 1) std::cout << "[TEXTURE] LoadTextures type=" << type_name
             << " 有效待加载数=" << ctx->pendingCount.load() << std::endl;

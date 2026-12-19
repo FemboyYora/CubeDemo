@@ -10,7 +10,7 @@ namespace LightMapper = CubeDemo::Prefabs::Lights::Mapper;
 
 namespace CubeDemo::Managers {
 
-// 核心模板实现 - 处理单个光源配置
+// 核心模板实现-处理单个光源配置
 template<typename T>
 void SetLightDataImpl(const json& light_config, T* light) {
     if constexpr (std::is_same_v<T, DL>) {

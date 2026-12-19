@@ -25,7 +25,7 @@ void OpenGL_error_check(GLenum err, bool notice) {
 }
 
 // 普通版本的构造函数（只保存CPU数据，不做任何GL调用）
-// 原因：异步加载时网格在IO工作线程构造，没有OpenGL上下文，若在此调用gl* 会导致驱动崩溃（nvoglv64 SIGSEGV）。
+// 原因：异步加载时网格在IO工作线程构造，没有OpenGL上下文，若在此调用gl*会导致驱动崩溃（nvoglv64 SIGSEGV）。
 // GL资源改由主线程调用UploadGL()创建。
 Mesh::Mesh(
     const VertexArray& vertices, const UnsignedArray& indices,
@@ -127,7 +127,7 @@ void Mesh::UpdateTextures(const TexPtrArray& newTextures) {
     m_textures = newTextures;
 }
 
-// 更新所有顶点的自发光颜色并刷新 VBO（主线程调用）
+// 更新所有顶点的自发光颜色并刷新VBO（主线程调用）
 void Mesh::UpdateEmitColor(const vec3& color) {
     if (Vertices.empty()) return;
     for (auto& v : Vertices) v.emitColor = color;
@@ -196,8 +196,8 @@ void Mesh::Draw(Shader* shader, int lodLevel) const {
         }
 
         /* 动态生成uniform名称
-            注意：名称后缀有数字, 因此在glsl代码设置uniform时, 一定要加上数字后缀
-            如：texture_diffuse1, texture_specular1.
+            注意：名称后缀有数字,因此在glsl代码设置uniform时,一定要加上数字后缀
+            如：texture_diffuse1,texture_specular1.
         */
 
         if (type == "texture_diffuse") {

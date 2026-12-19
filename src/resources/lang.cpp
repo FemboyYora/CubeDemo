@@ -9,9 +9,9 @@ string Lang::s_Current = "zh_cn";
 std::unordered_map<string, string> Lang::s_Strings;
 
 const std::vector<Lang::LanguageInfo>& Lang::Available() {
-    // 扫描 resources/lang/*.lang，动态发现可用语言。
-    // 有效语言 = 文件内含 language= 键（这是 Cubewright 语言文件的标记）。
-    // 显示名取 language 的值，code 取文件名（不含扩展名）。结果缓存，避免每帧读磁盘。
+    // 扫描resources/lang/*.lang，动态发现可用语言。
+    // 有效语言=文件内含language=键（这是Cubewright语言文件的标记）。
+    // 显示名取language的值，code取文件名（不含扩展名）。结果缓存，避免每帧读磁盘。
     static const std::vector<LanguageInfo> languages = []() {
         std::vector<LanguageInfo> result;
         namespace fs = std::filesystem;
@@ -26,7 +26,7 @@ const std::vector<Lang::LanguageInfo>& Lang::Available() {
             if (entry.path().extension() != ".lang") continue;
 
             const string code = entry.path().stem().string();
-            // 轻量解析：只找 language= 键，不影响当前已加载的语言
+            // 轻量解析：只找language=键，不影响当前已加载的语言
             std::ifstream file(entry.path(), std::ios::binary);
             if (!file.is_open()) continue;
             string line;
@@ -59,7 +59,7 @@ const std::vector<Lang::LanguageInfo>& Lang::Available() {
                 std::cout << "[Lang] 发现语言: " << code << " -> " << displayName << std::endl;
             }
         }
-        // 按 code 排序，保证下拉顺序稳定
+        // 按code排序，保证下拉顺序稳定
         std::sort(result.begin(), result.end(),
                   [](const LanguageInfo& a, const LanguageInfo& b) { return a.code < b.code; });
         return result;
@@ -87,7 +87,7 @@ bool Lang::Load(const string& langCode) {
             static_cast<unsigned char>(line[2]) == 0xBF) {
             line.erase(0, 3);
         }
-        // 去除行尾 \r（Windows换行）
+        // 去除行尾\r（Windows换行）
         if (!line.empty() && line.back() == '\r') line.pop_back();
 
         // 跳过空行与注释

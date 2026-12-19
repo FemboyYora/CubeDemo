@@ -70,9 +70,9 @@ void UpdateSolidTexture(const TexturePtr& tex, const vec3& color, float alpha) {
     auto prim = MakePrimitive(kind, emission);
 
     auto* model = new ::CubeDemo::Model("");
-    auto getter = model; // Model 继承 ModelGetter，可直接用其公开 setter
+    auto getter = model; // Model继承ModelGetter，可直接用其公开setter
 
-    // 纯色纹理 + 材质
+    // 纯色纹理+材质
     TexturePtr tex = CreateSolidTexture(color, alpha);
     if (outSolidTex) *outSolidTex = tex;
     auto material = MaterialPtr(new Material());
@@ -95,18 +95,18 @@ void UpdateSolidTexture(const TexturePtr& tex, const vec3& color, float alpha) {
     getter->SetID("prim_" + std::to_string(reinterpret_cast<uintptr_t>(model)));
     getter->SetName("primitive");
     getter->SetType("model.primitive");
-    // 继承当前场景模型的着色器（白天 generic / 夜晚 night），保证光照风格一致。
-    // GetVshPath 返回的是完整路径，用 Raw 版本直接赋值避免重复加前缀。
+    // 继承当前场景模型的着色器（白天generic/夜晚night），保证光照风格一致。
+    // GetVshPath返回的是完整路径，用Raw版本直接赋值避免重复加前缀。
     if (shaderSource != nullptr &&
         !shaderSource->GetVshPath().empty() && !shaderSource->GetFshPath().empty()) {
         getter->SetShaderPathsRaw(shaderSource->GetVshPath(), shaderSource->GetFshPath());
     } else {
-        // SetShaderPaths 内部会加 VSH_PATH/FSH_PATH 前缀，这里传相对路径
+        // SetShaderPaths内部会加VSH_PATH/FSH_PATH前缀，这里传相对路径
         getter->SetShaderPaths("model/generic.glsl", "model/generic.glsl");
     }
     getter->CreateShader();
 
-    // 包围球 + 就绪标记
+    // 包围球+就绪标记
     model->bounds.Calc(getter->GetMeshes());
     getter->SetMeshMarker().store(true);
     getter->SetLoadingMarker().store(false);

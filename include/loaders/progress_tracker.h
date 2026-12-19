@@ -23,7 +23,7 @@ public:
     void UpdateProgress(ResourceType type, const string& path, float progress);
     void FinishResource(ResourceType type, const string& path);
     
-    // 获取总进度 (0.0 - 1.0)
+    // 获取总进度(0.0-1.0)
     float GetOverallProgress() const;
     
     // 注册进度回调

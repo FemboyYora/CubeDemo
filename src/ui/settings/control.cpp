@@ -6,7 +6,7 @@
 
 namespace CubeDemo::UI {
 
-// 绘制一个分组标题（居中文字 + 两侧横线）
+// 绘制一个分组标题（居中文字+两侧横线）
 static void DrawGroupHeader(const char* label) {
     ImGui::Spacing();
     ImVec2 p = ImGui::GetCursorScreenPos();
@@ -23,7 +23,7 @@ static void DrawGroupHeader(const char* label) {
     ImGui::Spacing();
 }
 
-// 绘制一行按键绑定：操作名 + [按键按钮] + [重置]
+// 绘制一行按键绑定：操作名+ [按键按钮] + [重置]
 static void DrawBindingRow(const char* actionName, BindAction action, float keyBtnW, float labelColW) {
     auto& cfg = Settings::Data();
     int idx = static_cast<int>(action);
@@ -40,7 +40,7 @@ static void DrawBindingRow(const char* actionName, BindAction action, float keyB
 
     bool listening = INPUTS::s_IsListeningBind && INPUTS::s_ListenTarget == action;
 
-    // 按键按钮：监听时金色 [>W<]，平时 [W]
+    // 按键按钮：监听时金色[>W<]，平时[W]
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, US::S(6.0f, 5.0f));
     if (listening) {
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.65f, 0.10f, 0.95f));
@@ -83,7 +83,7 @@ void CtrlSettings::Render() {
     const float keyBtnW = US::S(116.0f);
     const float labelColW = US::S(200.0f); // 操作名列宽，容纳英文长名称，按钮紧随其后
 
-    // ===== 移动 =====
+    // =====移动=====
     DrawGroupHeader(L("settings.control.group_move").c_str());
     DrawBindingRow(Settings::ActionName(BindAction::MoveForward),  BindAction::MoveForward,  keyBtnW, labelColW);
     DrawBindingRow(Settings::ActionName(BindAction::MoveBackward), BindAction::MoveBackward, keyBtnW, labelColW);
@@ -92,7 +92,7 @@ void CtrlSettings::Render() {
     DrawBindingRow(Settings::ActionName(BindAction::Jump),         BindAction::Jump,         keyBtnW, labelColW);
     DrawBindingRow(Settings::ActionName(BindAction::Descend),      BindAction::Descend,      keyBtnW, labelColW);
 
-    // ===== 杂项 / 面板 =====
+    // =====杂项/面板=====
     DrawGroupHeader(L("settings.control.group_misc").c_str());
     DrawBindingRow(Settings::ActionName(BindAction::EditPanel),   BindAction::EditPanel,   keyBtnW, labelColW);
     DrawBindingRow(Settings::ActionName(BindAction::PresetPanel), BindAction::PresetPanel, keyBtnW, labelColW);

@@ -7,7 +7,7 @@ namespace CubeDemo { extern const char* APPLICATION_VERSION; }
 
 namespace CubeDemo::UI {
 
-// 关于页 Logo：把应用图标 PNG 上传为GL纹理，静态缓存，只加载一次
+// 关于页Logo：把应用图标PNG上传为GL纹理，静态缓存，只加载一次
 static ImTextureID GetLogoTex() {
     static ImTextureID tex = []() -> ImTextureID {
         auto img = IL::LoadWindowIcon("../resources/images/icon/Cubewright.png");

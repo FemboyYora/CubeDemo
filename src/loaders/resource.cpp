@@ -36,7 +36,7 @@ void RL::Init(int ioThreads) {
 }
 bool RL::IsIOThread() {
     const TID tid = std::this_thread::get_id();
-    // s_IOThreads只在Init / Shutdown阶段变动，加载期间读取是安全的
+    // s_IOThreads只在Init/Shutdown阶段变动，加载期间读取是安全的
     for (const auto& thread : s_IOThreads) {
         if (thread.get_id() == tid) return true;
     }

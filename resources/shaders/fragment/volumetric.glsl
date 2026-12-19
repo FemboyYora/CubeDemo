@@ -15,7 +15,7 @@ uniform float lightIntensity;
 uniform float lightCutOff;
 uniform float lightOuterCutOff;
 uniform float scatterPower;
-uniform vec2 attenuationFactors; // x: 距离衰减, y: 径向衰减
+uniform vec2 attenuationFactors; // x:距离衰减,y:径向衰减
 uniform float alphaMultiplier;
 uniform float density;
 uniform float scatterAnisotropy;
@@ -32,13 +32,13 @@ void main() {
     float cosOuter = lightOuterCutOff;
     float falloff = clamp((cosTheta - cosOuter) / (cosInner - cosOuter), 0.7, 1.0);
     
-    // 距离衰减 (指数衰减)
+    // 距离衰减(指数衰减)
     float distAtten = 1 - exp(-attenuationFactors.x * distToLight);
     
-    // 径向衰减 (高斯衰减)
+    // 径向衰减(高斯衰减)
     float radialAtten = exp(-attenuationFactors.y * DistToAxis * DistToAxis);
     
-    // 视角相关散射 (Henyey-Greenstein相位函数)
+    // 视角相关散射(Henyey-Greenstein相位函数)
     vec3 viewDir = normalize(viewPos - WorldPos);
     vec3 scatterDir = normalize(lightVec + viewDir);
     float cosScatter = dot(normalize(lightVec), scatterDir);
@@ -50,7 +50,7 @@ void main() {
     // 组合所有效果
     float total = lightIntensity * falloff * distAtten * radialAtten * phase * pow(densityFactor, scatterPower);
     
-    // 白光手电筒特性 (5500K色温)
+    // 白光手电筒特性(5500K色温)
     vec3 coolWhite = vec3(0.95, 0.98, 1.0);
     vec3 beamColor = mix(vec3(1.0, 0.95, 0.9), coolWhite, 0.7) * lightColor;
     

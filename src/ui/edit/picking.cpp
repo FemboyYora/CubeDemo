@@ -12,7 +12,7 @@ namespace CubeDemo {
 
 namespace CubeDemo::UI {
 
-// 射线与球相交：返回最近的正向交点距离，未命中返回 -1
+// 射线与球相交：返回最近的正向交点距离，未命中返回-1
 static float RaySphere(const vec3& origin, const vec3& dir,
                        const vec3& center, float radius) {
     const vec3 oc = origin - center;
@@ -32,8 +32,8 @@ PickResult PickModelAtScreen(float mx, float my, int viewportW, int viewportH) {
     auto* cam = Camera::GetCamera();
     if (!cam || viewportW <= 0 || viewportH <= 0) return result;
 
-    // 屏幕空间拾取：把球心投影到屏幕，按“鼠标到投影圆心的距离 / 屏幕半径”排序。
-    // 排除地形类的超大包围球（草坪 rad~283），否则它会吞掉所有点击。
+    // 屏幕空间拾取：把球心投影到屏幕，按“鼠标到投影圆心的距离/屏幕半径”排序。
+    // 排除地形类的超大包围球（草坪rad~283），否则它会吞掉所有点击。
     const float aspect = float(viewportW) / float(viewportH);
     const glm::mat4 viewProj = cam->GetProjectionMat(aspect) * cam->GetViewMat();
     const float focalY = float(viewportH) * 0.5f / glm::tan(glm::radians(cam->attribute.zoom) * 0.5f);

@@ -31,8 +31,8 @@ void PresetlibPanel::Render(Camera* camera) {
     }
     
     // 布局系统：分割为2列.
-    // 第1列: 左侧面板区域——预设列表(占35%宽度);
-    // 第2列: 右侧面板区域——预设参数面板(宽度自适应);
+    // 第1列:左侧面板区域——预设列表(占35%宽度);
+    // 第2列:右侧面板区域——预设参数面板(宽度自适应);
     ImGui::Columns(2, "PresetColumns", true);
     ImGui::SetColumnWidth(0, ImGui::GetWindowWidth() * 0.35f);
     

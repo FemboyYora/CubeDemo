@@ -15,7 +15,7 @@ namespace CubeDemo { extern SceneMng* SCENE_MNG; }
 namespace CubeDemo::UI {
 
 namespace fs = std::filesystem;
-// Toast 状态（保存/重置成功提示）
+// Toast状态（保存/重置成功提示）
 static float s_ToastTimer = 0.0f;
 static string s_ToastMsg;
 
@@ -60,10 +60,10 @@ void ScenePanel::ClearCurrentScene() {
 static void DoResetScene() {
     auto* scene = SCENE_MNG ? SCENE_MNG->GetCurrentScene() : nullptr;
     if (!scene) return;
-    // 场景管理器以“目录名”为 key，而不是 scene_info.json 里的 id
+    // 场景管理器以“目录名”为key，而不是scene_info.json里的id
     const string id = fs::path(scene->GetSceneInfo().resourcePath).filename().string();
     const fs::path dir = scene->GetSceneInfo().resourcePath;
-    // 删除 data 下与旧位置的存档
+    // 删除data下与旧位置的存档
     std::error_code ec;
     fs::remove(dir / "data" / "editor_state.json", ec);
     fs::remove(dir / "editor_state.json", ec);
@@ -84,7 +84,7 @@ void ScenePanel::Render() {
     ImGui::Separator();
     ImGui::Spacing();
     
-    // 两个按钮平分一行（原来误写成 /0.4 相当于乘 2.5，导致按钮超宽、清除场景看不见）
+    // 两个按钮平分一行（原来误写成/0.4相当于乘2.5，导致按钮超宽、清除场景看不见）
     const float buttonWidth = (ImGui::GetContentRegionAvail().x - ImGui::GetStyle().ItemSpacing.x) / 2.0f;
     
     // 保存场景按钮
@@ -122,7 +122,7 @@ void ScenePanel::Render() {
         ImGui::EndPopup();
     }
 
-    // Toast 计时
+    // Toast计时
     if (s_ToastTimer > 0.0f) s_ToastTimer -= ImGui::GetIO().DeltaTime;
     
     // 场景切换

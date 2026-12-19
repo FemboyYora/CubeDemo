@@ -8,9 +8,9 @@ namespace {
     // 生成棋盘纹理数据
     std::array<unsigned char, 32 * 32 * 3> GenerateCheckerboardData() {
         std::array<unsigned char, 32 * 32 * 3> data{};
-        const unsigned char light[3] = {0xF0, 0xF0, 0xF0};  // 浅色 (浅灰)
-        const unsigned char dark[3] = {0x40, 0x40, 0x40};   // 深色 (深灰)
-        const int cellSize = 4;  // 每个棋格子的大小 (像素)
+        const unsigned char light[3] = {0xF0, 0xF0, 0xF0};  // 浅色(浅灰)
+        const unsigned char dark[3] = {0x40, 0x40, 0x40};   // 深色(深灰)
+        const int cellSize = 4;  // 每个棋格子的大小(像素)
 
         for (int y = 0; y < 32; y++) {
             for (int x = 0; x < 32; x++) {

@@ -10,7 +10,7 @@ namespace CubeDemo::UI {
 // 当前选中的语言索引（由Lang::Current()推断）
 static int s_SelectedLanguage = 0;
 static bool s_LangIndexInited = false;
-// 主题选项直接绑定到 Settings::Data().theme：即时生效，且随"恢复默认"自动刷新
+// 主题选项直接绑定到Settings::Data().theme：即时生效，且随"恢复默认"自动刷新
 
 void GenericSettings::Render() {
     ImGui::TextColored(ImVec4(0.26f, 0.59f, 0.98f, 1.0f), L("settings.generic.title").c_str());
@@ -29,7 +29,7 @@ void GenericSettings::Render() {
         s_LangIndexInited = true;
     }
 
-    // 语言选项显示名（从Lang::Available() 动态扫描得到，显示各语言文件中的language值）
+    // 语言选项显示名（从Lang::Available()动态扫描得到，显示各语言文件中的language值）
     const auto& langs = Lang::Available();
     std::vector<const char*> langNames;
     for (const auto& info : langs) langNames.push_back(info.displayName.c_str());

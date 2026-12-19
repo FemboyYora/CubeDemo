@@ -11,7 +11,7 @@ void SettingPanel::Render(SettingsBridge& bridge) {
         bridge.MenuSize.y - US::S(340.0f)
     ), true);
     
-    // 左侧选项卡区域 (25%宽度)
+    // 左侧选项卡区域(25%宽度)
     ImGui::BeginChild("TabBar", ImVec2(ImGui::GetWindowWidth() * 0.25f, 0), true);
     {
         const char* tabNames[] = {L("settings.tab.audio").c_str(), L("settings.tab.video").c_str(), L("settings.tab.control").c_str(), L("settings.tab.generic").c_str(), L("settings.tab.about").c_str()};
@@ -81,7 +81,7 @@ void SettingPanel::Render(SettingsBridge& bridge) {
     
     ImGui::SameLine();
     
-    // 右侧内容区域 (75%宽度)
+    // 右侧内容区域(75%宽度)
     ImGui::BeginChild("Content", ImVec2(0, 0), true, ImGuiWindowFlags_AlwaysVerticalScrollbar);
     {
         ImGui::PushTextWrapPos();

@@ -14,8 +14,8 @@ namespace CubeDemo::UI::MainMenu {
 
 
 void SceneSelection::Render() {
-    // 左侧场景选择区域 - 调整为25%宽度。
-    // 高度占满从起始位置(窗口40%)到底栏上方的空间，不再固定 0.5 倍窗口高度，
+    // 左侧场景选择区域-调整为25%宽度。
+    // 高度占满从起始位置(窗口40%)到底栏上方的空间，不再固定0.5倍窗口高度，
     // 避免低分辨率下卡片被固定高度裁掉；允许滚动作为内容过多时的兜底。
     const float panelHeight = ImGui::GetWindowHeight() * 0.6f - US::S(90.0f);
     ImGui::BeginChild("SceneSelection",
@@ -41,7 +41,7 @@ void SceneSelection::Render() {
     auto& sceneList = MainMenuBase::m_sceneList;
 
     // 按搜索词过滤，保存原始索引，保证选中映射(m_selectedScene)不因过滤而错位。
-    // 大小写不敏感子串匹配；同时匹配名称/描述/作者/路径，中文按 UTF-8 字节子串匹配。
+    // 大小写不敏感子串匹配；同时匹配名称/描述/作者/路径，中文按UTF-8字节子串匹配。
     std::vector<int> matched;
     matched.reserve(sceneList.size());
     const string keyword = Utils::ToLower(string(search));
@@ -62,8 +62,8 @@ void SceneSelection::Render() {
         return;
     }
 
-    // ===== 卡片尺寸自适应 =====
-    // 面板宽 = 窗口宽 * 25%，但卡片宽原先固定 US::S(CARD_WIDTH)（按屏幕缩放）。
+    // =====卡片尺寸自适应=====
+    // 面板宽=窗口宽* 25%，但卡片宽原先固定US::S(CARD_WIDTH)（按屏幕缩放）。
     // 当程序窗口明显小于屏幕时，面板变窄而卡片不变 → 第二列被面板边界裁掉。
     // 因此卡片宽、高都必须依据面板实际可用空间收敛，保证两列完整可见。
     const ImVec2 avail = ImGui::GetContentRegionAvail();
@@ -73,7 +73,7 @@ void SceneSelection::Render() {
     const float designH = US::S(CARD_HEIGHT);
     const float cellPadX = US::S(CARD_SPACING_X);
     const float colGap = ImGui::GetStyle().ItemSpacing.x;
-    // 两列：2*cardW + 两侧 cell padding + 列间距 <= 可用宽
+    // 两列：2*cardW +两侧cell padding +列间距<=可用宽
     const float fitW = (avail.x - cellPadX * 2.0f - colGap) * 0.5f;
     const float cardW = std::clamp(std::min(designW, fitW), US::S(70.0f), designW);
 
@@ -87,7 +87,7 @@ void SceneSelection::Render() {
     // 增加表格间距（响应式）
     ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, US::S(CARD_SPACING_X, CARD_SPACING_Y));
 
-    // FixedFit：列宽由卡片宽度决定，cardW 已按面板可用宽收敛，不会溢出被裁剪
+    // FixedFit：列宽由卡片宽度决定，cardW已按面板可用宽收敛，不会溢出被裁剪
     if (ImGui::BeginTable("SceneGrid", 2, ImGuiTableFlags_SizingFixedFit)) {
         for (int slot = 0; slot < static_cast<int>(matched.size()); ++slot) {
             if (slot % 2 == 0) {
@@ -100,7 +100,7 @@ void SceneSelection::Render() {
             // 增加卡片间距（响应式）
             ImGui::Dummy(US::S(0.0f, CARD_SPACING_Y / 4));
 
-            // 用原始索引作为卡片 id，保持与预览面板的选中映射一致
+            // 用原始索引作为卡片id，保持与预览面板的选中映射一致
             const int originalIndex = matched[slot];
             SceneCard(sceneList[originalIndex], originalIndex, cardW, cardH);
 

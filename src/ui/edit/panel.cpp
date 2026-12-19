@@ -18,7 +18,7 @@ namespace CubeDemo {
 
 namespace CubeDemo::UI {
 
-// 鼠标拾取后要跳转到的标签页：-1=无 0=场景管理 1=模型列表 2=预制体列表
+// 鼠标拾取后要跳转到的标签页：-1=无0=场景管理1=模型列表2=预制体列表
 static int s_JumpTab = -1;
 
 // 初始化函数
@@ -27,7 +27,7 @@ void EditPanel::Init() {
     ImGuiStyle& style = ImGui::GetStyle();
     m_OriginalStyle = style;
     
-    // 切换场景会重新调用 Init：清空预制体实例记录（对象由场景统一释放，这里只清记录）
+    // 切换场景会重新调用Init：清空预制体实例记录（对象由场景统一释放，这里只清记录）
     Prefabs::ClearInstances();
 
     // 初始化模型列表（切换场景会重新调用，先清空避免旧场景卡片残留与重复）
@@ -44,7 +44,7 @@ void EditPanel::Render(Camera* camera) {
     // 如果不是编辑模式，则返回
     if (!INPUTS::s_isEditMode) return;
 
-    // 每帧捕获当前（已被 BeginFrame 处理过的主题基准）样式，渲染后恢复，
+    // 每帧捕获当前（已被BeginFrame处理过的主题基准）样式，渲染后恢复，
     // 避免切主题后恢复到过期的旧基准造成闪烁。
     m_OriginalStyle = ImGui::GetStyle();
 
@@ -73,7 +73,7 @@ void EditPanel::Render(Camera* camera) {
     const float height = ImGui::GetContentRegionAvail().y;
     const float panel_width = width * 0.25f; // 比例
 
-    // 鼠标点选：在左侧 3D 视口区点击时拾取模型并跳转到对应详情
+    // 鼠标点选：在左侧3D视口区点击时拾取模型并跳转到对应详情
     if (ImGui::IsMouseClicked(0)) {
         const ImVec2 mp = ImGui::GetMousePos();
         const float panelLeft = width - panel_width - 20.0f;
@@ -153,7 +153,7 @@ void EditPanel::CtrlPanel(Camera* camera) {
     // 创建不可折叠的窗口容器
     ImGui::Begin(" ", nullptr, ImGuiWindowFlags_NoCollapse);
     
-    // 拾取模型后需要切到对应标签；GetTabFlag 只在匹配的 tab 上返回 SetSelected 一次
+    // 拾取模型后需要切到对应标签；GetTabFlag只在匹配的tab上返回SetSelected一次
     auto tabFlag = [](int target) -> ImGuiTabItemFlags {
         if (s_JumpTab == target) { s_JumpTab = -1; return ImGuiTabItemFlags_SetSelected; }
         return ImGuiTabItemFlags_None;

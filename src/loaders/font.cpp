@@ -80,7 +80,7 @@ void FL::LoadFonts() {
     ImGuiIO& io = ImGui::GetIO();
     ImFontGlyphRangesBuilder builder;
 
-    // 构建中文字符范围（仅使用 ImWideCharRanges）
+    // 构建中文字符范围（仅使用ImWideCharRanges）
     builder.Clear();
     auto font_config = Utils::JsonConfig::LoadFontConfig(FONT_PATH + string("custom_chars.json"));
     UnicodeRanges(builder, font_config.unicode_ranges);
@@ -101,7 +101,7 @@ void FL::LoadFonts() {
     };
 
     // 加载不同尺寸的字体
-    // 大标题字体 (100px)
+    // 大标题字体(100px)
     largeTitleFont = AddFontWithMergedCN(
         en_font_path, 
         100.0f, 
@@ -113,7 +113,7 @@ void FL::LoadFonts() {
         -4.0f  // 图标垂直偏移
     );
     
-    // 副标题字体 (50px)
+    // 副标题字体(50px)
     subtitleFont = AddFontWithMergedCN(
         en_font_path, 
         50.0f, 
@@ -125,7 +125,7 @@ void FL::LoadFonts() {
         -1.5f  // 图标垂直偏移
     );
     
-    // 标题字体 (40px)
+    // 标题字体(40px)
     headerFont = AddFontWithMergedCN(
         en_font_path, 
         40.0f, 
@@ -137,7 +137,7 @@ void FL::LoadFonts() {
         -1.0f  // 图标垂直偏移
     );
     
-    // 默认字体 (30px)
+    // 默认字体(30px)
     defaultFont = AddFontWithMergedCN(
         en_font_path, 
         30.0f, 
@@ -149,7 +149,7 @@ void FL::LoadFonts() {
         -0.5f  // 图标垂直偏移
     );
     
-    // 设置默认字体. 优先级：默认字体 > 标题字体 > 副标题字体 > 大标题字体
+    // 设置默认字体.优先级：默认字体>标题字体>副标题字体>大标题字体
     io.FontDefault = defaultFont ? defaultFont : headerFont ? headerFont : subtitleFont ? subtitleFont : largeTitleFont;
     
 

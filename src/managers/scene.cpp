@@ -83,7 +83,7 @@ bool SceneMng::PrepareScene(const string& sceneID) {
     return true;
 }
 
-// 切换场景（阻塞版，供 -testload等无UI阶段使用）
+// 切换场景（阻塞版，供-testload等无UI阶段使用）
 void SceneMng::SwitchTo(const string& sceneID) {
     if (!PrepareScene(sceneID)) return;
     try {

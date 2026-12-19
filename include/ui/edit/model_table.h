@@ -4,16 +4,16 @@
 
 namespace CubeDemo::UI {
 
-// 模型列表面板类 (CMTP = CubeDemo::UI::ModelTablePanel)
+// 模型列表面板类(CMTP = CubeDemo::UI::ModelTablePanel)
 class ModelTablePanel {
 public:
-    // 核心渲染函数 - 面板入口点
+    // 核心渲染函数-面板入口点
     static void Render(Camera* camera);
     static void Cleanup();
     // 重新加载当前场景中模型的预览图（模型目录下的preview.png）
     static void LoadPreviews();
-    // 把指定模型渲染到预览区（复用模型列表的 FBO/预览着色器）。
-    // 供预制体编辑页展示几何体预览；调用方需已 BeginChild 并提供合适的内容区大小。
+    // 把指定模型渲染到预览区（复用模型列表的FBO/预览着色器）。
+    // 供预制体编辑页展示几何体预览；调用方需已BeginChild并提供合适的内容区大小。
     static void RenderPreviewFor(Model* model);
     // 通过模型指针选中并跳转到详情二级界面（鼠标点选用）
     static void SelectModelByName(const string& name);

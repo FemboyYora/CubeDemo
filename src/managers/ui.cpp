@@ -52,7 +52,7 @@ void UIMng::RenderLoop(GLFWwindow* window, Camera* camera) {
     // 未保存改动提示（Modal，优先级最高）
     UnsavedDialog::Render();
 
-    // 设置界面是独立 Modal，主菜单与场景中都可打开，故先于主菜单阶段的提前返回渲染
+    // 设置界面是独立Modal，主菜单与场景中都可打开，故先于主菜单阶段的提前返回渲染
     SettingsWindow::Render();
 
     if(MainMenuPanel::s_isMainMenuPhase) return;
@@ -86,7 +86,7 @@ void UIMng::InitImGui() {
     ImGui_ImplOpenGL3_Init("#version 460"); 
 }
 
-// 配置ImGui的样式（theme: 0=深色, 其余=浅色系）
+// 配置ImGui的样式（theme:0=深色,其余=浅色系）
 void UIMng::ConfigureImGuiStyle(int theme) {
     const bool light = (theme != 0);
 
@@ -173,7 +173,7 @@ void UIMng::ConfigureImGuiStyle(int theme) {
 // 切换主题：重新生成样式并更新响应式缩放的基准，避免下一帧被旧基准覆盖
 void UIMng::SetTheme(int theme) {
     s_Theme = theme;
-    // 先把整个样式重置为ImGui默认（未缩放），避免把上一帧 ScaleAllSizes 的结果
+    // 先把整个样式重置为ImGui默认（未缩放），避免把上一帧ScaleAllSizes的结果
     // 当作新基准造成逐帧累积放大；随后套用主题配色并重新捕获干净基准。
     ImGui::StyleColorsDark();
     ConfigureImGuiStyle(theme);
@@ -197,7 +197,7 @@ void UIMng::RenderResolutionError() {
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
-    // 设置文本渲染 (这里使用ImGui作为示例)
+    // 设置文本渲染(这里使用ImGui作为示例)
     ImGui::SetNextWindowPos(ImVec2(0, 0));
     ImGui::SetNextWindowSize(ImVec2(width, height));
     ImGui::Begin("Resolution Error", nullptr, 

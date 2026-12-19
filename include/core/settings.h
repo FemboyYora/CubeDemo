@@ -28,22 +28,22 @@ struct AppSettings {
     bool asyncLoading;          // 异步加载资源（默认开启；关闭为同步安全模式）
     float mouseSensitivity;     // 鼠标灵敏度（相机实际使用值）
     bool invertMouseY;          // 反转鼠标Y轴
-    int theme;                  // 界面主题：0=深色(默认) 1=浅色 2=浅色(Skyhelp风格)
-    std::string language;       // 界面语言代码（如 zh_cn / en_us）
+    int theme;                  // 界面主题：0=深色(默认) 1=浅色2=浅色(Skyhelp风格)
+    std::string language;       // 界面语言代码（如zh_cn/en_us）
     int keys[static_cast<int>(BindAction::Count)]; // 各动作当前按键keycode
 };
 
-// 设置的唯一数据源。UI读写Data()，通过Apply* 推送到各子系统。
+// 设置的唯一数据源。UI读写Data()，通过Apply*推送到各子系统。
 class Settings {
 public:
     static AppSettings& Data();
 
-    // 配置持久化：从 settings.json 载入 / 保存当前设置。
-    // Load 返回是否成功读到配置（失败时保留默认值，不报错中断启动）。
+    // 配置持久化：从settings.json载入/保存当前设置。
+    // Load返回是否成功读到配置（失败时保留默认值，不报错中断启动）。
     static bool Load();
     static bool Save();
 
-    // 恢复默认 / 应用
+    // 恢复默认/应用
     static void Reset();
     static void ResetAndApply(Camera* camera = nullptr);
     static void ApplyVideo();

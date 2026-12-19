@@ -32,7 +32,7 @@ ImagePtr IL::Load(const string& path) {
 
     // 保留源文件通道数解码：强制req_comp=4会让部分RGB纹理颜色异常发白。
     // stb_image返回的内存需用stbi_image_free释放，不能交给unique_ptr<unsigned char[]>。
-    // 这里统一复制到new[] 缓冲区；1/2通道灰度图再展开为RGBA，
+    // 这里统一复制到new[]缓冲区；1/2通道灰度图再展开为RGBA，
     // 避免部分驱动上GL_RG + mipmap崩溃，同时不影响RGB/RGBA纹理的显示。
     unsigned char* raw = stbi_load(
         path.c_str(),
@@ -76,7 +76,7 @@ ImagePtr IL::Load(const string& path) {
 
 ImagePtr IL::LoadWindowIcon(const string& path) {
     auto data = std::make_shared<IL>();
-    // 图标固定RGBA，req_comp=4；flip 已在 Load 中 call_once 设为 false，这里保持一致
+    // 图标固定RGBA，req_comp=4；flip已在Load中call_once设为false，这里保持一致
     unsigned char* raw = stbi_load(path.c_str(), &data->width, &data->height, &data->channels, 4);
     if (!raw) return nullptr; // 图标加载失败不应影响窗口创建
     const size_t bytes = static_cast<size_t>(data->width) * data->height * 4;

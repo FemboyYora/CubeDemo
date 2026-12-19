@@ -33,7 +33,7 @@ void PreviewPanel::Render() {
         m_selectedScene >= 0 && m_selectedScene < static_cast<int>(m_sceneList.size());
     const SceneItem* selected = hasSelection ? &m_sceneList[m_selectedScene] : nullptr;
 
-    // ===== 标题行：左侧标题，右侧主操作按钮 =====
+    // =====标题行：左侧标题，右侧主操作按钮=====
     const ImVec2 headerPos = ImGui::GetCursorPos();
     const float headerWidth = ImGui::GetContentRegionAvail().x;
     const ImVec2 loadButtonSize(US::S(200.0f), US::S(48.0f));
@@ -112,13 +112,13 @@ void PreviewPanel::Render() {
     if (selected) {
         const auto& scene = *selected;
 
-        // ===== 左右两栏：左侧预览图(约42%)，右侧文字信息 =====
+        // =====左右两栏：左侧预览图(约42%)，右侧文字信息=====
         const float totalW = ImGui::GetContentRegionAvail().x;
         const float contentH = ImGui::GetContentRegionAvail().y;
         const float imageColW = totalW * 0.42f;
         const float infoColW = totalW - imageColW - ImGui::GetStyle().ItemSpacing.x;
 
-        // ---------- 左栏：预览图 ----------
+        // ----------左栏：预览图----------
         ImGui::BeginChild("PreviewImageCol", ImVec2(imageColW, contentH), false,
             ImGuiWindowFlags_NoScrollbar);
         {
@@ -147,7 +147,7 @@ void PreviewPanel::Render() {
 
         ImGui::SameLine();
 
-        // ---------- 右栏：文字信息 ----------
+        // ----------右栏：文字信息----------
         ImGui::BeginChild("PreviewInfoCol", ImVec2(infoColW, contentH), false,
             ImGuiWindowFlags_NoScrollbar);
         {

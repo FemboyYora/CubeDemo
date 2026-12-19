@@ -43,7 +43,7 @@ bool WrappedButton(const char* label, const ImVec2& size_arg) {
     const float lineHeight = ImGui::GetTextLineHeight();
     // 用WrapText计算行数（临时计算，不绘制）
     const char* textBegin = label;
-    const char* textEnd = nullptr; // 以 '\0' 结尾
+    const char* textEnd = nullptr; // 以'\0'结尾
     float totalHeight = ImGui::CalcTextSize(textBegin, textEnd, true, wrapWidth).y;
     float textY = textMin.y + (textMax.y - textMin.y - totalHeight) * 0.5f;
     if (textY < textMin.y) textY = textMin.y;

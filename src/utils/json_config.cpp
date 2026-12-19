@@ -28,7 +28,7 @@ FontConfig JsonConfig::LoadFontConfig(const string& config_path) {
 
     FontConfig font_config;
 
-    // 仅解析 ImWideCharRanges（CustomChars 已废弃）
+    // 仅解析ImWideCharRanges（CustomChars已废弃）
     const auto& ranges = config["ImWideCharRanges"];
 
     // 基础拉丁字符
@@ -117,7 +117,7 @@ std::vector<ModelConfig> JsonConfig::LoadModelConfig(const string& config_path) 
     json config = GetFileData(config_path);
     std::vector<ModelConfig> model_configs;
 
-    // 模型资源根目录 = 本配置文件所在目录（如 <场景>/models/），
+    // 模型资源根目录=本配置文件所在目录（如<场景>/models/），
     // 这样模型文件与纹理都从场景自带的models目录加载。
     const string baseDir = fs::path(config_path).parent_path().generic_string() + "/";
 

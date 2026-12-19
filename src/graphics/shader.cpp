@@ -11,9 +11,9 @@ namespace fs = std::filesystem;
 namespace CubeDemo {
 
 namespace {
-    // GLSL标准没有 #include，这里在CPU侧做一个轻量预处理器。
-    // 支持：#include "相对路径.glsl"（相对当前文件目录，可递归）、#pragma once（去重）。
-    // 注意：#version 必须是着色器第一条有效指令，故被include的库文件不要写 #version。
+    // GLSL标准没有#include，这里在CPU侧做一个轻量预处理器。
+    // 支持：#include"相对路径.glsl"（相对当前文件目录，可递归）、#pragma once（去重）。
+    // 注意：#version必须是着色器第一条有效指令，故被include的库文件不要写#version。
     string LoadWithIncludes(const fs::path& filePath,
                             std::set<string>& included,
                             std::set<string>& stack) {
@@ -22,7 +22,7 @@ namespace {
         // #pragma once：同一编译单元内只展开一次
         if (included.count(normalized)) return "\n";
 
-        // 防循环 include
+        // 防循环include
         if (stack.count(normalized)) {
             std::cerr << "[ERROR_SHADER] 循环 include: " << normalized << std::endl;
             return "\n";
@@ -41,7 +41,7 @@ namespace {
         stack.insert(normalized);
 
         while (std::getline(file, line)) {
-            // 识别 #pragma once
+            // 识别#pragma once
             string t = line;
             size_t a = t.find_first_not_of(" \t");
             if (a != string::npos) {
@@ -51,7 +51,7 @@ namespace {
                 if (t == "#pragma once") { hasPragmaOnce = true; continue; }
             }
 
-            // 识别 #include "xxx"
+            // 识别#include"xxx"
             const string inc = "#include";
             a = t.find_first_not_of(" \t");
             if (a == 0 && t.compare(0, inc.size(), inc) == 0 &&
@@ -60,7 +60,7 @@ namespace {
                 size_t q2 = (q1 == string::npos) ? string::npos : t.find('"', q1 + 1);
                 if (q1 != string::npos && q2 != string::npos) {
                     string rel = t.substr(q1 + 1, q2 - q1 - 1);
-                    // 参数化 include 不支持：给出明确报错，避免静默出错
+                    // 参数化include不支持：给出明确报错，避免静默出错
                     if (rel.find('$') != string::npos || rel.find("${") != string::npos) {
                         std::cerr << "[ERROR_SHADER] 不支持参数化 include: " << rel << std::endl;
                         result += "\n";

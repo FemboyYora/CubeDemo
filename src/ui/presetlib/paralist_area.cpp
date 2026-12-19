@@ -12,7 +12,7 @@ static Prefabs::PresetParams s_Params;
 void ParalistArea::LoadPreset(int index) {
     const auto& presets = Prefabs::AllPresets();
     if (index < 0 || index >= static_cast<int>(presets.size())) return;
-    // 光源用较小 scale，几何体用 1
+    // 光源用较小scale，几何体用1
     s_Params = Prefabs::PresetParams{};
     s_Params.scale = vec3(1.0f);
     s_Params.baseColor = vec4(1.0f);
@@ -39,13 +39,13 @@ void ParalistArea::Render() {
     ImGui::BeginChild("ParamsArea", ImVec2(0, -ImGui::GetFrameHeightWithSpacing() * 1.8), true);
     TransformSection();
     ColorSection();
-    // 着色器设置 / 物理材质 / 高级设置：PBR 与物理尚未实现，暂不展示
+    // 着色器设置/物理材质/高级设置：PBR与物理尚未实现，暂不展示
     ImGui::EndChild();
 
     ActionButtons();
 }
 
-// 位置输入缓冲（"-" 表示相对相机前方，输入三个数字则为绝对坐标）
+// 位置输入缓冲（"-"表示相对相机前方，输入三个数字则为绝对坐标）
 static char s_PosBuf[64] = "-";
 static bool s_LockScale = true;
 static bool s_LockRotation = true;
@@ -86,7 +86,7 @@ static void LockedDrag3(const char* id, vec3& v, float speed, float min, float m
 void ParalistArea::TransformSection() {
     if (ImGui::CollapsingHeader(L("preset.transform").c_str(), ImGuiTreeNodeFlags_DefaultOpen)) {
         ImGui::Spacing();
-        // 位置：纯输入框，"-" 表示相对相机前方
+        // 位置：纯输入框，"-"表示相对相机前方
         ImGui::Text(L("edit.position").c_str());
         ImGui::SameLine();
         ImGui::TextDisabled(L("preset.pos_hint").c_str());
@@ -103,14 +103,14 @@ void ParalistArea::TransformSection() {
         }
 
         ImGui::Spacing();
-        // 缩放 + 锁定比例
+        // 缩放+锁定比例
         ImGui::Text(L("edit.scale").c_str());
         ImGui::SameLine();
         ImGui::Checkbox(L("preset.lock_ratio").c_str(), &s_LockScale);
         LockedDrag3("##Scale", s_Params.scale, 0.01f, 0.01f, 10.0f, "%.2f", s_LockScale);
 
         ImGui::Spacing();
-        // 旋转 + 锁定（光源现在也支持旋转）
+        // 旋转+锁定（光源现在也支持旋转）
         ImGui::Text(L("edit.rotation").c_str());
         ImGui::SameLine();
         ImGui::Checkbox(L("preset.lock_axes").c_str(), &s_LockRotation);

@@ -56,7 +56,7 @@ public:
     // 绘制指定LOD层级（0=原始，>0为简化级）。纹理/材质在所有层级间共享。
     void Draw(Shader* shader, int lodLevel) const;
     void UpdateTextures(const TexPtrArray& newTextures);
-    // 更新所有顶点的自发光颜色并刷新 VBO（主线程调用）
+    // 更新所有顶点的自发光颜色并刷新VBO（主线程调用）
     void UpdateEmitColor(const vec3& color);
     // 在主线程创建VAO/VBO/EBO并上传顶点数据（异步加载时由主线程回调调用）
     void UploadGL();
@@ -85,6 +85,6 @@ private:
     mutable std::mutex m_TextureMutex;
     MaterialPtr m_Material; // 网格材质
     UnsignedArray m_Indices;
-    std::vector<LODGeometry> m_LODs; // 简化层级：m_LODs[0] 对应LOD1
+    std::vector<LODGeometry> m_LODs; // 简化层级：m_LODs[0]对应LOD1
 };
 }   // namespace CubeDemo

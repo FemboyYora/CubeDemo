@@ -23,15 +23,15 @@ public:
     static const string& Current() { return s_Current; }
 
     // 支持的语言列表（用于设置界面下拉框）
-    // 由 resources/lang/*.lang 动态扫描得到：code 为文件名（不含扩展名），
-    // displayName 为文件内 language= 的值。新增语言只需放入符合格式的 .lang 文件。
+    // 由resources/lang/*.lang动态扫描得到：code为文件名（不含扩展名），
+    // displayName为文件内language=的值。新增语言只需放入符合格式的.lang文件。
     struct LanguageInfo {
         string code;
         string displayName;
     };
     static const std::vector<LanguageInfo>& Available();
 
-    // 格式化查询：把文本中的 {0} {1} ... 依次替换为参数
+    // 格式化查询：把文本中的{0} {1} ...依次替换为参数
     template<typename... Args>
     static string Fmt(const string& key, Args&&... args) {
         string text = Get(key);
@@ -59,7 +59,7 @@ private:
 
 } // namespace CubeDemo
 
-// 便捷宏：L("some.key") 返回const string&
+// 便捷宏：L("some.key")返回const string&
 #define L(key) CubeDemo::Lang::Get(key)
-// 格式化宏：LF("key", arg0, arg1...)
+// 格式化宏：LF("key",arg0,arg1...)
 #define LF(key, ...) CubeDemo::Lang::Fmt(key, __VA_ARGS__)

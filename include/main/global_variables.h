@@ -1,10 +1,10 @@
 // include/main/global_variables.h
 #pragma once
 
-// 注意: 该头文件必须要在init_inc.h下面包含
+// 注意:该头文件必须要在init_inc.h下面包含
 
 namespace CubeDemo {
-// 全局变量 (生命周期是到程序结束)
+// 全局变量(生命周期是到程序结束)
 ModelPtrArray MODEL_POINTERS;
 
 // 管理器

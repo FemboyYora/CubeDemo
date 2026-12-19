@@ -24,7 +24,7 @@ float MONITOR::GetMemoryUsageMB() {
     return -1.0f;
 }
 
-// 获取CPU信息(型号, 时钟频率, 核心数)
+// 获取CPU信息(型号,时钟频率,核心数)
 CPUInfo MONITOR::GetCPUInfo() {
     CPUInfo info;
 

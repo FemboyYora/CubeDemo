@@ -12,7 +12,7 @@ public:
     // 添加分辨率错误渲染方法
     static void RenderResolutionError();
 
-    // 主题：0=深色(默认) 1=浅色 2=浅色(Skyhelp风格，暂用浅色配色)
+    // 主题：0=深色(默认) 1=浅色2=浅色(Skyhelp风格，暂用浅色配色)
     static void SetTheme(int theme);
     static int GetTheme() { return s_Theme; }
     static bool IsLightTheme() { return s_Theme != 0; }

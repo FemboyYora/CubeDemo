@@ -15,7 +15,7 @@ static Vertex MakeVertex(vec3 pos, vec3 normal, vec2 uv) {
 }
 
 PrimitiveData MakeCube() {
-    // 六个面，每面独立顶点以获得正确法线与 UV
+    // 六个面，每面独立顶点以获得正确法线与UV
     struct Face { vec3 n; vec3 u; vec3 v; };
     const vec3 X(1,0,0), Y(0,1,0), Z(0,0,1);
     const Face faces[] = {
@@ -26,7 +26,7 @@ PrimitiveData MakeCube() {
     PrimitiveData d;
     unsigned base = 0;
     for (const auto& f : faces) {
-        // 四角：中心 ±u/2 ±v/2，面位于 n*0.5
+        // 四角：中心 ±u/2±v/2，面位于n*0.5
         const vec3 c = f.n * 0.5f;
         const vec3 corners[4] = {
             c - f.u*0.5f - f.v*0.5f,

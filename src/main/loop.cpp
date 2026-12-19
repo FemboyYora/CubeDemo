@@ -16,11 +16,11 @@ namespace CubeDemo {
 extern SceneMng* SCENE_MNG;
 extern bool RAY_TRACING_ENABLED, RT_DEBUG;
 
-/* ---------------- 程序主循环 -------------- */
+/* ----------------程序主循环-------------- */
 
 void MainLoop(GLFWwindow* window, Camera* camera) {
 
-    // 调试用：命令行 -testload时自动加载测试场景，绕过GUI交互
+    // 调试用：命令行-testload时自动加载测试场景，绕过GUI交互
     extern bool DEBUG_TEST_LOAD;
     extern string DEBUG_TEST_SCENE;
     if (DEBUG_TEST_LOAD && SCENE_MNG) {
@@ -72,7 +72,7 @@ void MainLoop(GLFWwindow* window, Camera* camera) {
         /* 结束帧 */
         end_frame_handling(window);
 
-        // 每120帧输出一次LOD分层统计（仅在 -debug2下）
+        // 每120帧输出一次LOD分层统计（仅在-debug2下）
         if (DEBUG_INFO_LV > 1 && ++lodReportFrame % 120 == 0)
             LODStats::Report(DEBUG_INFO_LV);
     }
@@ -95,11 +95,11 @@ void rendering_judgment(GLFWwindow* window, Camera* camera) {
 
     // 是否处于主菜单阶段
     if (UI::MainMenuPanel::s_isMainMenuPhase) {
-        // 主菜单阶段不经过 UIMng::RenderLoop，需单独渲染未保存提示弹窗
+        // 主菜单阶段不经过UIMng::RenderLoop，需单独渲染未保存提示弹窗
         UI::UnsavedDialog::Render();
         UI::MainMenuPanel::Render();
         UI::LoadingScreen::RenderMainMenuBar();
-        // 设置界面是独立 Modal，主菜单阶段也需渲染（帮助菜单可打开它）
+        // 设置界面是独立Modal，主菜单阶段也需渲染（帮助菜单可打开它）
         UI::SettingsWindow::Render();
         return;
     }
@@ -116,7 +116,7 @@ void rendering_judgment(GLFWwindow* window, Camera* camera) {
     render_scene(window, camera);
 }
 
-/* <------------ 渲  染  循  环 ------------> */
+/* <------------渲  染  循  环------------> */
 void render_scene(GLFWwindow* window, Camera* camera) {
     // GLSL渲染路径
     if(auto* scene = SCENE_MNG->GetCurrentScene()) scene->Render(window, camera);

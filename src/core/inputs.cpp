@@ -51,10 +51,10 @@ void INPUTS::SetPaused(GLFWwindow* window, bool paused) {
 }
 
 void INPUTS::ProcPanelKeys(GLFWwindow* window) {
-    // 设置界面等 UI 模态打开时，屏蔽全局快捷键（含 ESC 暂停切换），交由模态自身处理
+    // 设置界面等UI模态打开时，屏蔽全局快捷键（含ESC暂停切换），交由模态自身处理
     if (s_UiModalOpen) return;
 
-    // 处理面板切换按键（暂停界面下不响应 E/C/F3，只保留 ESC 恢复）
+    // 处理面板切换按键（暂停界面下不响应E/C/F3，只保留ESC恢复）
     if (!s_isScenePaused) {
         for (auto& pair : s_PanelkeyMap) {
             int key = pair.first;

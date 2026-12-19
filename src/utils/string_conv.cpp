@@ -92,7 +92,7 @@ string StringConvertor::Native_to_U8(const string& str) {
 }
 
 #else
-// macOS/Linux实现 (使用标准库)
+// macOS/Linux实现(使用标准库)
 
 wstring StringConvertor::U8_to_Wstring(const string& str) {
     // 禁用弃用警告

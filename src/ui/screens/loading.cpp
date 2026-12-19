@@ -75,7 +75,7 @@ void LoadingScreen::Tick() {
         }
         case Phase::Finalize: {
             MIL::EndLoad();
-            // 恢复场景编辑状态（模型变换 + 预制体实例）
+            // 恢复场景编辑状态（模型变换+预制体实例）
             if (auto* scene = SCENE_MNG->GetCurrentScene()) {
                 Prefabs::ClearInstances();
                 Prefabs::ResetCameraForScene(scene->GetSceneInfo().resourcePath, Camera::GetCamera());
@@ -122,7 +122,7 @@ string PercentageOverlay(float progress) {
 }
 } // namespace
 
-// 场景内切换：整屏纯深色 + 正中央“加载中”与进度条
+// 场景内切换：整屏纯深色+正中央“加载中”与进度条
 void LoadingScreen::RenderFullscreen() {
     ImGuiIO& io = ImGui::GetIO();
     ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));

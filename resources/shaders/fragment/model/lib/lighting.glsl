@@ -1,9 +1,9 @@
 // resources/shaders/fragment/model/lib/lighting.glsl
-// 公共光照库：所有光源的定义与计算。场景着色器 #include 本文件即可复用。
-// 由 Shader::Load 的 #include 预处理器在 CPU 侧展开，故此处不写 #version。
+// 公共光照库：所有光源的定义与计算。场景着色器#include本文件即可复用。
+// 由Shader::Load的#include预处理器在CPU侧展开，故此处不写#version。
 #pragma once
 
-// 每类光源上限与数量（由 Model::UseShaders 设置）
+// 每类光源上限与数量（由Model::UseShaders设置）
 #define LGP_MAX_LIGHTS 16
 uniform int dir_count;
 uniform int point_count;
@@ -59,7 +59,7 @@ struct SkyLight {
 };
 uniform SkyLight sky_lights[LGP_MAX_LIGHTS];
 
-// 矩形面光（由两个切向量 + 半宽高定义）
+// 矩形面光（由两个切向量+半宽高定义）
 struct AreaLight {
     vec3 position;
     vec3 direction;
@@ -71,7 +71,7 @@ struct AreaLight {
 };
 uniform AreaLight area_lights[LGP_MAX_LIGHTS];
 
-// Blinn-Phong 单项光照
+// Blinn-Phong单项光照
 vec3 LGP_BlinnPhong(vec3 lightDir, vec3 ambient, vec3 diffuseColor, vec3 specularColor,
                     vec3 normal, vec3 viewDir, float shininess) {
     float diff = max(dot(normal, lightDir), 0.0);
@@ -80,7 +80,7 @@ vec3 LGP_BlinnPhong(vec3 lightDir, vec3 ambient, vec3 diffuseColor, vec3 specula
     return ambient + diffuseColor * diff + specularColor * spec;
 }
 
-// 矩形面光：4x4 采样近似面积积分
+// 矩形面光：4x4采样近似面积积分
 vec3 LGP_Area(AreaLight light, vec3 normal, vec3 viewDir, vec3 fragPos, float shininess) {
     vec3 total = vec3(0.0);
     const int N = 4;
@@ -102,11 +102,11 @@ vec3 LGP_Area(AreaLight light, vec3 normal, vec3 viewDir, vec3 fragPos, float sh
 }
 
 // 统一光照计算：
-//   albedo       = 纹理颜色
-//   ambientBase  = 基础环境光
-//   exposure     = 整体曝光缩放
-//   ambientScale = 各光源 ambient 分量的缩放（夜晚场景调低以压暗环境，直接光保持不变）
-//   tint         = 环境光色调（夜晚可给冷蓝，白天给白）
+//   albedo       =纹理颜色
+//   ambientBase  =基础环境光
+//   exposure     =整体曝光缩放
+//   ambientScale =各光源ambient分量的缩放（夜晚场景调低以压暗环境，直接光保持不变）
+//   tint         =环境光色调（夜晚可给冷蓝，白天给白）
 // 场景着色器可在结果上再做色调/雾等后处理。
 vec3 LGP_ComputeLightingEx(vec3 albedo, vec3 normal, vec3 viewDir, vec3 fragPos,
                            vec3 emitColor, float ambientBase, float exposure,

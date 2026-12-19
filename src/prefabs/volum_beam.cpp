@@ -142,10 +142,10 @@ void VolumBeam::Render(Camera* camera, SL* spot_light) {
 
     VolumShader->Use();
     
-    // 根据距离动态调整分段数 (LOD)
+    // 根据距离动态调整分段数(LOD)
     VolumShader->SetInt("segments", 64);
     
-    // 绘制体积光束 (使用几何着色器)
+    // 绘制体积光束(使用几何着色器)
     glBindVertexArray(coneVAO);
     glDrawArrays(GL_POINTS, 0, 1); // 仅绘制一个点
     glBindVertexArray(0);
@@ -155,8 +155,8 @@ void VolumBeam::Render(Camera* camera, SL* spot_light) {
 }
 
 /* 光束变换矩阵
-    最终矩阵 = 平移矩阵 * 旋转矩阵 * 缩放矩阵
-            = 先缩放 → 再旋转 → 最后平移
+    最终矩阵=平移矩阵*旋转矩阵*缩放矩阵
+            =先缩放 → 再旋转 → 最后平移
 */
 mat4 VolumBeam::CalcTransform(SL* spot_light) {
 
@@ -182,12 +182,12 @@ mat4 VolumBeam::CalcTransform(SL* spot_light) {
 }
 
 /* 光锥几何体的创建
-    底面圆周顶点参数方程: x = rad*cosθ; y = 0; z = rad*sin θ;
-        θ= 2π*index / segments;
-        index = 0, 1, 2, ..., segments - 1
+    底面圆周顶点参数方程:x = rad*cosθ;y = 0;z = rad*sinθ;
+        θ= 2π*index/segments;
+        index = 0,1,2, ...,segments-1
 
-    每个侧面三角形由底面两个相邻点和圆锥顶点构成: 
-        indices={ i, (i+1) mod segments, segments }
+    每个侧面三角形由底面两个相邻点和圆锥顶点构成:
+        indices={i, (i+1) mod segments,segments}
 */
 // 创建光锥几何体
 void VolumBeam::CreateLightCone(float radius, float height) {
@@ -240,7 +240,7 @@ void VolumBeam::CreateLightCone(float radius, float height) {
     glBindVertexArray(0);
 }
 
-// 创建体积光着色器 (添加几何着色器)
+// 创建体积光着色器(添加几何着色器)
 void VolumBeam::CreateVolumShader() {
     VolumShader = new Shader(
         VSH_PATH + string("volumetric.glsl"),

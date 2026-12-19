@@ -12,13 +12,13 @@ namespace CubeDemo::Managers {
 ModelGetter::ModelGetter(::CubeDemo::Model* model)
     : m_owner(model) {}
 
-/* ----------- Setters ----------- */
+/* -----------Setters----------- */
 const void ModelGetter::InitModelAttri(const Utils::ModelConfig& config) {
-    // ID, 名字, 类型名, 路径
+    // ID,名字,类型名,路径
     m_owner->m_ID = config.id;
     m_owner->m_Name = config.name;
     m_owner->m_Type = config.type;
-    // 自定义模型预制体传入的是完整路径（已含 VSH_PATH/FSH_PATH），避免重复拼接
+    // 自定义模型预制体传入的是完整路径（已含VSH_PATH/FSH_PATH），避免重复拼接
     m_owner->m_vshPath = config.vsh_path.rfind(VSH_PATH, 0) == 0 ? config.vsh_path : VSH_PATH + config.vsh_path;
     m_owner->m_fshPath = config.fsh_path.rfind(FSH_PATH, 0) == 0 ? config.fsh_path : FSH_PATH + config.fsh_path;
     m_owner->m_IconPath = config.icon_path.empty() ? string()
@@ -30,7 +30,7 @@ const void ModelGetter::InitModelAttri(const Utils::ModelConfig& config) {
     m_owner->m_LODConfig.ratios = config.lod_ratios;
     m_owner->m_LODConfig.thresholds = config.lod_thresholds;
 
-    // transform三要素(位置, 旋转, 缩放)
+    // transform三要素(位置,旋转,缩放)
     m_owner->m_PosCopy = m_owner->m_Position = config.position;
 
     m_owner->m_RotCopy.x = m_owner->m_Rotation.x = config.rotation.x;
@@ -89,7 +89,7 @@ const void ModelGetter::SetModelMatrix(const mat4& matrix) {
     m_owner->m_ModelMatrix = matrix;
 }
 
-/* ----------- Getters ----------- */
+/* -----------Getters----------- */
 const string ModelGetter::GetID() const {
     return m_owner->m_ID;
 }

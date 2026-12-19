@@ -13,7 +13,7 @@
 
 namespace CubeDemo::UI {
 
-// 单个菜单大按钮：渐变卡片 + 左侧图标 + 文字，悬停高亮，主题感知
+// 单个菜单大按钮：渐变卡片+左侧图标+文字，悬停高亮，主题感知
 static bool DrawMenuButton(const char* id, const char* icon, const char* label, ImVec2 size, ImU32 accent) {
     ImGui::PushID(id);
     ImVec2 pos = ImGui::GetCursorScreenPos();
@@ -29,7 +29,7 @@ static bool DrawMenuButton(const char* id, const char* icon, const char* label, 
     // 左侧强调竖条
     dl->AddRectFilled(pos, ImVec2(pos.x + US::S(5.0f), max.y), accent, r, ImDrawFlags_RoundCornersLeft);
 
-    // 图标 + 文字（用副标题字体放大字号，避免按钮空旷）
+    // 图标+文字（用副标题字体放大字号，避免按钮空旷）
     ImGui::PushFont(FL::GetSubtitleFont(), 0.0f);
     ImVec2 iconSz = ImGui::CalcTextSize(icon);
     ImVec2 textSz = ImGui::CalcTextSize(label);
@@ -48,7 +48,7 @@ static bool DrawMenuButton(const char* id, const char* icon, const char* label, 
 }
 
 void PausePanel::Render(GLFWwindow* window) {
-    // 设置/未保存提示打开时让位，避免两个 Modal 同时抢占（会导致弹窗闪一下就消失）
+    // 设置/未保存提示打开时让位，避免两个Modal同时抢占（会导致弹窗闪一下就消失）
     if (SettingsWindow::IsOpen()) return;
     if (UnsavedDialog::IsOpen()) return;
 
@@ -123,7 +123,7 @@ void PausePanel::DrawMenuButtons(GLFWwindow* window) {
     const float btnH = US::S(64.0f);
     const float gap = US::S(12.0f);
     const float startX = US::S(80.0f);
-    // 每个按钮显式定位 X/Y，避免 InvisibleButton 推进光标导致后续按钮错位
+    // 每个按钮显式定位X/Y，避免InvisibleButton推进光标导致后续按钮错位
     auto placeBtn = [&](int index) {
         ImGui::SetCursorPos(ImVec2(startX, US::S(268.0f) + index * (btnH + gap)));
     };

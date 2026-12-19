@@ -4,7 +4,7 @@
 
 namespace CubeDemo::Prefabs::Lights::Mapper {
 
-// 基础映射模板 - 使用类型特化确保安全
+// 基础映射模板-使用类型特化确保安全
 template<typename T>
 void MapLightData(const json& j, T& data) {
     // 通用属性（除BeamEffects外的所有光源共有）

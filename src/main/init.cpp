@@ -6,7 +6,7 @@
 
 namespace CubeDemo {
 
-// 自动加载测试场景标志与场景名（仅 -testload调试参数置位）
+// 自动加载测试场景标志与场景名（仅-testload调试参数置位）
 bool DEBUG_TEST_LOAD = false;
 string DEBUG_TEST_SCENE = "Flat-Grassland";
 
@@ -30,12 +30,12 @@ GLFWwindow* Init(int argc, char* argv[]) {
 
     SCENE_MNG->Init();      // 场景管理器
     UIMng::Init();          // GUI（此处创建ImGui上下文）
-    // 应用主题：UIMng::Init() 已按 Data().theme 配置了初始样式，这里同步响应式基准
+    // 应用主题：UIMng::Init()已按Data().theme配置了初始样式，这里同步响应式基准
     UIMng::SetTheme(Settings::Data().theme);
-    // 应用设置：必须在UIMng::Init() 之后，因为ApplyVideo会使用ImGui::GetIO()
+    // 应用设置：必须在UIMng::Init()之后，因为ApplyVideo会使用ImGui::GetIO()
     Settings::ApplyAll(Camera::GetCamera());
 
-    /* ---------- 结束 ------------ */
+    /* ----------结束------------ */
     std::cout << "[INITER] 初始化阶段结束\n" << std::endl;
 
     // 返回窗口
@@ -50,18 +50,18 @@ void parsing_arguments(int argc, char* argv[]) {
         
         if(arg == "-sync") {
             // debug安全模式：关闭异步加载。设置项也同步置位，
-            // 避免Init末尾的Settings::ApplyAll() 把模式又改回异步。
+            // 避免Init末尾的Settings::ApplyAll()把模式又改回异步。
             DEBUG_SYNC_MODE = true;
             Settings::Data().asyncLoading = false;
         }
-        if(arg == "-debug1") DEBUG_INFO_LV = 1; // 调试信息详细等级: 1
-        if(arg == "-debug2") DEBUG_INFO_LV = 2; // 调试信息详细等级: 2
+        if(arg == "-debug1") DEBUG_INFO_LV = 1; // 调试信息详细等级:1
+        if(arg == "-debug2") DEBUG_INFO_LV = 2; // 调试信息详细等级:2
         if(arg == "-nolod") DEBUG_LOD_ENABLED = false; // 关闭LOD（性能对比用）
         if(arg == "-testload") { DEBUG_TEST_LOAD = true; DEBUG_TEST_SCENE = "Flat-Grassland"; }
         if(arg.rfind("-testload=", 0) == 0) { DEBUG_TEST_LOAD = true; DEBUG_TEST_SCENE = arg.substr(10); }
     }
 }
-// 程序核心初始化(如GLFW, GLAD, ThreadModules, etc.)
+// 程序核心初始化(如GLFW,GLAD,ThreadModules,etc.)
 void init_program_core() {
 
     // 分配线程数量：默认异步模式用CPU核心数，同步安全模式只需1个
@@ -70,7 +70,7 @@ void init_program_core() {
     const unsigned int MAX_THREADS = DEBUG_SYNC_MODE ? 1 : cores;
     CubeDemo::Loaders::Resource::Init(MAX_THREADS);
 
-/* ---------- OpenGL检查 ------------ */
+/* ----------OpenGL检查------------ */
     if (!glfwInit()) {
         std::cerr << "[INITER_ERROR] GLFW初始化失败" << std::endl;
         exit(EXIT_FAILURE);

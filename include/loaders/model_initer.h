@@ -14,10 +14,10 @@ class ModelIniter {
 public:
     inline static bool s_isInitPhase = false;
 
-    // 一次性阻塞加载（保留给 -testload / 无UI的启动阶段使用）
+    // 一次性阻塞加载（保留给-testload/无UI的启动阶段使用）
     static void InitModels();
 
-    /* ---------- 可分帧推进的加载接口（加载条用，全部在主线程调用） ---------- */
+    /* ----------可分帧推进的加载接口（加载条用，全部在主线程调用）---------- */
     static bool BeginLoad();
     static bool TickLoad();
     static void EndLoad();

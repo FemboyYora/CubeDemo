@@ -41,7 +41,7 @@ if(NOT PDT_L_DIR MATCHES "/$" )
     set(PDT_L_DIR "${PDT_L_DIR}/")
 endif()
 
-# TinyBVH：header-only 的 BVH 构建与遍历库（路径追踪使用）
+# TinyBVH：header-only的BVH构建与遍历库（路径追踪使用）
 if(NOT EXISTS "${PDT_I_DIR}tinybvh/tiny_bvh.h")
     message(FATAL_ERROR "未找到 TinyBVH: ${PDT_I_DIR}tinybvh/tiny_bvh.h")
 endif()

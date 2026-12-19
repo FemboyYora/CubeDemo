@@ -33,8 +33,8 @@ bool CMTP::s_FBO_Inited = false;
 
 // 重新加载当前场景中模型的预览图
 // 预览图统一使用模型目录下的preview.png（仅支持方形图），按以下顺序查找：
-//   1. resources/scenes/<当前场景>/models/<模型文件夹>/preview.png
-//   2. resources/prefabs/<模型文件夹>/preview.png（预设库回退）
+//   1.resources/scenes/<当前场景>/models/<模型文件夹>/preview.png
+//   2.resources/prefabs/<模型文件夹>/preview.png（预设库回退）
 void CMTP::LoadPreviews() {
     // 释放上一场景的预览纹理
     s_PreviewTextures.clear();
@@ -68,7 +68,7 @@ void CMTP::LoadPreviews() {
 
 void CMTP::Render(Camera* camera) {
 
-    // 创建窗口容器 - 模型列表和详情共享的容器
+    // 创建窗口容器-模型列表和详情共享的容器
     ImGui::BeginChild("PresetTableContainer", ImVec2(0, 0), true);
     
     // 状态驱动渲染：根据是否有选中的模型决定显示内容
@@ -79,7 +79,7 @@ void CMTP::Render(Camera* camera) {
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x * 0.7f);
         ImGui::InputTextWithHint("##Search", (string(ICON_FA_SEARCH " ") + L("edit.search_model")).c_str(), searchFilter, IM_ARRAYSIZE(searchFilter));
 
-        // 大小写不敏感子串过滤（中文按 UTF-8 字节子串匹配）
+        // 大小写不敏感子串过滤（中文按UTF-8字节子串匹配）
         const string keyword = Utils::ToLower(string(searchFilter));
         std::vector<string> filtered;
         filtered.reserve(s_AvailableModels.size());
@@ -111,7 +111,7 @@ void CMTP::RenderModelList(const std::vector<string>& models) {
     ImGui::Text(L("edit.available_models").c_str());
     ImGui::Spacing();
     
-    // 网格布局 - 使用表格确保正确的从左到右排列
+    // 网格布局-使用表格确保正确的从左到右排列
     if (ImGui::BeginChild("ModelGrid", ImVec2(0, 0), false, ImGuiWindowFlags_AlwaysVerticalScrollbar)) {
         // 使用等宽三列表格；卡片宽度取单元格实际可用宽度，
         // 这样横向滚动条与单元格内边距都不会让第三列超出可显示区域。
@@ -227,7 +227,7 @@ void CMTP::ModelCard(const string& model_name, float width, float height) {
         );
     }
     
-    // 模型名称处理 - 确保不会超出卡片
+    // 模型名称处理-确保不会超出卡片
     std::string displayName = model_name;
     ImVec2 text_size = ImGui::CalcTextSize(displayName.c_str());
     float maxTextWidth = width - US::S(30.0f); // 留出边距
@@ -288,7 +288,7 @@ void CMTP::RenderModelDetail(Camera* camera) {
     ImGui::Separator();
     ImGui::Spacing(); // 减少间距
     
-    // 模型预览区域 - 使用固定高度
+    // 模型预览区域-使用固定高度
     ImGui::BeginChild("ModelPreview", ImVec2(containerSize.x, previewHeight), true);
     RenderModelPreview();
     ImGui::EndChild();
@@ -387,7 +387,7 @@ void CMTP::RenderPreviewFor(Model* model) {
     ImGui::Image(ImTextureRef((ImTextureID)(intptr_t)m_Texture), preview_size, ImVec2(0, 1), ImVec2(1, 0));
 }
 
-// 模型预览渲染（复用 RenderPreviewFor）
+// 模型预览渲染（复用RenderPreviewFor）
 void CMTP::RenderModelPreview() {
     // 查找选中的模型
     Model* model = nullptr;
@@ -458,7 +458,7 @@ void CMTP::TransformCtrls(Model* model) {
     ImGui::TextDisabled("ID: %s", model->m_ID.c_str());
     ImGui::TextDisabled(L("edit.model_type").c_str(), model->m_Type.c_str());
 
-    // 用本地副本承接控件值，再通过官方 setter 同步，避免直接改成员造成显示与矩阵不一致。
+    // 用本地副本承接控件值，再通过官方setter同步，避免直接改成员造成显示与矩阵不一致。
     vec3 pos = model->GetPosition();
     vec3 rot = model->GetRotation();
     vec3 scl = model->GetScale();

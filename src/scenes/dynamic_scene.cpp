@@ -79,7 +79,7 @@ void DynamicScene::Cleanup() {
     // 光追静态快照独立于GL资源，先释放；旧场景对象会继续驻留在SceneMng中
     m_rtScene.Clear();
 
-    // 清理模型 - 确保正确释放模型资源
+    // 清理模型-确保正确释放模型资源
     MODEL_MNG->RmvAllModels();
 
     // 清理光源

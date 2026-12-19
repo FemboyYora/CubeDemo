@@ -3,7 +3,7 @@
 
 namespace CubeDemo::UI {
 
-// 独立的设置界面（Modal 窗口）。
+// 独立的设置界面（Modal窗口）。
 // 可从暂停菜单或主菜单打开，二者共用同一实例与状态。
 class SettingsWindow {
 public:
@@ -14,7 +14,7 @@ public:
     // 是否正在显示
     static bool IsOpen();
 
-    // 每帧调用（在主 UI 渲染阶段）。内部自管理 Modal 的打开/关闭。
+    // 每帧调用（在主UI渲染阶段）。内部自管理Modal的打开/关闭。
     static void Render();
 
 private:

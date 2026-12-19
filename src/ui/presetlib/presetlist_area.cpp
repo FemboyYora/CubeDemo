@@ -59,7 +59,7 @@ static bool PassFilter(const Prefabs::PresetEntry& e) {
     return true;
 }
 
-// 预设卡片网格绘制（结构照抄 CMTP::RenderModelList，避免列宽/行高错位）
+// 预设卡片网格绘制（结构照抄CMTP::RenderModelList，避免列宽/行高错位）
 void PresetlistArea::DrawPresetGrid() {
     constexpr int columns = 3; // 三列让卡片更宽，英文显示更完整
     constexpr float cellPadX = 8.0f, cellPadY = 12.0f;
@@ -78,9 +78,9 @@ void PresetlistArea::DrawPresetGrid() {
             if (i % columns == 0) ImGui::TableNextRow();
             ImGui::TableSetColumnIndex(static_cast<int>(i % columns));
             const int presetIndex = visible[i];
-            // 卡片宽度取单元格实际可用宽度，与 ImGui 列宽完全一致（不再手动计算）
+            // 卡片宽度取单元格实际可用宽度，与ImGui列宽完全一致（不再手动计算）
             const float cardWidth = ImGui::GetContentRegionAvail().x;
-            const float cardHeight = cardWidth * 1.5f; // 竖长方形：容纳图标 + 两行英文
+            const float cardHeight = cardWidth * 1.5f; // 竖长方形：容纳图标+两行英文
             DrawPresetCard(Prefabs::PresetName(presets[presetIndex]).c_str(), presetIndex,
                            cardWidth, cardHeight);
         }
@@ -94,7 +94,7 @@ void PresetlistArea::DrawPresetCard(const char* name, int id, float width, float
     bool isSelected = (s_SelectedPreset == id);
     ImGui::PushID(id);
 
-    // 与 ModelCard 一致：先加垂直间距再取坐标，卡片末尾复位光标
+    // 与ModelCard一致：先加垂直间距再取坐标，卡片末尾复位光标
     ImGui::Dummy(US::S(0.0f, 4.0f));
     ImVec2 p = ImGui::GetCursorScreenPos();
     ImVec2 card_size(width, height);
@@ -118,9 +118,9 @@ void PresetlistArea::DrawPresetCard(const char* name, int id, float width, float
     }
 
     // 名字折成最多两行（英文尽量完整显示），放在卡片下部
-    // 留出底衬左右 padding(4px) + 额外余量，确保文字底衬绝不超出卡片边界
+    // 留出底衬左右padding(4px) +额外余量，确保文字底衬绝不超出卡片边界
     const float maxTextWidth = width - US::S(20.0f);
-    // 严格截断：任何单个单词超宽也逐字符裁断加省略号，保证每行宽度 <= maxTextWidth
+    // 严格截断：任何单个单词超宽也逐字符裁断加省略号，保证每行宽度<= maxTextWidth
     auto truncate = [&](const string& s) -> string {
         if (s.empty() || ImGui::CalcTextSize(s.c_str()).x <= maxTextWidth) return s;
         const float ellipsis = ImGui::CalcTextSize("...").x;

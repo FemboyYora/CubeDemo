@@ -50,7 +50,7 @@ void TL::LoadAsync(const string& path, const string& type, TexLoadCallback cb) {
 
     s_ActiveLoads.fetch_add(1);
 
-    // 记录加载状态, 标记为进行中
+    // 记录加载状态,标记为进行中
     diag.stats.texturesLoaded--;
 
     auto decode = [=]() mutable {
@@ -166,13 +166,13 @@ TexturePtr TL::LoadSync(const string& path, const string& type) {
     while(true) {
         std::lock_guard lock(s_TextureMutex);
 
-        // 在纹理池中查找指定路径path对应的条目, 并返回一个迭代器给it
+        // 在纹理池中查找指定路径path对应的条目,并返回一个迭代器给it
         auto it = s_TexturePool.find(path);
 
-        // 若返回的迭代器(即it)存在的话, 就不break
+        // 若返回的迭代器(即it)存在的话,就不break
         if (it == s_TexturePool.end()) break;
 
-        // 尝试查找哈希表中存储的weak_ptr<Texture>, 然后试图升级为shared_ptr
+        // 尝试查找哈希表中存储的weak_ptr<Texture>,然后试图升级为shared_ptr
         auto tex = it->second.lock();
         // 失败则退出
         if (tex == nullptr) return nullptr;

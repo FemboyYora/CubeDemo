@@ -104,7 +104,7 @@ vec3 Camera::ScreenToWorld(
     float ndcX = (2.0f * screenX) / width - 1.0f;
     float ndcY = 1.0f - (2.0f * screenY) / height; // Y轴翻转
     
-    // 创建NDC坐标点 (z值范围[-1,1]，depth参数范围[0,1])
+    // 创建NDC坐标点(z值范围[-1,1]，depth参数范围[0,1])
     float ndcZ = 2.0f * depth - 1.0f;
     vec4 ndc_pt(ndcX, ndcY, ndcZ, 1.0f);
     
@@ -117,7 +117,7 @@ vec3 Camera::ScreenToWorld(
     // 将NDC坐标转换为世界坐标
     vec4 world_Point = inv_view_proj * ndc_pt;
     
-    // 透视除法 (将齐次坐标转换为3D坐标)
+    // 透视除法(将齐次坐标转换为3D坐标)
     if (world_Point.w != 0.0f) {
         world_Point /= world_Point.w;
     }

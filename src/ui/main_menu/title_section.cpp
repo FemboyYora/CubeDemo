@@ -14,7 +14,7 @@ void TitleSection::Render() {
     // 顶部大标题区域
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + US::S(50.0f));
     
-    // 问候语 (晚上好/早上好等)
+    // 问候语(晚上好/早上好等)
     if (largeFont) ImGui::PushFont(largeFont, 0.0f);
     ImGui::PushStyleColor(ImGuiCol_Text, Theme::Text());
     
@@ -24,7 +24,7 @@ void TitleSection::Render() {
     
     if (largeFont) ImGui::PopFont();
     
-    // 副标题 - "欢迎使用Cubewright"
+    // 副标题- "欢迎使用Cubewright"
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + US::S(30.0f));
     
     if (subtitleFont) ImGui::PushFont(subtitleFont, 0.0f);

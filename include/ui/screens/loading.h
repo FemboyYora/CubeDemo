@@ -29,7 +29,7 @@ public:
     static bool IsLoading() { return s_isLoading; }
     static float GetProgress() { return s_progress; }
 
-    // 场景内切换时的全屏深色加载画面（居中文字 + 进度条）
+    // 场景内切换时的全屏深色加载画面（居中文字+进度条）
     static void RenderFullscreen();
     // 主菜单加载时在底部叠加的进度条（不拦截输入）
     static void RenderMainMenuBar();

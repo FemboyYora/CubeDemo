@@ -9,7 +9,7 @@ struct LODConfig {
     bool enabled = true;
     // 相对原始顶点数的保留比例，LOD0恒为1.0（原始网格）
     std::vector<float> ratios = {0.40f, 0.15f};
-    // 屏幕空间覆盖率阈值：覆盖率低于thresholds[i] 时使用LOD(i+1)
+    // 屏幕空间覆盖率阈值：覆盖率低于thresholds[i]时使用LOD(i+1)
     std::vector<float> thresholds = {0.22f, 0.07f};
 };
 

@@ -15,13 +15,13 @@ constexpr int ACTION_COUNT = static_cast<int>(BindAction::Count);
 } // anonymous namespace
 
 namespace {
-// 默认按键表（与 BindAction 枚举顺序一致），供初始化与单项重置共用
+// 默认按键表（与BindAction枚举顺序一致），供初始化与单项重置共用
 const int DEFAULT_KEYS[ACTION_COUNT] = {
     GLFW_KEY_W, GLFW_KEY_S, GLFW_KEY_A, GLFW_KEY_D,
     GLFW_KEY_SPACE, GLFW_KEY_LEFT_SHIFT, GLFW_KEY_E, GLFW_KEY_C, GLFW_KEY_F3
 };
 
-// 构造一份默认设置（Data 初始化与 Reset 共用，避免两处漂移）
+// 构造一份默认设置（Data初始化与Reset共用，避免两处漂移）
 AppSettings MakeDefaultSettings() {
     AppSettings d{};
     d.resolution = 1;         // 1920x1080
@@ -37,7 +37,7 @@ AppSettings MakeDefaultSettings() {
     return d;
 }
 
-// 配置文件路径（工作目录为 bin/，与 PREFAB_PATH 等资源路径一致）
+// 配置文件路径（工作目录为bin/，与PREFAB_PATH等资源路径一致）
 const char* SETTINGS_PATH = "../resources/config/settings.json";
 } // anonymous namespace
 
@@ -111,7 +111,7 @@ bool Settings::Save() {
     j["keys"] = keys;
 
     try {
-        // 确保目录存在（resources/config 可能尚未创建）
+        // 确保目录存在（resources/config可能尚未创建）
         std::error_code ec;
         fs::create_directories(fs::path(SETTINGS_PATH).parent_path(), ec);
         std::ofstream out(SETTINGS_PATH);

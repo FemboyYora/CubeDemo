@@ -20,12 +20,12 @@ namespace CubeDemo::Prefabs {
 namespace fs = std::filesystem;
 
 string PresetName(const PresetEntry& entry) {
-    // 内置项用语言键（以 "preset." 开头），自定义模型直接用 json 的 name
+    // 内置项用语言键（以"preset."开头），自定义模型直接用json的name
     if (entry.nameKey.rfind("preset.", 0) == 0) return L(entry.nameKey.c_str());
     return entry.nameKey;
 }
 
-// 扫描 resources/prefabs 下的自定义模型预制体（只读 json 元数据，不加载模型资源）
+// 扫描resources/prefabs下的自定义模型预制体（只读json元数据，不加载模型资源）
 static void ScanCustomPresets(std::vector<PresetEntry>& presets) {
     const fs::path root(PREFAB_PATH);
     std::error_code ec;
@@ -38,7 +38,7 @@ static void ScanCustomPresets(std::vector<PresetEntry>& presets) {
         const fs::path dirPath = dir.path();
         const string dirName = dirPath.filename().string();
 
-        // 找配置文件：优先 <目录名>.json，否则取目录内第一个 json
+        // 找配置文件：优先<目录名>.json，否则取目录内第一个json
         fs::path configPath;
         const fs::path preferred = dirPath / (dirName + ".json");
         if (fs::exists(preferred, ec)) configPath = preferred;
@@ -52,7 +52,7 @@ static void ScanCustomPresets(std::vector<PresetEntry>& presets) {
         }
         if (configPath.empty()) continue;
 
-        // 解析 json
+        // 解析json
         std::ifstream ifs(configPath);
         if (!ifs.is_open()) continue;
         nlohmann::json j;
@@ -65,7 +65,7 @@ static void ScanCustomPresets(std::vector<PresetEntry>& presets) {
         const string iconRel = j.value("icon_path", string("icon.png"));
         const string desc = j.value("description", "");
 
-        // 必须有 obj 文件才作为有效预制体
+        // 必须有obj文件才作为有效预制体
         if (!fs::exists(dirPath / relPath, ec)) continue;
 
         PresetEntry e;
@@ -91,7 +91,7 @@ const std::vector<PresetEntry>& AllPresets() {
             {"point_light", "preset.preset_5", 2, PresetType::PointLight, PrimitiveKind::Cube},
             {"area_light",  "preset.preset_6", 2, PresetType::AreaLight,  PrimitiveKind::Cube},
         };
-        ScanCustomPresets(v); // 追加 prefabs 目录里的自定义模型（仅元数据，懒加载）
+        ScanCustomPresets(v); // 追加prefabs目录里的自定义模型（仅元数据，懒加载）
         return v;
     }();
     return presets;
@@ -125,7 +125,7 @@ static vec3 PlacePoint(Camera* camera, const vec3& paramPos) {
     return camera->Position + camera->direction.front * 4.0f + paramPos;
 }
 
-// 由欧拉角(度)计算朝向：默认朝 -Z，旋转 Y(水平) 与 X(俯仰)
+// 由欧拉角(度)计算朝向：默认朝-Z，旋转Y(水平)与X(俯仰)
 static vec3 RotationToDirection(const vec3& rotationDeg) {
     vec3 r = glm::radians(rotationDeg);
     vec3 dir = vec3(0.0f, 0.0f, -1.0f);
@@ -135,7 +135,7 @@ static vec3 RotationToDirection(const vec3& rotationDeg) {
     return glm::normalize(dir);
 }
 
-// 光源朝向：旋转角为 0 时用相机前方，否则用旋转角计算
+// 光源朝向：旋转角为0时用相机前方，否则用旋转角计算
 static vec3 LightDirection(const vec3& rotationDeg, Camera* camera) {
     if (rotationDeg.x == 0.0f && rotationDeg.y == 0.0f && rotationDeg.z == 0.0f)
         return camera ? camera->direction.front : vec3(0.0f, -1.0f, 0.0f);
@@ -150,9 +150,9 @@ bool PlacePreset(const PresetEntry& entry, const PresetParams& p, Camera* camera
         return false;
     }
     const vec3 basePos = camera ? (camera->Position + camera->direction.front * 4.0f) : vec3(0.0f);
-    // 绝对坐标模式直接用 position，否则按相机前方偏移
+    // 绝对坐标模式直接用position，否则按相机前方偏移
     const vec3 pos = p.absolutePos ? p.position : (basePos + p.position);
-    const float intenScale = p.intensity / 10.0f; // UI 10~100 -> 1.0~10.0
+    const float intenScale = p.intensity / 10.0f; // UI 10~100-> 1.0~10.0
     // 光源朝向：优先用保存的实际方向；未设置时才按旋转/相机计算
     const vec3 finalDir = (p.lightDirection.x == 0.0f && p.lightDirection.y == 0.0f && p.lightDirection.z == 0.0f)
                         ? LightDirection(p.rotation, camera) : glm::normalize(p.lightDirection);
@@ -276,7 +276,7 @@ bool PlacePreset(const PresetEntry& entry, const PresetParams& p, Camera* camera
 
     // 追加实例记录（按类型自动编号）
     static int s_InstanceCounter = 0;
-    // 类型名用引擎风格标识（与模型的 model.character 一致），显示名另存中文
+    // 类型名用引擎风格标识（与模型的model.character一致），显示名另存中文
     string typeId;
     if (entry.type == PresetType::Primitive) {
         typeId = "prefab.geometry." + entry.id;
@@ -289,7 +289,7 @@ bool PlacePreset(const PresetEntry& entry, const PresetParams& p, Camera* camera
         typeId = string("prefab.light.") + sub;
     }
     const string typeName = typeId;
-    // 统计同类型已有数量以生成 "点光"、"点光2" ...（显示名用中文）
+    // 统计同类型已有数量以生成"点光"、"点光2" ...（显示名用中文）
     int sameTypeCount = 0;
     for (const auto& inst : s_Instances) if (inst.type == entry.type) ++sameTypeCount;
     const string displayName = PresetName(entry);
@@ -325,13 +325,13 @@ bool ApplyParams(const PlacedHandle& handle, const PresetParams& p) {
         case PresetType::Primitive:
         case PresetType::CustomModel: {
             auto* model = static_cast<::CubeDemo::Model*>(handle.object);
-            // 位置 = 放置基准点 + 当前参数偏移（不随相机移动而跳变）
+            // 位置=放置基准点+当前参数偏移（不随相机移动而跳变）
             model->SetTransform(newPos, glm::radians(p.rotation), p.scale);
             // 颜色：更新纯色纹理
             if (handle.solidTexture) {
                 UpdateSolidTexture(handle.solidTexture, vec3(p.baseColor), p.baseColor.a);
             }
-            // 自发光：更新所有顶点的 emitColor
+            // 自发光：更新所有顶点的emitColor
             for (auto& mesh : model->GetMeshes()) {
                 mesh.UpdateEmitColor(emission);
                 if (auto mat = mesh.GetMaterial()) mat->emission = emission;
@@ -401,7 +401,7 @@ bool CloneInstance(size_t index) {
     if (index >= s_Instances.size()) return false;
     const auto& inst = s_Instances[index];
     if (inst.presetIndex < 0 || inst.presetIndex >= (int)AllPresets().size()) return false;
-    // 复制参数新建（PlacePreset 会自动编号、继承场景着色器）
+    // 复制参数新建（PlacePreset会自动编号、继承场景着色器）
     PresetParams p = inst.params;
     p.absolutePos = true; // 克隆保持原坐标
     return PlacePreset(AllPresets()[inst.presetIndex], p, Camera::GetCamera());
@@ -437,7 +437,7 @@ bool TeleportCameraToInstance(size_t index, Camera* camera) {
     return true;
 }
 
-// 序列化 PresetParams
+// 序列化PresetParams
 static json ParamsToJson(const PresetParams& p) {
     return json{
         {"position", {p.position.x, p.position.y, p.position.z}},
@@ -511,7 +511,7 @@ bool SaveSceneState(const string& sceneDir) {
     }
     const fs::path dataDir = fs::path(sceneDir) / "data";
     std::error_code ec;
-    fs::create_directories(dataDir, ec); // 确保 data 目录存在
+    fs::create_directories(dataDir, ec); // 确保data目录存在
     const fs::path path = dataDir / "editor_state.json";
     std::ofstream ofs(path);
     if (!ofs.is_open()) {
@@ -528,7 +528,7 @@ bool SaveSceneState(const string& sceneDir) {
 bool LoadSceneState(const string& sceneDir) {
     if (sceneDir.empty()) return false;
     fs::path path = fs::path(sceneDir) / "data" / "editor_state.json";
-    // 兼容旧位置：若 data/ 下没有但根目录有，使用旧路径
+    // 兼容旧位置：若data/下没有但根目录有，使用旧路径
     if (!fs::exists(path)) {
         const fs::path legacy = fs::path(sceneDir) / "editor_state.json";
         if (fs::exists(legacy)) path = legacy;
@@ -539,7 +539,7 @@ bool LoadSceneState(const string& sceneDir) {
     json j;
     try { ifs >> j; } catch (...) { return false; }
 
-    // 恢复相机（存档优先于场景 data/camera.json 的默认视角）
+    // 恢复相机（存档优先于场景data/camera.json的默认视角）
     if (j.contains("camera") && j["camera"].is_object()) {
         const auto& cj = j["camera"];
         if (auto* cam = Camera::GetCamera()) {
@@ -558,7 +558,7 @@ bool LoadSceneState(const string& sceneDir) {
         }
     }
 
-    // 恢复模型变换（按 id 匹配）
+    // 恢复模型变换（按id匹配）
     if (j.contains("models") && j["models"].is_array()) {
         for (const auto& mj : j["models"]) {
             const string id = mj.value("id", "");
@@ -584,12 +584,12 @@ bool LoadSceneState(const string& sceneDir) {
             if (idx < 0 || idx >= (int)presets.size()) continue;
             PresetParams p = ParamsFromJson(pj.value("params", json::object()));
             if (!PlacePreset(presets[idx], p, Camera::GetCamera())) continue;
-            // 恢复保存时的名字与 id
+            // 恢复保存时的名字与id
             if (!s_Instances.empty()) {
                 auto& inst = s_Instances.back();
                 inst.name = pj.value("name", inst.name);
                 inst.id = pj.value("id", inst.id);
-                // 旧存档可能没有 lightDirection：把重建后的实际方向回写，
+                // 旧存档可能没有lightDirection：把重建后的实际方向回写，
                 // 下次保存即带上固定方向，彻底摆脱对相机朝向的依赖
                 if (inst.handle.object && PresetType::DirLight <= inst.handle.type &&
                     inst.handle.type <= PresetType::AreaLight) {
@@ -614,7 +614,7 @@ bool LoadSceneState(const string& sceneDir) {
 
 bool ResetCameraForScene(const string& sceneDir, Camera* camera) {
     if (sceneDir.empty() || !camera) return false;
-    // 优先读 scene_info.json 的 scene_config.camera 路径，缺省 data/camera.json
+    // 优先读scene_info.json的scene_config.camera路径，缺省data/camera.json
     string rel = "data/camera.json";
     std::ifstream info(fs::path(sceneDir) / "scene_info.json");
     if (info.is_open()) {

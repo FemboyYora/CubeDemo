@@ -9,7 +9,7 @@
 namespace CubeDemo {
 namespace {
 
-/* ---------------- QEM内部数据结构 ---------------- */
+/* ----------------QEM内部数据结构---------------- */
 
 // 4x4对称矩阵，只存上三角10个系数：
 // m00 m01 m02 m03
@@ -19,7 +19,7 @@ namespace {
 struct Quadric {
     double m[10] = {};
 
-    // p = (a, b, c, d) 表示平面ax+by+cz+d=0（n为单位向量）
+    // p = (a,b,c,d)表示平面ax+by+cz+d=0（n为单位向量）
     // Q += w * p * p^T
     void AddPlane(double a, double b, double c, double d, double w = 1.0) {
         m[0] += w * a * a;
@@ -47,7 +47,7 @@ struct Quadric {
     }
 
     // 求误差极小点：解3x3线性方程A * p = -b
-    // A = [[m00,m01,m02],[m01,m11,m12],[m02,m12,m22]], b = [m03,m13,m23]
+    // A = [[m00,m01,m02],[m01,m11,m12],[m02,m12,m22]],b = [m03,m13,m23]
     bool Optimal(vec3& out) const {
         const double c00 = m[4] * m[7] - m[5] * m[5];
         const double c01 = m[2] * m[5] - m[1] * m[7];
@@ -149,7 +149,7 @@ static double BestCollapseTarget(
 
 } // namespace
 
-/* ---------------- QEM边折叠简化 ---------------- */
+/* ----------------QEM边折叠简化---------------- */
 
 void LOD_QEMSimplify(
     const VertexArray& srcVertices,
@@ -163,7 +163,7 @@ void LOD_QEMSimplify(
 
     if (ratio <= 0.0f || ratio >= 1.0f || srcVertices.empty() || srcIndices.size() < 6) return;
 
-    /* 1) 按位置焊接重复顶点（处理UV/硬边造成的顶点分裂） */
+    /* 1)按位置焊接重复顶点（处理UV/硬边造成的顶点分裂） */
     std::map<PosKey, unsigned> weldMap;
     std::vector<AttrAcc> accs;
     std::vector<unsigned> remap(srcVertices.size(), 0);
@@ -202,7 +202,7 @@ void LOD_QEMSimplify(
         verts[i].attr = v;
     }
 
-    /* 2) 建立三角形列表 */
+    /* 2)建立三角形列表 */
     std::vector<Tri> tris;
     tris.reserve(srcIndices.size() / 3);
     for (size_t i = 0; i + 2 < srcIndices.size(); i += 3) {
@@ -214,7 +214,7 @@ void LOD_QEMSimplify(
     }
     if (tris.empty()) return;
 
-    /* 3) 初始化各顶点误差矩阵：面平面 + 边界平面约束 */
+    /* 3)初始化各顶点误差矩阵：面平面+边界平面约束 */
     using EdgeKey = std::pair<unsigned, unsigned>;
     auto MakeEdgeKey = [](unsigned a, unsigned b) -> EdgeKey {
         return a < b ? EdgeKey(a, b) : EdgeKey(b, a);
@@ -265,7 +265,7 @@ void LOD_QEMSimplify(
         }
     }
 
-    /* 4) 邻接表 */
+    /* 4)邻接表 */
     std::vector<std::unordered_set<unsigned>> adj(weldedCount);
     for (const Tri& t : tris) {
         adj[t.v[0]].insert(t.v[1]);
@@ -297,11 +297,11 @@ void LOD_QEMSimplify(
         for (unsigned v : adj[u])
             if (u < v) PushEdge(u, v);
 
-    // 折叠映射：foldTo[v] 表示v被折叠到了哪个顶点（用于重建索引时解析）
+    // 折叠映射：foldTo[v]表示v被折叠到了哪个顶点（用于重建索引时解析）
     std::vector<unsigned> foldTo(weldedCount);
     for (unsigned i = 0; i < weldedCount; ++i) foldTo[i] = i;
 
-    /* 5) 迭代折叠代价最低的边 */
+    /* 5)迭代折叠代价最低的边 */
     unsigned current = weldedCount;
     while (current > target && !heap.empty()) {
         const EdgeRec e = heap.top();
@@ -337,7 +337,7 @@ void LOD_QEMSimplify(
             PushEdge(u, k);
     }
 
-    /* 6) 重建输出网格 */
+    /* 6)重建输出网格 */
     // 将任意顶点解析到它最终所属的根（路径压缩）
     auto Resolve = [&](unsigned i) {
         unsigned root = i;
@@ -395,7 +395,7 @@ void LOD_ClusterSimplify(
     LOD_QEMSimplify(srcVertices, srcIndices, ratio, outVertices, outIndices);
 }
 
-/* ---------------- 调试统计 ---------------- */
+/* ----------------调试统计---------------- */
 namespace {
     unsigned long long s_LodTris[3] = {0, 0, 0};
 }

@@ -43,7 +43,7 @@ void UIScale::BeginFrame() {
 
     ImGuiIO& io = ImGui::GetIO();
 
-    // 字体缩放 = 响应式缩放 × HUD档位（档位2为1.0）
+    // 字体缩放=响应式缩放 ×HUD档位（档位2为1.0）
     int hudSize = Settings::Data().hudSize;
     io.FontGlobalScale = s_Scale * (hudSize / 2.5f);
 
